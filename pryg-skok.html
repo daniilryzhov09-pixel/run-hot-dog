@@ -3,16 +3,29 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#b9e9ed">
+<meta name="theme-color" content="#222d28">
 <title data-i18n="run, hot-dog!">Беги, Хот-дог!</title>
 <style>
-  :root { color-scheme: light; --ink:#20294c; --paper:#fff9e8; --sun:#ffcc4d; --orange:#ff9a4a; --line:#253351; }
+  :root {
+    color-scheme:dark;
+    --display:"Avenir Next","Trebuchet MS",system-ui,sans-serif;
+    --ink:#f7f2dd; --muted:#c9d0c0; --panel:#222d28; --ui-raised:#303d34;
+    --ui-well:#18241d; --ui-hover:#394b3e; --ui-selection:#3a4b35;
+    --line:#536256; --ui-emphasis:#a5b494; --scrim:#10231b9e;
+    --sun:#ffd169; --title-accent:#ffd169; --button-ink:#292517; --button-base:#9e7132;
+  }
+  body[data-ui-theme="light"] {
+    color-scheme:light;
+    --ink:#242b22; --muted:#4f5949; --panel:#fff7e3; --ui-raised:#f3ead0;
+    --ui-well:#e8dcc3; --ui-hover:#f9e8ae; --ui-selection:#f8e0a0;
+    --line:#c7b891; --ui-emphasis:#7c6a47; --scrim:#26332380; --title-accent:#a84026;
+  }
   * { box-sizing:border-box; }
   html,body { margin:0; width:100%; height:100%; overflow:hidden; }
-  body { font-family:"Trebuchet MS",Arial,sans-serif; color:var(--ink); background:#b7e8ee; overscroll-behavior:none; }
+  body { color:var(--ink); font:500 15px/1.35 system-ui,-apple-system,sans-serif; background:#83ab9d; overscroll-behavior:none; }
   body.mobile { position:relative; height:100dvh; }
   button { color:inherit; font:inherit; cursor:pointer; -webkit-tap-highlight-color:transparent; }
-  button:focus-visible { outline:3px solid #5c50c3; outline-offset:5px; }
+  button:focus-visible,input:focus-visible,select:focus-visible,[tabindex]:focus-visible { outline:2px solid var(--ui-emphasis); outline-offset:3px; }
   [hidden] { display:none !important; }
   #world { position:absolute; width:100%; height:100%; display:block; }
   #world-sky { position:absolute; inset:0; pointer-events:none; --sky:radial-gradient(ellipse at 78% 12%,#fff3c9 0,transparent 39%),linear-gradient(#95dce9,#c8f0ef 51%,#eff9e4); }
@@ -40,179 +53,232 @@
   #world-sky::before, body.mobile #world-sky.duo::after { content:""; position:absolute; inset:0; background:var(--sky); }
   body.mobile #world-sky.duo::before { top:50%; }
   body.mobile #world-sky.duo::after { bottom:50%; transform:rotate(180deg); }
-  #hud { position:absolute; inset:0; isolation:isolate; display:grid; grid-template-columns:minmax(0,1fr); pointer-events:none; }
+  #hud { position:absolute; z-index:3; inset:0; isolation:isolate; display:grid; grid-template-columns:minmax(0,1fr); pointer-events:none; }
   #hud.duo { grid-template-columns:repeat(2,minmax(0,1fr)); }
-  #hud.duo::after { content:""; position:absolute; z-index:2; top:0; bottom:0; left:50%; width:3px; translate:-50% 0; background:var(--line); }
-  .chrome { --player-color:var(--sun); position:relative; overflow:hidden; padding:clamp(12px,3vw,34px); }
-  .chrome[data-player="2"] { --player-color:var(--orange); }
-  .duo .chrome { padding:clamp(7px,1.55vw,20px); }
-  .duo .top { grid-template-columns:minmax(0,1fr) auto; gap:10px; }
+  #hud.duo::after { content:""; position:absolute; z-index:2; top:0; bottom:0; left:50%; width:3px; translate:-50% 0; background:#18231f; }
+  .chrome { --player-color:var(--sun); position:relative; overflow:hidden; padding:clamp(12px,2.25vw,28px); }
+  .chrome[data-player="2"] { --player-color:#ffa581; }
+  .duo .chrome { padding:clamp(8px,1.45vw,20px); }
+  .top { display:grid; grid-template-columns:minmax(0,1fr) minmax(180px,360px) minmax(0,1fr); align-items:start; gap:12px; }
+  .duo .top { grid-template-columns:minmax(0,1fr) auto; gap:8px; }
+  .logo,.progress,.stats,.help { border:1px solid var(--line); background:var(--panel); box-shadow:0 8px 22px #12201929; }
+  .logo { justify-self:start; display:flex; align-items:center; gap:8px; min-height:40px; padding:7px 13px; border-radius:12px; white-space:nowrap; font:800 clamp(15px,2vw,22px)/1.1 var(--display); letter-spacing:-.045em; }
+  .logo::before { content:""; flex:none; width:7px; height:17px; border-radius:10px; background:var(--player-color); }
+  .duo .logo { font-size:clamp(13px,1.5vw,18px); }
+  .progress,.stats { padding:9px 12px; border-radius:13px; }
   .duo .progress { grid-row:2; grid-column:1/-1; width:min(100%,330px); padding:7px 10px; }
-  .top { display:grid; grid-template-columns:1fr minmax(180px,310px) 1fr; align-items:start; gap:16px; }
-  .logo { justify-self:start; padding:8px 13px 9px; background:var(--player-color); border:2px solid var(--line); border-radius:14px 12px 13px 8px; box-shadow:3px 4px 0 var(--line); transform:rotate(-4deg); font-weight:1000; letter-spacing:-.055em; font-size:clamp(17px,2.3vw,27px); white-space:nowrap; }
-  .duo .logo { font-size:clamp(13px,2.05vw,24px); }
-  .progress,.stats { padding:10px 13px; border:2px solid var(--line); background:var(--paper); border-radius:14px; box-shadow:0 4px 0 #263a5450; }
-  .progress-head,.stats { display:flex; justify-content:space-between; align-items:center; gap:12px; }
-  .progress-head { margin-bottom:6px; font-weight:900; font-size:13px; }
-  [data-ui="stage"] { color:#435474; white-space:nowrap; }
-  .track { width:100%; height:9px; border-radius:10px; background:#d8e8e2; box-shadow:inset 0 1px 2px #344b5533; overflow:hidden; }
-  [data-ui="bar"] { width:100%; height:100%; transform:scaleX(0); transform-origin:left; border-radius:10px; background:linear-gradient(90deg,#38bd9c,var(--player-color)); transition:transform .14s linear; }
-  .stats { justify-self:end; gap:11px; line-height:1; font-variant-numeric:tabular-nums; white-space:nowrap; }
-  .stats strong { font-size:clamp(16px,2vw,22px); letter-spacing:-.06em; }
-  .stats small { color:#53607a; font-size:11px; font-weight:800; display:block; margin-bottom:5px; }
-  .stat + .stat { border-left:1px solid #c6ced2; padding-left:11px; }
-  .hud-button { pointer-events:auto; background:#e6f3e8; border:1px solid #b8cdca; border-radius:8px; width:32px; height:32px; font-size:17px; padding:0; }
-  .hud-button:hover { background:var(--player-color); }
-  .hud-button + .hud-button { margin-left:-5px; }
-  .help { position:absolute; bottom:clamp(14px,2.7vw,32px); left:50%; transform:translateX(-50%); display:flex; align-items:center; gap:17px; width:max-content; max-width:98%; padding:10px 15px; border:1px solid #31466755; background:#fff9e9ed; border-radius:12px; font-size:12px; font-weight:800; box-shadow:0 3px 0 #27385423; }
-  .help { flex-wrap:wrap; justify-content:center; }
+  .progress-head,.stats { display:flex; justify-content:space-between; align-items:center; gap:10px; }
+  .progress-head { margin-bottom:7px; font-size:13px; font-weight:800; line-height:1.1; }
+  [data-ui="section"] { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  [data-ui="stage"] { color:var(--muted); white-space:nowrap; font-variant-numeric:tabular-nums; }
+  .track { width:100%; height:6px; border-radius:6px; background:var(--ui-well); overflow:hidden; }
+  [data-ui="bar"] { width:100%; height:100%; transform:scaleX(0); transform-origin:left; border-radius:6px; background:var(--player-color); transition:transform .14s linear; }
+  .stats { justify-self:end; gap:9px; padding:5px 6px 5px 10px; line-height:1; white-space:nowrap; font-variant-numeric:tabular-nums; }
+  .stat { padding:0 4px; }
+  .stats strong { font-size:clamp(16px,1.75vw,22px); font-weight:850; letter-spacing:-.04em; }
+  .stats small { display:block; margin-bottom:4px; color:var(--muted); font-size:11px; font-weight:750; }
+  .stat + .stat { border-left:1px solid var(--line); padding-left:9px; }
+  .hud-button { display:grid; place-items:center; pointer-events:auto; width:34px; height:34px; padding:0; border:1px solid var(--line); border-radius:8px; background:var(--ui-raised); font-size:17px; }
+  .hud-button:hover { background:var(--player-color); border-color:transparent; color:var(--button-ink); }
+  .help { position:absolute; bottom:clamp(14px,2.2vw,26px); left:50%; transform:translateX(-50%); display:flex; justify-content:center; align-items:center; flex-wrap:wrap; gap:8px 13px; width:max-content; max-width:96%; padding:8px 11px; color:var(--muted); border-radius:10px; font-size:11px; font-weight:700; }
   .help span { min-width:0; overflow-wrap:anywhere; }
-  kbd { font:inherit; color:#20294c; padding:2px 5px; background:white; border:1px solid #b4c2ce; border-bottom-width:2px; border-radius:4px; }
-  [data-ui="toast"] { position:absolute; left:50%; top:16%; transform:translateX(-50%) rotate(-3deg); padding:7px 14px; background:var(--player-color); border:2px solid var(--line); border-radius:9px; box-shadow:2px 3px 0 var(--line); font-weight:1000; font-size:clamp(14px,2vw,19px); width:max-content; max-width:90%; text-align:center; }
-  .duo [data-ui="toast"] { top:max(17%,104px); }
-  [data-ui="count"] { position:absolute; inset:25% 0 auto; text-align:center; font-size:clamp(74px,15vw,145px); font-weight:1000; letter-spacing:-.08em; color:var(--player-color); -webkit-text-stroke:2px var(--line); paint-order:stroke fill; text-shadow:4px 7px 0 var(--line); }
-  .rider-marker { --marker-color:var(--sun); position:absolute; top:0; left:0; padding:3px 7px; border:1.5px solid var(--line); border-radius:6px; color:var(--ink); background:var(--marker-color); font-size:11px; font-weight:1000; will-change:transform; }
-  .rider-marker[data-ui="tag2"] { --marker-color:var(--orange); }
-  .rider-marker::after { content:""; position:absolute; left:calc(50% - 4px); bottom:-5px; width:7px; height:7px; rotate:45deg; border-right:1.5px solid var(--line); border-bottom:1.5px solid var(--line); background:var(--marker-color); }
+  kbd { display:inline-block; padding:2px 5px; color:var(--ink); border:1px solid var(--line); border-bottom-width:2px; border-radius:4px; background:var(--ui-raised); font:inherit; line-height:1.1; white-space:nowrap; }
+  [data-ui="toast"] { position:absolute; left:50%; top:max(13%,75px); z-index:1; transform:translateX(-50%); padding:8px 15px; max-width:90%; width:max-content; color:var(--button-ink); background:var(--player-color); border:1px solid #28271a62; border-radius:11px; box-shadow:0 4px 0 #222619b0,0 12px 20px #17211730; text-align:center; font-size:clamp(14px,1.6vw,18px); font-weight:850; }
+  [data-ui="count"] { position:absolute; inset:26% 0 auto; text-align:center; color:var(--player-color); font:900 clamp(74px,13vw,150px)/.92 var(--display); letter-spacing:-.08em; -webkit-text-stroke:2px #202717; paint-order:stroke fill; text-shadow:0 5px 0 #202717,0 13px 20px #19231850; }
+  .rider-marker { --marker-color:var(--sun); position:absolute; top:0; left:0; z-index:1; padding:3px 7px; border:1px solid #323116; border-radius:6px; color:var(--button-ink); background:var(--marker-color); font-size:11px; font-weight:850; will-change:transform; }
+  .rider-marker[data-ui="tag2"] { --marker-color:#ffa581; }
+  .rider-marker::after { content:""; position:absolute; left:calc(50% - 3px); bottom:-4px; width:6px; height:6px; rotate:45deg; border-right:1px solid #323116; border-bottom:1px solid #323116; background:var(--marker-color); }
+  .screen { position:absolute; inset:0; z-index:4; display:grid; align-items:center; padding:clamp(16px,5vw,82px); }
+  #intro { overflow:auto; background:linear-gradient(90deg,#13231d60,transparent 62%); }
+  .intro { width:min(100%,440px); padding:clamp(22px,3.4vw,44px); border:1px solid var(--line); border-radius:27px; background:var(--panel); box-shadow:0 23px 70px #14252255,0 6px 0 #24302527; }
+  .intro h1 { margin:0; color:var(--ink); font:850 clamp(47px,5.35vw,80px)/.9 var(--display); letter-spacing:-.058em; }
+  .intro h1 b { font-weight:inherit; }
+  .intro h1 span { display:block; margin-top:.035em; color:var(--title-accent); }
+  .intro p { max-width:32ch; margin:22px 0; color:var(--muted); font-size:clamp(14px,1.45vw,17px); line-height:1.45; font-weight:650; text-wrap:pretty; }
+  .actions { display:flex; flex-wrap:wrap; align-items:center; gap:9px; }
+  .cta,.menu-audio,.skin-choice,.skin-done { border:1px solid var(--line); border-radius:10px; font-weight:800; transition:background-color .15s,border-color .15s,box-shadow .15s,transform .15s; }
+  .cta,.skin-done { color:var(--button-ink); background:var(--sun); border-color:#f4bb4e; box-shadow:0 3px 0 var(--button-base); }
+  .cta { min-height:50px; padding:9px 15px; font-size:16px; }
+  .cta:hover,.skin-done:hover { background:#ffe391; }
+  .cta:active,.skin-done:active { transform:translateY(2px); box-shadow:0 1px 0 var(--button-base); }
+  .cta.duo-start,.cta.secondary { color:var(--ink); background:var(--ui-raised); border-color:var(--line); box-shadow:0 3px 0 var(--ui-well); }
+  .cta.duo-start:hover,.cta.secondary:hover { background:var(--ui-hover); border-color:var(--sun); }
+  .intro .actions { display:grid; grid-template-columns:repeat(6,minmax(0,1fr)); gap:12px 8px; }
+  .intro .cta { display:flex; justify-content:space-between; align-items:center; gap:8px; grid-column:span 3; text-align:left; overflow-wrap:anywhere; }
+  .intro .cta::after { content:""; flex:none; width:8px; height:8px; border-top:2px solid currentColor; border-right:2px solid currentColor; transform:rotate(45deg); opacity:.78; }
+  .menu-audio,.skin-choice { min-height:38px; padding:7px 10px; color:var(--ink); background:var(--ui-raised); font-size:13px; }
+  .menu-audio:hover,.skin-choice:hover { background:var(--ui-hover); border-color:var(--ui-emphasis); }
+  .intro .menu-audio { grid-column:span 2; min-width:0; min-height:41px; padding-inline:4px; overflow-wrap:anywhere; white-space:normal; }
+  .menu-audio[aria-pressed="true"],.skin-choice[aria-pressed="true"] { border-color:var(--ui-emphasis); background:var(--ui-selection); }
+  .intro .controls { display:flex; flex-wrap:wrap; align-items:center; gap:8px 12px; margin-top:22px; padding-top:14px; border-top:1px solid var(--line); color:var(--muted); font-size:11px; font-weight:700; }
+  #menu-scene,.menu-scene { position:absolute; right:clamp(14px,3vw,44px); bottom:clamp(14px,3vw,44px); width:max-content; max-width:60%; padding:8px 13px; border:1px solid var(--line); border-radius:9px; color:var(--ink); background:var(--panel); box-shadow:0 8px 22px #12201929; font-size:13px; font-weight:780; pointer-events:none; }
+  .level-screen,.skin-screen { position:absolute; z-index:4; inset:0; display:grid; align-items:safe center; justify-items:center; overscroll-behavior:contain; padding:clamp(12px,3vw,32px); background:var(--scrim); }
+  .level-screen { grid-template-rows:minmax(0,1fr); }
+  .level-picker,.skin-shell,.finish-panel,.settings-dialog,.skin-purchase { background:var(--panel); border:1px solid var(--line); border-radius:24px; box-shadow:0 24px 80px #10191469,0 5px 0 #14231f2d; }
+  .level-picker { width:min(100%,960px); max-height:100%; min-height:0; display:grid; grid-template-rows:auto minmax(0,1fr); overflow:hidden; }
+  .level-picker header,.skin-editor header,.settings-dialog header { display:flex; align-items:center; justify-content:space-between; gap:10px; }
+  .level-picker header { padding:16px clamp(14px,3vw,27px); border-bottom:1px solid var(--line); }
+  .level-picker h2,.skin-editor h2,.settings-dialog h2,.finish-panel h2 { margin:0; font:800 clamp(27px,4.8vw,44px)/1.05 var(--display); letter-spacing:-.04em; }
+  #level-back { flex:none; }
+  .level-list { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); grid-auto-rows:max-content; align-content:start; align-items:stretch; gap:clamp(10px,1.4vw,17px); overflow:auto; overscroll-behavior:contain; padding:clamp(12px,2.7vw,28px); scrollbar-color:var(--ui-emphasis) transparent; }
+  .level-list.style-list { grid-template-columns:repeat(auto-fill,minmax(min(100%,clamp(134px,18vw,169px)),1fr)); }
+  @media (min-width:660px) {
+    .level-list.style-list { grid-template-columns:repeat(3,minmax(0,1fr)); }
+    .style-list .level-card canvas,.style-list .level-question { aspect-ratio:1.9; }
+  }
+  .level-card { display:grid; grid-template-rows:auto 1fr; min-width:0; width:100%; padding:0; overflow:hidden; color:var(--ink); background:var(--ui-raised); border:1px solid var(--line); border-radius:14px; text-align:left; box-shadow:0 3px 0 var(--ui-well); }
+  .level-card:hover,.level-card:focus-visible { border-color:var(--sun); background:var(--ui-hover); }
+  .level-card:focus-visible { outline-offset:-2px; }
+  .level-card canvas,.level-question { display:block; width:100%; height:auto; aspect-ratio:1.6; }
+  .level-card canvas { object-fit:cover; background:#64828b; }
+  .level-caption { display:grid; align-content:center; gap:5px; padding:10px 12px; border-top:1px solid var(--line); font-size:clamp(13px,1.95vw,18px); line-height:1.15; font-weight:850; }
+  .style-list .level-caption { align-content:start; font-size:clamp(13px,1.7vw,16px); }
+  .level-caption small { color:var(--muted); font-size:clamp(11px,1.3vw,13px); line-height:1.32; font-weight:650; }
+  .level-question { display:grid; place-items:center; background:radial-gradient(circle at 46% 45%,#46594b,#203c35); color:#ffe18b; font:900 clamp(40px,8vw,80px)/1 var(--display); text-shadow:0 4px 0 #18271d; }
+  .settings-dialog { --settings-inset:clamp(15px,3.6vw,29px); width:min(670px,calc(100% - 24px)); max-height:calc(100% - 24px); overflow:auto; overscroll-behavior:contain; margin:auto; padding:0 var(--settings-inset) var(--settings-inset); color:var(--ink); scrollbar-color:var(--ui-emphasis) transparent; }
+  .settings-dialog::backdrop,.skin-purchase::backdrop { background:var(--scrim); }
+  .settings-dialog header { position:sticky; z-index:2; top:0; margin-inline:calc(-1 * var(--settings-inset)); padding:17px var(--settings-inset) 14px; background:var(--panel); border-bottom:1px solid var(--line); }
+  .settings-dialog section { margin-top:15px; padding:13px 14px 14px; border:1px solid var(--line); border-radius:13px; background:var(--ui-well); }
+  .settings-dialog h3 { margin:0 0 10px; font-size:17px; font-weight:850; }
+  .settings-language,.settings-option { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:10px 14px; min-height:44px; margin-top:10px; font-size:14px; font-weight:800; }
+  .settings-language select,.settings-option select,.settings-dialog select { min-height:36px; max-width:100%; padding:5px 8px; color:var(--ink); border:1px solid var(--line); border-radius:8px; background:var(--ui-raised); font:inherit; }
+  .settings-option input[type="checkbox"] { appearance:none; flex:none; width:44px; height:26px; margin:0; border:1px solid var(--line); border-radius:30px; background:radial-gradient(circle at 12px center,var(--muted) 0 6px,transparent 7px),var(--ui-raised); cursor:pointer; }
+  .settings-option input[type="checkbox"]:checked { border-color:var(--sun); background:radial-gradient(circle at calc(100% - 12px) center,var(--button-ink) 0 6px,transparent 7px),var(--sun); }
+  .skin-custom input { width:20px; height:20px; margin:0; accent-color:var(--sun); flex:none; }
+  .settings-option small { color:var(--muted); line-height:1.35; font-size:12px; font-weight:650; }
+  .settings-slider { display:grid; grid-template-columns:minmax(0,1fr) auto; align-items:center; gap:3px 12px; margin:8px 0 10px; font-size:14px; font-weight:750; }
+  .settings-slider input { grid-column:1/-1; width:100%; margin:0; min-height:22px; accent-color:var(--sun); }
+  .settings-slider output { min-width:4ch; color:var(--muted); text-align:right; font-variant-numeric:tabular-nums; }
+  .settings-bindings { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; }
+  .settings-keys summary { cursor:pointer; font-weight:800; }
+  .settings-keys[open] summary { margin-bottom:12px; }
+  .settings-bindings fieldset { min-width:0; margin:0; padding:6px 8px 8px; border:1px solid var(--line); border-radius:9px; }
+  .settings-bindings fieldset:last-child { grid-column:1/-1; }
+  .settings-bindings legend { padding:0 4px; color:var(--muted); font-size:12px; font-weight:800; }
+  .settings-key { display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:4px 8px; font-size:13px; font-weight:700; }
+  .settings-key + .settings-key { margin-top:4px; }
+  .settings-key button { min-width:5ch; min-height:32px; max-width:100%; padding:4px 7px; overflow-wrap:anywhere; }
+  .settings-status { min-height:2.5em; margin:8px 0 4px; color:var(--muted); font-size:12px; line-height:1.35; }
+  .skin-screen { overflow:auto; background:none; }
+  .skin-shell { display:grid; grid-template-columns:minmax(0,.94fr) minmax(0,1.06fr); width:min(920px,100%); overflow:hidden; background:none; box-shadow:0 0 0 100vmax var(--scrim),0 24px 80px #10191469; }
+  .skin-stage { position:relative; min-height:230px; }
+  #skin-preview-name { position:absolute; z-index:1; inset:auto auto 15px 50%; transform:translateX(-50%); padding:7px 12px; border:1px solid var(--line); border-radius:9px; background:var(--panel); box-shadow:0 5px 16px #15281939; font-size:13px; font-weight:850; white-space:nowrap; }
+  .skin-editor { z-index:1; min-width:0; padding:clamp(13px,2.6vw,27px); background:var(--panel); border-left:1px solid var(--line); }
+  .skin-players { display:flex; gap:5px; margin:14px 0; padding:4px; border:1px solid var(--line); border-radius:10px; background:var(--ui-well); }
+  .skin-players button { flex:1; border-color:transparent; }
+  .skin-editor fieldset { min-width:0; margin:0 0 13px; padding:0; border:0; }
+  .skin-editor legend,.skin-caption { margin-bottom:4px; padding:0; font-size:14px; font-weight:850; }
+  .skin-carousel { display:flex; gap:8px; max-width:100%; overflow-x:auto; overscroll-behavior-x:contain; padding:3px 3px 7px; scrollbar-width:thin; scrollbar-color:var(--ui-emphasis) transparent; cursor:grab; }
+  .skin-carousel.dragging { cursor:grabbing; user-select:none; }
+  .skin-carousel.dragging button { cursor:grabbing; }
+  .skin-item { position:relative; flex:0 0 94px; aspect-ratio:1; display:grid; grid-template-rows:minmax(0,1fr) 26px; overflow:hidden; padding:3px; color:var(--ink); border-radius:11px; font-size:11px; line-height:1.12; font-weight:750; text-align:center; }
+  .skin-item:focus-visible { outline-offset:1px; }
+  .skin-item canvas { display:block; width:100%; height:100%; border-radius:7px; background:#a8c8bf; }
+  .skin-item span { align-self:center; }
+  .skin-lock { position:absolute; top:7px; right:7px; display:grid; place-items:center; width:22px; height:22px; color:var(--button-ink); border:1px solid var(--button-base); border-radius:7px; background:var(--sun); }
+  .skin-lock::before { content:""; position:absolute; top:4px; width:7px; height:8px; border:2px solid currentColor; border-radius:5px 5px 0 0; }
+  .skin-lock::after { content:""; position:absolute; bottom:4px; width:12px; height:8px; border-radius:2px; background:currentColor; }
+  .skin-paint { display:grid; grid-template-columns:minmax(93px,128px) minmax(90px,1fr); align-items:center; gap:clamp(10px,2vw,20px); padding:10px; border:1px solid var(--line); border-radius:12px; background:var(--ui-well); }
+  .skin-wheel { position:relative; width:100%; aspect-ratio:1; border:1px solid var(--line); border-radius:50%; touch-action:none; cursor:crosshair; background:radial-gradient(circle closest-side,#fff,transparent),conic-gradient(#f00,#ff0,#0f0,#0ff,#00f,#f0f,#f00); }
+  .skin-wheel::before { content:""; position:absolute; inset:0; border-radius:inherit; background:black; opacity:var(--shade,0); pointer-events:none; }
+  .skin-wheel[aria-disabled="true"] { cursor:default; opacity:.38; }
+  #skin-pointer { position:absolute; width:16px; height:16px; transform:translate(-50%,-50%); border:2px solid white; border-radius:50%; box-shadow:0 0 0 1.5px #202b25; background:var(--skin-color); pointer-events:none; }
+  .skin-paint label { display:block; margin:8px 0 2px; font-size:13px; font-weight:750; }
+  .skin-paint input { margin:0; accent-color:var(--sun); }
+  .skin-paint input[type="range"] { width:100%; }
+  .skin-paint label.skin-custom,.skin-value { display:flex; align-items:center; gap:7px; }
+  .skin-value { margin-top:5px; }
+  #skin-swatch { flex:none; width:18px; height:18px; border:1px solid var(--line); border-radius:5px; background:var(--skin-color); }
+  #skin-hex { color:var(--muted); font-size:11px; font-weight:750; font-variant-numeric:tabular-nums; overflow-wrap:anywhere; }
+  .skin-done { min-height:39px; padding:6px 12px; font-size:14px; }
+  .skin-purchase { width:min(380px,calc(100% - 24px)); padding:21px; color:var(--ink); }
+  .skin-purchase h3 { margin:0; font-size:22px; line-height:1.1; letter-spacing:-.035em; }
+  .skin-purchase p { margin:9px 0 17px; color:var(--muted); font-size:14px; }
+  .skin-purchase .actions { justify-content:flex-end; }
+  .finish { place-items:center; padding:15px; background:var(--scrim); }
+  .finish-panel { width:min(100%,450px); max-height:100%; overflow:auto; padding:clamp(19px,4vw,42px); text-align:center; box-shadow:inset 0 4px 0 var(--sun),0 24px 70px #1019146a; }
+  .finish-panel h2 { font-size:clamp(36px,6vw,60px); }
+  .finish-panel .actions { justify-content:center; }
+  .finish-panel p { margin:12px 0 24px; color:var(--muted); font-weight:800; line-height:1.5; }
+  #best { font-size:13px; }
+  .touch { display:none; position:absolute; z-index:2; inset:auto max(12px,env(safe-area-inset-right)) max(14px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left)); justify-content:space-between; align-items:end; --stick-size:clamp(67px,min(23vw,26dvh),106px); }
+  .mobile .touch { display:flex; }
+  .mobile .help,.mobile .intro .controls { display:none; }
+  .mobile .duo .touch { --stick-size:clamp(49px,min(20vw,23dvh),88px); }
+  .mobile .duo [data-player="2"] .touch { right:max(12px,env(safe-area-inset-left)); bottom:max(14px,env(safe-area-inset-top)); left:max(12px,env(safe-area-inset-right)); }
+  .touch .joystick,.touch .jump { pointer-events:auto; touch-action:none; user-select:none; -webkit-user-select:none; border:1px solid var(--line); box-shadow:0 5px 0 #18272191,0 8px 18px #18272140; }
+  .joystick { position:relative; display:grid; place-items:center; width:var(--stick-size); height:var(--stick-size); border-radius:50%; background:var(--panel); opacity:.92; }
+  .joystick::before { content:""; position:absolute; inset:15%; border:1px dashed var(--ui-emphasis); border-radius:50%; }
+  .joystick-knob { width:47%; height:47%; border:1px solid var(--button-base); border-radius:50%; background:var(--player-color); box-shadow:inset 0 0 0 3px #ffffff30,0 2px 0 #1b251a89; pointer-events:none; }
+  .touch .jump { min-width:66px; min-height:clamp(44px,9dvh,62px); padding:0 12px; color:var(--button-ink); border-radius:13px; background:var(--player-color); font-size:14px; font-weight:850; }
+  .touch .jump:active,.touch .jump.active { transform:translateY(3px); box-shadow:none; }
   body.mobile #hud.duo { grid-template-columns:minmax(0,1fr); grid-template-rows:repeat(2,minmax(0,1fr)); }
   body.mobile #hud.duo::after { top:50%; right:0; bottom:auto; left:0; width:auto; height:3px; translate:0 -50%; }
   body.mobile .duo .chrome[data-player="1"] { grid-row:2; padding-inline:max(9px,env(safe-area-inset-left)) max(9px,env(safe-area-inset-right)); }
   body.mobile .duo .chrome[data-player="2"] { grid-row:1; transform:rotate(180deg); padding-inline:max(9px,env(safe-area-inset-right)) max(9px,env(safe-area-inset-left)); }
-  @media (min-width:560px) {
-    body.mobile .duo .top { grid-template-columns:minmax(max-content,1fr) minmax(100px,310px) minmax(max-content,1fr); }
+  body.mobile #hud:not(.duo) .chrome { padding-top:max(12px,env(safe-area-inset-top)); padding-inline:max(10px,env(safe-area-inset-left)) max(10px,env(safe-area-inset-right)); }
+  body.mobile .hud-button { width:41px; height:41px; }
+  body.mobile .duo .hud-button { width:37px; height:37px; }
+  @media (max-width:740px) {
+    .top { grid-template-columns:minmax(0,1fr) auto; gap:8px; }
+    .progress { grid-row:2; grid-column:1/-1; padding:7px 10px; }
+    .stats { gap:5px; }
+    .stat { padding-inline:1px; }
+    .stat + .stat { padding-left:5px; }
+  }
+  @media (max-width:635px) {
+    #intro { align-items:end; padding:max(10px,env(safe-area-inset-top)) max(12px,env(safe-area-inset-right)) max(14px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left)); background:linear-gradient(0deg,#12221e65,transparent 70%); }
+    .intro { justify-self:center; width:min(435px,100%); padding:16px 19px 18px; border-radius:22px; }
+    .intro h1 { font-size:clamp(45px,10vw,64px); }
+    .intro p { margin:12px 0 14px; }
+    #intro .cta { min-height:47px; font-size:14px; }
+    .intro .controls { margin-top:15px; }
+    #menu-scene,.menu-scene { top:max(12px,env(safe-area-inset-top)); bottom:auto; right:max(12px,env(safe-area-inset-right)); }
+    .skin-shell { grid-template-columns:minmax(0,1fr); width:min(100%,475px); }
+    .skin-stage { min-height:clamp(170px,34dvh,280px); }
+    .skin-editor { border-left:0; border-top:1px solid var(--line); }
+  }
+  @media (max-width:520px) {
+    .level-list,.level-list.style-list { grid-template-columns:repeat(2,minmax(0,1fr)); }
+    .level-caption { padding:9px 8px; }
+    .duo .logo { min-height:36px; padding:5px 7px; gap:5px; }
+    .duo .stats .stat-time { display:none; }
+    .duo [data-ui="toast"] { top:max(19%,79px); }
+  }
+  @media (max-width:365px) {
+    .chrome:not([data-player="2"]) .stat-time { display:none; }
+    .settings-bindings { grid-template-columns:1fr; }
+    .intro .cta { padding-inline:8px; }
+  }
+  @media (min-width:640px) {
+    body.mobile .duo .top { grid-template-columns:minmax(0,1fr) minmax(100px,300px) minmax(0,1fr); }
     body.mobile .duo .progress { grid-row:auto; grid-column:auto; }
-    body.mobile .duo [data-ui="toast"] { top:max(24%,62px); }
   }
-  @media (max-height:500px) { body.mobile .duo [data-ui="count"] { font-size:clamp(42px,18vh,76px); } }
-  .screen { position:absolute; inset:0; display:grid; align-items:center; padding:clamp(22px,7.5vw,116px); background:linear-gradient(90deg,#a4deebd9 0%,#c6efe8a0 29%,transparent 70%); }
-  .intro { width:min(545px,100%); transform:translateY(-1vh); }
-  .intro h1 { margin:0 0 18px; font-family:"Arial Black","Trebuchet MS",sans-serif; font-size:clamp(42px,10vw,112px); line-height:.82; letter-spacing:-.075em; font-weight:1000; transform:rotate(-6deg); transform-origin:left center; color:var(--sun); -webkit-text-stroke:clamp(3px,.48vw,7px) var(--line); paint-order:stroke fill; text-shadow:4px 7px 0 var(--line),6px 10px 0 var(--line); }
-  .intro h1 span { display:block; padding-left:.20em; color:#fff7df; }
-  .intro p { max-width:31ch; margin:28px 0 21px; color:#273754; line-height:1.38; font-size:clamp(17px,2.05vw,22px); font-weight:900; text-wrap:balance; }
-  .cta { min-height:53px; padding:11px 23px; background:var(--sun); border:2px solid var(--line); border-radius:15px 12px 15px 10px; box-shadow:4px 5px 0 var(--line); font-size:20px; font-weight:1000; }
-  .cta:hover { background:#ffdd68; transform:translateY(-2px); box-shadow:4px 7px 0 var(--line); }
-  .cta:active { transform:translate(3px,4px); box-shadow:1px 1px 0 var(--line); }
-  .actions { display:flex; flex-wrap:wrap; align-items:center; gap:11px 13px; }
-  .cta.duo-start { background:#ffac65; }
-  .cta.duo-start:hover { background:#ffc48e; }
-  .menu-audio { min-height:38px; padding:5px 10px; border:1px solid var(--line); border-radius:9px; background:var(--paper); font-size:13px; font-weight:900; }
-  .menu-audio:hover,.menu-audio[aria-pressed="true"] { background:#e3f7e4; }
-  #skin-open { background:#d8cef9; }
-  #skin-open:hover { background:#eee6ff; }
-  #settings-open { background:#e6f3e8; }
-  #settings-open:hover { background:#d3eddb; }
-  .settings-dialog { width:min(620px,calc(100% - 32px)); max-height:calc(100% - 32px); overflow:auto; overscroll-behavior:contain; margin:auto; padding:clamp(16px,4vw,28px); border:2px solid var(--line); border-radius:22px; background:var(--paper); color:var(--ink); box-shadow:6px 8px 0 var(--line); }
-  .settings-dialog::backdrop { background:#28486b66; }
-  .settings-dialog header { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:9px; }
-  .settings-dialog h2 { margin:0; font-size:clamp(27px,5vw,44px); line-height:1; letter-spacing:-.065em; }
-  .settings-dialog h3 { margin:18px 0 8px; font-size:19px; }
-  .settings-language { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px 12px; margin-top:16px; font-size:14px; font-weight:900; }
-  .settings-language select { padding:6px 10px; border:1px solid var(--line); border-radius:8px; background:white; color:inherit; font:inherit; }
-  .settings-slider { display:grid; grid-template-columns:1fr auto; gap:3px 12px; margin:8px 0; font-size:14px; font-weight:900; }
-  .settings-slider input { grid-column:1/-1; width:100%; margin:0; accent-color:#6550b4; }
-  .settings-slider output { min-width:4ch; text-align:right; font-variant-numeric:tabular-nums; }
-  .settings-bindings { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; }
-  .settings-bindings fieldset { min-width:0; margin:0; padding:6px 9px 9px; border:1px solid #b9c4ce; border-radius:10px; }
-  .settings-bindings fieldset:last-child { grid-column:1/-1; }
-  .settings-bindings legend { padding:0 4px; font-size:13px; font-weight:900; }
-  .settings-key { display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:4px 8px; font-size:13px; font-weight:800; }
-  .settings-key + .settings-key { margin-top:4px; }
-  .settings-key button { min-width:5ch; min-height:29px; max-width:100%; padding:3px 7px; overflow-wrap:anywhere; }
-  .settings-status { min-height:2.6em; margin:8px 0 5px; font-size:13px; line-height:1.3; }
-  @media (max-width:380px) { .settings-bindings { grid-template-columns:1fr; } }
-  .level-screen { position:absolute; inset:0; display:grid; grid-template-rows:minmax(0,1fr); place-items:center; padding:clamp(10px,3vw,32px); background:#32476891; }
-  .level-picker { width:min(100%,740px); max-height:100%; min-height:0; display:grid; grid-template-rows:auto minmax(0,1fr); overflow:hidden; border:2px solid var(--line); border-radius:24px; background:var(--paper); box-shadow:6px 8px 0 var(--line); }
-  .level-picker header { display:flex; align-items:center; justify-content:space-between; gap:12px; padding:14px clamp(12px,4vw,22px); border-bottom:1px solid #27375433; }
-  .level-picker h2 { margin:0; font-size:clamp(24px,6vw,34px); letter-spacing:-.055em; }
-  .level-list { display:grid; grid-template-columns:repeat(auto-fill,minmax(min(100%,clamp(105px,24vw,152px)),1fr)); grid-auto-rows:max-content; align-content:start; align-items:start; gap:clamp(9px,1.6vw,15px); overflow-x:hidden; overflow-y:auto; overscroll-behavior:contain; padding:clamp(10px,2.4vw,20px); scrollbar-gutter:stable both-edges; }
-  .level-card { display:grid; grid-template-rows:minmax(0,1fr) auto; min-width:0; width:100%; aspect-ratio:1; padding:0; overflow:hidden; border:2px solid var(--line); border-radius:20px; background:#fff7df; box-shadow:3px 4px 0 var(--line); }
-  .level-card:focus-visible { outline-offset:-5px; }
-  .level-card canvas { display:block; width:100%; height:100%; min-height:0; object-fit:cover; background:linear-gradient(#9cdce9,#e9f7ea); }
-  .level-caption { display:grid; align-content:start; gap:4px; padding:clamp(6px,1.5vw,10px) 5px; border-top:2px solid var(--line); font-size:clamp(12px,2vw,16px); line-height:1.12; font-weight:1000; }
-  .level-card:hover .level-caption,.level-card:focus-visible .level-caption { background:var(--sun); }
-  .style-list .level-card { aspect-ratio:auto; grid-template-rows:auto 1fr; align-self:stretch; }
-  .style-list .level-card canvas,.level-question { width:100%; height:auto; aspect-ratio:3/2; }
-  .level-question { display:grid; place-items:center; background:radial-gradient(circle,#eae3ff,#a9a0ea); color:#fff6d5; font-size:clamp(38px,10vw,76px); line-height:1; font-weight:1000; -webkit-text-stroke:2px var(--line); paint-order:stroke fill; text-shadow:2px 3px 0 var(--line); }
-  .level-caption small { color:#465573; font-size:clamp(11px,1.65vw,13px); line-height:1.22; font-weight:700; }
-  .skin-screen { position:absolute; inset:0; display:grid; place-items:center; align-items:safe center; overflow:auto; overscroll-behavior:contain; padding:24px; }
-  .skin-shell { display:grid; grid-template-columns:minmax(0,1.06fr) minmax(0,1fr); width:min(805px,100%); overflow:hidden; border:2px solid var(--line); border-radius:22px; box-shadow:6px 8px 0 var(--line); }
-  .skin-stage { position:relative; min-height:235px; }
-  #skin-preview-name { position:absolute; z-index:1; inset:auto auto 18px 50%; transform:translateX(-50%); padding:6px 12px; border:1px solid var(--line); border-radius:8px; background:var(--paper); box-shadow:2px 2px 0 var(--line); font-size:13px; font-weight:900; white-space:nowrap; }
-  .skin-editor { z-index:1; padding:clamp(16px,3vw,28px); background:var(--paper); border-left:2px solid var(--line); }
-  .skin-editor header,.skin-value { display:flex; align-items:center; justify-content:space-between; gap:9px; }
-  .skin-editor h2 { margin:0; font-size:clamp(33px,5vw,53px); line-height:1; letter-spacing:-.075em; }
-  .skin-players { display:flex; gap:7px; margin:17px 0; }
-  .skin-choice { min-height:35px; padding:5px 10px; border:1px solid #8292a7; border-radius:8px; background:#f4f4e9; font-size:13px; font-weight:900; }
-  .skin-choice:hover { background:#e6f3e8; }
-  .skin-choice[aria-pressed="true"] { border-color:var(--line); background:#d8cef9; box-shadow:0 2px 0 var(--line); }
-  .skin-players .skin-choice[aria-pressed="true"] { background:#ffdb7a; }
-  .skin-editor fieldset { min-width:0; margin:0 0 19px; padding:0; border:0; }
-  .skin-editor legend { margin-bottom:8px; padding:0; font-size:14px; font-weight:1000; }
-  .skin-carousel { display:flex; gap:8px; overflow-x:auto; overscroll-behavior-x:contain; padding:4px 4px 9px; scrollbar-color:#9386bc #e9e2d8; cursor:grab; }
-  .skin-carousel.dragging { cursor:grabbing; user-select:none; }
-  .skin-carousel.dragging button { cursor:grabbing; }
-  .skin-item { position:relative; flex:0 0 94px; aspect-ratio:1; display:grid; grid-template-rows:minmax(0,1fr) 25px; overflow:hidden; padding:3px; border-radius:13px; line-height:1.05; font-size:12px; text-align:center; }
-  .skin-item:focus-visible { outline-offset:1px; }
-  .skin-item canvas { width:100%; height:100%; display:block; border-radius:9px; background:#dceee9; }
-  .skin-item span { align-self:center; }
-  .skin-lock { position:absolute; top:7px; right:7px; display:grid; place-items:center; width:23px; height:23px; border:1px solid var(--line); border-radius:7px; background:var(--sun); box-shadow:1px 1px 0 var(--line); }
-  .skin-lock::before { content:""; position:absolute; top:4px; width:7px; height:8px; border:2px solid currentColor; border-radius:5px 5px 0 0; }
-  .skin-lock::after { content:""; position:absolute; bottom:4px; width:13px; height:9px; border-radius:2px; background:currentColor; }
-  .skin-paint { display:grid; grid-template-columns:minmax(108px,148px) minmax(85px,1fr); align-items:center; gap:clamp(11px,2vw,22px); }
-  .skin-wheel { position:relative; width:100%; aspect-ratio:1; border:1.5px solid var(--line); border-radius:50%; touch-action:none; cursor:crosshair; background:radial-gradient(circle closest-side,#fff,transparent),conic-gradient(#f00,#ff0,#0f0,#0ff,#00f,#f0f,#f00); }
-  .skin-wheel::before { content:""; position:absolute; inset:0; border-radius:inherit; background:black; opacity:var(--shade,0); pointer-events:none; }
-  .skin-wheel[aria-disabled="true"] { cursor:default; opacity:.46; }
-  #skin-pointer { position:absolute; width:16px; height:16px; transform:translate(-50%,-50%); border:2px solid white; border-radius:50%; box-shadow:0 0 0 1.5px var(--line); background:var(--skin-color); pointer-events:none; }
-  .skin-paint label { display:block; margin:11px 0 3px; font-size:13px; font-weight:900; }
-  .skin-paint input { margin:0; accent-color:#6549b2; }
-  .skin-paint input[type="range"] { width:100%; }
-  .skin-paint label.skin-custom { display:flex; align-items:center; gap:6px; margin:6px 0 3px; }
-  .skin-value { justify-content:flex-start; margin-top:7px; }
-  #skin-swatch { width:19px; height:19px; border:1px solid var(--line); border-radius:5px; background:var(--skin-color); }
-  #skin-hex { color:#45516f; font-size:12px; font-weight:900; font-variant-numeric:tabular-nums; }
-  .skin-caption { font-size:14px; font-weight:1000; }
-  .skin-done { min-height:36px; padding:6px 13px; border:1.5px solid var(--line); border-radius:9px; background:var(--sun); box-shadow:2px 3px 0 var(--line); font-size:14px; font-weight:1000; }
-  .skin-done:hover { background:#ffdb7a; }
-  .skin-purchase { width:min(360px,calc(100% - 28px)); padding:21px; border:2px solid var(--line); border-radius:17px; background:var(--paper); color:var(--ink); box-shadow:5px 6px 0 var(--line); }
-  .skin-purchase::backdrop { background:#25335177; }
-  .skin-purchase h3 { margin:0; font-size:23px; line-height:1.12; letter-spacing:-.03em; }
-  .skin-purchase p { margin:9px 0 17px; font-size:14px; font-weight:800; }
-  .skin-purchase .actions { justify-content:flex-end; }
-  .cta.secondary { background:#e6f3e8; }
-  .intro .controls { display:flex; gap:12px; flex-wrap:wrap; margin:18px 0 0; align-items:center; font-size:12px; font-weight:800; }
-  .finish { place-items:center; background:#28486b55; }
-  .finish-panel { width:min(100%,390px); padding:27px 30px 30px; border:3px solid var(--line); border-radius:23px 20px 23px 16px; box-shadow:7px 8px 0 var(--line); background:var(--paper); text-align:center; }
-  .finish-panel h2 { margin:0; font-size:clamp(44px,7vw,65px); letter-spacing:-.09em; }
-  .finish-panel.duel h2 { font-size:clamp(35px,5.5vw,49px); }
-  .finish-panel .actions { justify-content:center; }
-  .finish-panel p { margin:9px 0 20px; font-weight:900; line-height:1.6; }
-  #best { font-size:13px; color:#53607a; }
-  .touch { display:none; position:absolute; z-index:1; inset:auto max(12px,env(safe-area-inset-right)) max(14px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left)); justify-content:space-between; align-items:end; --stick-size:clamp(66px,min(22vw,26dvh),106px); }
-  .mobile .touch { display:flex; }
-  .mobile .help,.mobile .intro .controls { display:none; }
-  .mobile .duo .touch { --stick-size:clamp(48px,min(19vw,22dvh),88px); }
-  .mobile .duo [data-player="2"] .touch { right:max(12px,env(safe-area-inset-left)); bottom:max(14px,env(safe-area-inset-top)); left:max(12px,env(safe-area-inset-right)); }
-  .touch .joystick,.touch .jump { pointer-events:auto; touch-action:none; user-select:none; -webkit-user-select:none; border:2px solid var(--line); box-shadow:0 3px 0 #25335190; }
-  .joystick { position:relative; display:grid; place-items:center; width:var(--stick-size); height:var(--stick-size); border-radius:50%; background:#fff9e8c9; }
-  .joystick::before { content:""; position:absolute; inset:18%; border:1px solid #25335155; border-radius:50%; }
-  .joystick-knob { width:44%; height:44%; border:2px solid var(--line); border-radius:50%; background:var(--player-color); box-shadow:0 2px 0 #25335180; pointer-events:none; }
-  .touch .jump { min-width:56px; min-height:clamp(43px,9dvh,56px); padding:0 12px; border-radius:12px; background:var(--player-color); font-weight:1000; font-size:14px; }
-  .touch .jump:active,.touch .jump.active { transform:translateY(3px); box-shadow:none; }
-  @media (max-width:620px) { .top { grid-template-columns:1fr auto; gap:9px; } .progress { grid-row:2; grid-column:1/-1; padding:7px 10px; } .stats { padding:6px 8px; } .progress-head { margin-bottom:4px; } .help { gap:8px; padding:7px; font-size:10px; } .screen { align-items:end; padding-bottom:clamp(32px,12vh,106px); background:linear-gradient(0deg,#b8e5eedf 0%,#b8e5ee91 44%,transparent 78%); } .finish { align-items:center; background:#28486b55; padding-bottom:22px; } }
-  @media (max-width:620px) { .skin-screen { padding:12px 12px 22px; } .skin-shell { grid-template-columns:1fr; width:min(425px,100%); } .skin-editor { border-left:0; border-top:2px solid var(--line); } .skin-paint { grid-template-columns:minmax(100px,130px) minmax(85px,1fr); } }
-  @media (max-width:820px) { .duo .stats { gap:5px; padding:5px; } .duo .stats strong { font-size:14px; } .duo .stat + .stat { padding-left:5px; } .duo .hud-button { width:24px; height:24px; font-size:13px; } .duo .hud-button + .hud-button { margin-left:0; } .duo .help { gap:6px; padding:6px; font-size:10px; } }
-  @media (max-width:540px) { .duo .top { gap:7px; } .duo .logo { padding:5px; } .duo .stats .stat-time { display:none; } .duo [data-ui="section"] { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; } }
-  @media (orientation:landscape) and (max-height:430px) {
-    body.mobile #intro { align-items:center; padding-block:max(10px,env(safe-area-inset-top)) max(14px,env(safe-area-inset-bottom)); }
-    body.mobile .intro h1 { font-size:clamp(39px,14dvh,64px); }
-    body.mobile .intro p { margin:18px 0 12px; }
+  @media (max-height:545px) {
+    body.mobile .duo [data-ui="count"] { inset:36% 0 auto; font-size:clamp(42px,14dvh,76px); }
+    .level-picker header { padding-block:9px; }
+    .skin-screen { align-items:start; }
+    .settings-dialog header { padding-block:11px; }
   }
-  @media (prefers-reduced-motion:reduce) { [data-ui="bar"] { transition:none; } }
+  @media (orientation:landscape) and (max-height:460px) {
+    #intro { align-items:center; padding-block:max(8px,env(safe-area-inset-top)) max(8px,env(safe-area-inset-bottom)); }
+    .intro { width:min(385px,100%); padding:15px 20px; }
+    .intro h1 { font-size:clamp(38px,14dvh,63px); }
+    .intro p { margin:12px 0 14px; }
+    .intro .controls { display:none; }
+    .touch .jump { min-height:41px; }
+  }
+  @media (prefers-reduced-motion:reduce) { [data-ui="bar"],.cta,.menu-audio,.skin-choice,.skin-done { transition:none; } }
+</style>
+<style>
+  #menu-transition { position:absolute; inset:0; display:block; width:100%; height:100%; pointer-events:none; }
+  #menu-transition[hidden] { display:none; }
 </style>
 </head>
 <body>
 <div id="world-sky" aria-hidden="true"></div>
 <canvas id="world" aria-label="Трёхмерное игровое поле" data-i18n-aria-label="3D game view"></canvas>
+<canvas id="menu-transition" aria-hidden="true" hidden></canvas>
 <div id="hud" hidden></div>
 <template id="pane-template"><section class="chrome">
   <div class="top">
@@ -237,6 +303,7 @@
     </div>
     <div class="controls"><span><kbd id="intro-move-1">WASD</kbd> + <kbd id="intro-jump-1">Пробел</kbd></span><span><kbd id="intro-move-2">↑↓←→</kbd> + <kbd id="intro-jump-2">0</kbd> <span data-i18n="for Player 2">для второго игрока</span></span></div>
   </div>
+  <div class="menu-scene" id="menu-scene" hidden></div>
 </div>
 <div id="level-screen" class="level-screen" hidden>
   <section class="level-picker" aria-labelledby="level-title">
@@ -279,16 +346,30 @@
 </div>
 <dialog class="settings-dialog" id="settings" aria-labelledby="settings-title">
   <header><h2 id="settings-title" data-i18n="Settings">Настройки</h2><button class="skin-done" id="settings-close" type="button" autofocus data-i18n="Done">Готово</button></header>
-  <div class="settings-language">
-    <label for="settings-language" data-i18n="Language">Язык</label>
-    <select id="settings-language"><option value="ru" lang="ru">Русский</option><option value="en" lang="en">English</option></select>
-  </div>
+  <section aria-labelledby="settings-display">
+    <h3 id="settings-display" data-i18n="Display">Оформление</h3>
+    <div class="settings-language">
+      <label for="settings-language" data-i18n="Language">Язык</label>
+      <select id="settings-language"><option value="ru" lang="ru">Русский</option><option value="en" lang="en">English</option></select>
+    </div>
+    <div class="settings-option">
+      <label for="ui-theme" data-i18n="Interface theme">Тема интерфейса</label>
+      <select id="ui-theme"><option value="dark" data-i18n="Dark">Тёмная</option><option value="light" data-i18n="Light">Светлая</option></select>
+    </div>
+    <div class="settings-option">
+      <label for="dynamic-shadows" data-i18n="Dynamic shadows">Динамические тени</label>
+      <input id="dynamic-shadows" type="checkbox" role="switch">
+    </div>
+  </section>
   <section aria-labelledby="settings-game">
     <h3 id="settings-game" data-i18n="Game">Игра</h3>
     <div class="settings-slider"><label for="ragdoll" data-i18n="Ragdoll intensity">Сила эффекта Ragdoll</label><output for="ragdoll"></output><input id="ragdoll" type="range" min="0" max="150" step="5"></div>
-    <div class="settings-bindings" id="settings-bindings" aria-label="Привязка клавиш" data-i18n-aria-label="Key bindings"></div>
-    <p class="settings-status" id="binding-status" role="status">Выберите действие и нажмите новую клавишу.</p>
-    <button class="skin-choice" id="reset-bindings" type="button" data-i18n="Reset Key Bindings">Сбросить клавиши</button>
+    <details class="settings-keys">
+      <summary data-i18n="Keyboard controls">Управление с клавиатуры</summary>
+      <div class="settings-bindings" id="settings-bindings" aria-label="Привязка клавиш" data-i18n-aria-label="Key bindings"></div>
+      <p class="settings-status" id="binding-status" role="status">Выберите действие и нажмите новую клавишу.</p>
+      <button class="skin-choice" id="reset-bindings" type="button" data-i18n="Reset Key Bindings">Сбросить клавиши</button>
+    </details>
   </section>
   <section aria-labelledby="settings-audio">
     <h3 id="settings-audio" data-i18n="Sound">Звук</h3>
@@ -307,6 +388,13 @@
     try { return JSON.parse(localStorage.getItem(settingsStorage)); } catch { return null; }
   }
   const savedSettings=readSavedSettings();
+  const initialTheme=savedSettings?.uiTheme==='light' ? 'light' : 'dark';
+  const themeColor=document.querySelector('meta[name="theme-color"]');
+  function applyInterfaceTheme(theme) {
+    document.body.dataset.uiTheme=theme;
+    themeColor.content=theme==='light' ? '#fff7e3' : '#222d28';
+  }
+  applyInterfaceTheme(initialTheme);
   let language=savedSettings?.language==='ru' ? 'ru' : 'en';
   const tr=(ru,en)=>language==='en' ? en : ru;
   const displayName=entry=>tr(entry.name,entry.nameEn ?? entry.name);
@@ -352,7 +440,7 @@
     mask:'#edb38e',faceInk:'#211618',seed:'#a87355',wing:'#f2d499',mustard:'#f5cb59',
     hands:'#edb38e',sleeveEdge:'#c78348',pants:'#f1bb39'};
   const bananaColors={casing:'#ffe28b',rim:'#d3a553',mask:'#fff1c4'};
-  const finishEffect={paper:1,ink:2,rainbow:3,rainbowFace:4,rainbowRim:5,arenaTile:6,bookEdge:7,pagePrint:8,glaze:9,water:10,stone:11,gills:12,cloud:13};
+  const finishEffect={paper:1,ink:2,rainbow:3,rainbowFace:4,rainbowRim:5,arenaTile:6,bookEdge:7,pagePrint:8,glaze:9,water:10,stone:11,gills:12,cloud:13,aurora:14,porcelain:15};
   let randomState = 734057;
   function random() {
     randomState = (Math.imul(randomState, 1664525) + 1013904223) >>> 0;
@@ -366,10 +454,12 @@
     if (!gl.getShaderParameter(object, gl.COMPILE_STATUS)) throw Error(gl.getShaderInfoLog(object));
     return object;
   };
+  const shadowPrecision=gl.getShaderPrecisionFormat(gl.FRAGMENT_SHADER,gl.HIGH_FLOAT)?.precision ? 'highp' : 'mediump';
   const program = gl.createProgram();
   gl.attachShader(program, shader(gl.VERTEX_SHADER, `
     attribute vec3 position, normal;
-    uniform mat4 vp, model, bodyFrame;
+    uniform mat4 vp, model, bodyFrame, dynamicLightVP;
+    uniform bool dynamicShadowEnabled;
     uniform vec2 waistBend;
     uniform bool bendBody;
     uniform vec3 inverseScale;
@@ -379,6 +469,7 @@
     uniform mediump vec2 outlineSize;
     varying vec3 p, n;
     varying mediump vec3 surfacePoint, surfaceNormal;
+    varying ${shadowPrecision} vec3 lightPoint;
     void main() {
       vec3 bent = position, bentNormal = normal;
       if (sausageBend.x != 0.0 || sausageBend.y != 0.0) {
@@ -418,6 +509,7 @@
         worldNormal = mat3(bodyFrame) * worldNormal;
       }
       p = w.xyz;
+      lightPoint = dynamicShadowEnabled ? (dynamicLightVP * w).xyz * 0.5 + 0.5 : vec3(0.0);
       n = normalize(worldNormal);
       surfacePoint = position * inversesqrt(inverseScale);
       surfaceNormal = normal;
@@ -441,6 +533,9 @@
     uniform vec2 shadowAxis;
     uniform bool shadowRound;
     uniform sampler2D surfaceAtlas;
+    uniform sampler2D dynamicShadowTexture;
+    uniform bool dynamicShadowEnabled;
+    uniform float dynamicShadowTexel;
     uniform vec4 surfaceStyle;
     uniform float breadProjection;
     uniform int costumeFinish;
@@ -448,6 +543,7 @@
     uniform mediump vec2 outlineSize;
     varying vec3 p, n;
     varying mediump vec3 surfacePoint, surfaceNormal;
+    varying ${shadowPrecision} vec3 lightPoint;
     float atlasStamp(vec2 plane, vec2 tile) {
       return texture2D(surfaceAtlas, (tile + (3.0 + plane * 122.0) / 128.0) * 0.25).r;
     }
@@ -462,6 +558,10 @@
       float edge = clamp(0.37 / inkPitch, 0.055, 0.22);
       float dotInk = 1.0 - smoothstep(radius - edge, radius + edge, length(fract(paper) - 0.5));
       return dotInk * smoothstep(0.04, 0.28, shade);
+    }
+    float shadowSample(vec2 offset, ${shadowPrecision} float depth) {
+      ${shadowPrecision} vec2 sampleDepth = texture2D(dynamicShadowTexture, lightPoint.xy + offset * dynamicShadowTexel).rg;
+      return step(dot(sampleDepth, vec2(1.0, 1.0 / 255.0)), depth);
     }
     void main() {
       if (outlineSize.x > 0.0) {
@@ -551,6 +651,26 @@
       } else if (costumeFinish == ${finishEffect.cloud}) {
         float facingSky=smoothstep(-0.75,0.78,surfaceNormal.y);
         color=mix(vec3(0.79,0.88,0.96),vec3(1.0,0.99,0.94),facingSky);
+      } else if (costumeFinish == ${finishEffect.aurora}) {
+        vec3 q = surfacePoint;
+        float ribbon = q.y * 8.2 + 1.35 * sin(q.x * 9.0 + q.z * 8.0 + rainbowPhase * 6.283);
+        float silk = smoothstep(-0.24, 0.72, sin(ribbon));
+        float crest = smoothstep(0.83, 0.99, sin(ribbon + 0.39));
+        vec3 glow = mix(vec3(0.39, 0.91, 0.84), vec3(0.63, 0.64, 0.99), smoothstep(0.40, 2.10, q.y));
+        color = mix(vec3(0.15, 0.22, 0.42), glow, silk * 0.84);
+        color += glow * crest * 0.16;
+      } else if (costumeFinish == ${finishEffect.porcelain}) {
+        vec3 q = surfacePoint - vec3(0.0, 0.0, ${sausageCenterZ});
+        float angle = atan(q.x, q.z + 0.0001);
+        float scallop = cos(angle * 12.0);
+        float rim = min(abs(q.y - 2.085 - scallop * 0.011), abs(q.y - 0.565 + scallop * 0.014));
+        float cobalt = 1.0 - smoothstep(0.019, 0.028, rim);
+        float gold = 1.0 - smoothstep(0.004, 0.009, abs(rim - 0.042));
+        float teardrop = length(vec2(0.025 * sin(angle * 12.0), abs(q.y - 2.015) * 0.53));
+        float grain = sin(q.x*83.0 + q.z*16.0) * sin(q.y*109.0 + q.x*22.0) * sin(q.z*94.0 - q.y*28.0);
+        color *= 1.0 - 0.045 * smoothstep(0.79, 0.97, grain) * detail;
+        color = mix(color, vec3(0.18, 0.31, 0.63), max(cobalt, (1.0 - smoothstep(0.011, 0.017, teardrop)) * 0.76));
+        color = mix(color, vec3(0.78, 0.54, 0.29), gold * 0.84);
       } else if (costumeFinish >= ${finishEffect.rainbow}) {
         vec3 point = surfacePoint - vec3(0.0, 0.0, ${sausageCenterZ});
         float hue = point.y * 0.80 + point.x * 0.48 + point.z * 0.36 + rainbowPhase;
@@ -585,6 +705,16 @@
         float shimmer = pow(max(dot(unit, halfLight), 0.0), 20.0) * surfaceStyle.w;
         lit += vec3(1.0, 0.95, 0.78) * shimmer;
       }
+      if (dynamicShadowEnabled && shadowBounds.z <= 0.0 && sun > 0.03 &&
+          lightPoint.z > 0.0 && lightPoint.z < 1.0) {
+        float edge = min(min(lightPoint.x, 1.0 - lightPoint.x), min(lightPoint.y, 1.0 - lightPoint.y));
+        if (edge > 0.003) {
+          ${shadowPrecision} float depth = lightPoint.z - mix(0.0023, 0.0009, sun);
+          float shadow = (shadowSample(vec2(-0.8, -0.8), depth) + shadowSample(vec2(-0.8, 0.8), depth) +
+            shadowSample(vec2(0.8, -0.8), depth) + shadowSample(vec2(0.8, 0.8), depth)) * 0.25;
+          lit *= 1.0 - (0.31 + sun * 0.16) * shadow * smoothstep(0.003, 0.065, edge);
+        }
+      }
       float fog = fogStrength * smoothstep(27.0, 112.0, distanceToEye);
       gl_FragColor = vec4(mix(lit, fogTint, fog), tint.a);
     }
@@ -599,7 +729,8 @@
   gl.clearColor(0,0,0,0);
   const uniform = Object.fromEntries(['vp','model','bodyFrame','waistBend','bendBody','inverseScale','eye','tint','shadowBounds','shadowAxis','shadowRound','surfaceAtlas',
     'surfaceStyle','breadProjection','sausageBend','sausageRotation','sausagePivot','outlineSize',
-    'costumeFinish','rainbowPhase','inkPitch','fogStrength','fogTint'].map(name => [name,gl.getUniformLocation(program,name)]));
+    'costumeFinish','rainbowPhase','inkPitch','fogStrength','fogTint','dynamicLightVP','dynamicShadowEnabled',
+    'dynamicShadowTexture','dynamicShadowTexel'].map(name => [name,gl.getUniformLocation(program,name)]));
   gl.uniform1f(uniform.fogStrength,.88);
   gl.uniform3f(uniform.fogTint,.76,.91,.92);
   const position = gl.getAttribLocation(program,'position');
@@ -1475,29 +1606,35 @@
     return mesh(vertices);
   }
 
-  function geometryBaseballCap() {
-    function dome(a,v) {
-      const radius=Math.cos(v*Math.PI/2);
-      return [.397*Math.sin(a)*radius,-.120+.474*Math.sin(v*Math.PI/2),-.034+.394*Math.cos(a)*radius];
-    }
+  function capDome(a,v) {
+    const radius=Math.cos(v*Math.PI/2);
+    return [.397*Math.sin(a)*radius,-.120+.474*Math.sin(v*Math.PI/2),-.034+.394*Math.cos(a)*radius];
+  }
+  function capBill(u,v) {
+    const side=u*2-1,edge=side*side;
+    return [side*(.326+.086*Math.sin(v*Math.PI/2)),
+      -.087-.064*v-.073*edge*(.22+v),.145-.037*edge+v*(.496-.364*edge)];
+  }
+  function geometryBaseballCap(detail) {
     const crown=[],seams=[];
-    appendSurface(crown,36,16,(u,v)=>dome(u*TAU,v));
+    appendSurface(crown,detail ? 44 : 22,detail ? 18 : 10,(u,v)=>capDome(u*TAU,v));
     for (let panel=0;panel<6;panel++) {
       const angle=(panel+.5)*TAU/6;
-      appendSurface(seams,2,14,(u,v)=>{
-        const [x,y,z]=dome(angle+(u-.5)*.030,mix(.035,.94,v));
+      appendSurface(seams,2,detail ? 14 : 7,(u,v)=>{
+        const [x,y,z]=capDome(angle+(u-.5)*.030,mix(.035,.94,v));
         return [x+.005*Math.sin(angle),y+.004*v,z+.005*Math.cos(angle)];
       });
     }
-    const bill=hatSheet(26,8,(u,v)=>{
-      const side=u*2-1,edge=side*side;
-      return [side*(.326+.086*Math.sin(v*Math.PI/2)),
-        -.087-.064*v-.073*edge*(.22+v),.145-.037*edge+v*(.496-.364*edge)];
-    },.043,false);
+    const bill=hatSheet(detail ? 30 : 16,detail ? 10 : 5,capBill,.043,false);
     return {crown:mesh(crown),seams:mesh(seams),bill};
   }
 
-  function geometryCowboyHat() {
+  function cowboyBrim(u,v) {
+    const a=u*TAU,side=Math.sin(a),front=Math.cos(a);
+    const curl=.304*side**4-.122*Math.max(0,front)**3+.028*Math.max(0,-front)**2;
+    return [side*mix(.352,.748,v),-.131+.028*v+curl*v*v,front*mix(.310,.577+.048*Math.max(front,0),v)];
+  }
+  function geometryCowboyHat(detail) {
     const crown=[];
     function crownTop(x,z) {
       const longitudinal=x/.099,forward=z/.31;
@@ -1505,39 +1642,33 @@
       return .477+.078*(1-(z/.36)**2)-.116*Math.exp(-longitudinal*longitudinal)
         -.043*Math.exp(-pinch*pinch-front*front)+.010*forward;
     }
-    appendSurface(crown,48,16,(u,v)=>{
+    appendSurface(crown,detail ? 56 : 24,detail ? 17 : 9,(u,v)=>{
       const a=u*TAU;
       const x=Math.sin(a)*mix(.431,.342,v),z=Math.cos(a)*mix(.368,.306,v);
       const pinch=(Math.abs(Math.sin(a))-.69)/.24,upper=(v-.78)/.19;
       const dent=.052*Math.max(0,Math.cos(a))*Math.exp(-pinch*pinch-upper*upper)*Math.sin(Math.PI*v);
       return [x-Math.sign(x)*dent,mix(-.146,crownTop(Math.sin(a)*.342,Math.cos(a)*.306),v),z-dent*.42];
     });
-    appendSurface(crown,48,14,(u,v)=>{
+    appendSurface(crown,detail ? 56 : 24,detail ? 14 : 8,(u,v)=>{
       const a=u*TAU, x=Math.sin(a)*.342*(1-v),z=Math.cos(a)*.306*(1-v);
       return [x,crownTop(x,z),z];
     });
-    const brim=hatSheet(54,12,(u,v)=>{
-      const a=u*TAU,side=Math.sin(a),front=Math.cos(a);
-      const curl=.304*side**4-.122*Math.max(0,front)**3+.028*Math.max(0,-front)**2;
-      return [side*mix(.352,.748,v),-.131+.028*v+curl*v*v,front*mix(.310,.577+.048*Math.max(front,0),v)];
-    },.052,true);
-    const band=hatProfile([[-.119,.437,.378],[-.105,.439,.380],[-.035,.429,.373],[-.026,.422,.365]],42);
+    const brim=hatSheet(detail ? 62 : 28,detail ? 13 : 7,cowboyBrim,.052,true);
+    const band=hatProfile([[-.119,.437,.378],[-.105,.439,.380],[-.035,.429,.373],[-.026,.422,.365]],detail ? 46 : 24);
     return {crown:mesh(crown),brim,band};
   }
 
-  function geometryEggWhite() {
-    const lobes=[.88,1.05,.86,1.14,.96,1.07,.91,1.14,.84,1.02,1.15,.89];
-    const drips=[.075,.128,.237,.313,.156,.284,.190,.249,.333,.194,.238,.105];
+  const eggLobes=[.88,1.05,.86,1.14,.96,1.07,.91,1.14,.84,1.02,1.15,.89];
+  const eggDrips=[.075,.128,.237,.313,.156,.284,.190,.249,.333,.194,.238,.105];
+  function eggWhitePoint(u,v) {
     function roundAt(values,u) {
-      const index=u*values.length,cell=Math.floor(index),f=index-cell;
-      return mix(values[cell%values.length],values[(cell+1)%values.length],f*f*(3-2*f));
+      const index=((u%1+1)%1)*values.length,cell=Math.floor(index),f=index-cell;
+      return mix(values[cell],values[(cell+1)%values.length],f*f*(3-2*f));
     }
-    return hatSheet(72,13,(u,v)=>{
-      const a=u*TAU,spread=roundAt(lobes,u),drop=roundAt(drips,u);
-      const swell=.018*Math.sin(a*3+.8)*v*(1-v);
-      return [Math.sin(a)*.505*spread*v+.027*v*v,
-        .086-.089*v*v-drop*v**3+swell,Math.cos(a)*.487*spread*v-.03*v*v];
-    },.041,true);
+    const a=u*TAU,spread=roundAt(eggLobes,u),drop=roundAt(eggDrips,u);
+    const swell=.018*Math.sin(a*3+.8)*v*(1-v);
+    return [Math.sin(a)*.505*spread*v+.027*v*v,
+      .086-.089*v*v-drop*v**3+swell,Math.cos(a)*.487*spread*v-.03*v*v];
   }
 
   function geometryCheese(detail) {
@@ -1605,39 +1736,50 @@
     return mesh(vertices);
   }
 
-  function geometryGoldCrown() {
+  function geometryGoldCrown(detail) {
     const vertices=[];
+    const sides=detail ? 70 : 40;
     function rimHeight(a) {
       const peak=(.5+.5*Math.cos(a*5))**2.2;
       return .215+(.251+.042*Math.cos(a))*peak;
     }
-    appendSurface(vertices,60,10,(u,v)=>{
+    appendSurface(vertices,sides,detail ? 10 : 5,(u,v)=>{
       const a=u*TAU;
       return [Math.sin(a)*mix(.345,.431,v),mix(-.134,rimHeight(a),v),Math.cos(a)*mix(.323,.405,v)];
     });
-    appendSurface(vertices,60,4,(u,v)=>{
+    appendSurface(vertices,sides,4,(u,v)=>{
       const a=u*TAU;
       return [Math.sin(a)*mix(.431,.395,v),rimHeight(a)+.014*Math.sin(Math.PI*v),Math.cos(a)*mix(.405,.371,v)];
     });
-    appendSurface(vertices,60,9,(u,v)=>{
+    appendSurface(vertices,sides,detail ? 9 : 5,(u,v)=>{
       const a=u*TAU;
       return [Math.sin(a)*mix(.311,.395,v),mix(-.126,rimHeight(a),v),Math.cos(a)*mix(.291,.371,v)];
     },true);
     return mesh(vertices);
   }
 
-  const baseballCap=geometryBaseballCap(),cowboyHat=geometryCowboyHat(),eggWhite=geometryEggWhite();
-  const cheeseWedge=[geometryCheese(false),geometryCheese(true)];
-  const goldCrown=geometryGoldCrown();
-  const crownBand=hatProfile([[-.150,.345,.322],[-.126,.359,.336],[-.052,.370,.350],[-.043,.359,.340]]);
-  const trafficCone=hatProfile([[-.141,.352,.352],[.524,.082,.082],[.564,.069,.069],[.574,.058,.058],[.574,0,0]]);
+  const baseballCap=[false,true].map(geometryBaseballCap),cowboyHat=[false,true].map(geometryCowboyHat);
+  const eggWhite=[false,true].map(detail=>hatSheet(detail ? 72 : 36,detail ? 13 : 7,eggWhitePoint,.041,true));
+  const cheeseWedge=[false,true].map(geometryCheese);
+  const goldCrown=[false,true].map(geometryGoldCrown);
+  const hatSegments=[22,46];
+  const crownBand=hatSegments.map(segments=>hatProfile([
+    [-.150,.345,.322],[-.126,.359,.336],[-.052,.370,.350],[-.043,.359,.340]
+  ],segments));
+  const trafficCone=hatSegments.map(segments=>hatProfile([
+    [-.141,.352,.352],[.524,.082,.082],[.564,.069,.069],[.574,.058,.058],[.574,0,0]
+  ],segments));
   function coneStripeRadius(y) { return mix(.352,.082,(y+.141)/.665)+.005; }
-  const coneStripe=hatProfile([.150,.157,.289,.295].map(y=>[y,coneStripeRadius(y),coneStripeRadius(y)]));
-  const topHat=hatProfile([
+  const coneStripe=hatSegments.map(segments=>hatProfile([.150,.157,.289,.295]
+    .map(y=>[y,coneStripeRadius(y),coneStripeRadius(y)]),segments));
+  const topHat=hatSegments.map(segments=>hatProfile([
     [-.186,0,0],[-.186,.468,.415],[-.177,.495,.438],[-.145,.507,.449],[-.111,.489,.429],
-    [-.105,.325,.297],[.490,.375,.334],[.522,.365,.328],[.538,.340,.305],[.538,0,0]
-  ],40);
-  const topHatRibbon=hatProfile([[-.092,.335,.307],[-.080,.341,.310],[.057,.350,.318],[.067,.344,.312]],38);
+    [-.105,.325,.297],[.153,.337,.313],[.356,.369,.330],[.490,.375,.334],
+    [.522,.365,.328],[.538,.340,.305],[.538,0,0]
+  ],segments));
+  const topHatRibbon=hatSegments.map(segments=>hatProfile([
+    [-.092,.335,.307],[-.080,.341,.310],[.057,.350,.318],[.067,.344,.312]
+  ],segments));
   const cheeseSmile=(()=>{
     const vertices=[];
     appendSurface(vertices,18,2,(u,v)=>{
@@ -1657,13 +1799,14 @@
   const transform = new Float32Array(16), jointTransform=new Float32Array(16);
   transform[15]=1;
   let activeMesh, activeMaterial, activeBend=null, activeWaist=null, activeFinishEffect=0;
+  let dynamicShadowPass=null;
   let sceneOpacity=1;
   function draw(shape,x,y,z,sx,sy,sz,color,yaw=0,alpha=1,roll=0,finish=material.plain,pitch=0,bend=null,bodyFrame=null,waist=null,effect=0,inkEdge=false) {
     if (activeMesh !== shape) {
       activeMesh = shape;
       gl.bindBuffer(gl.ARRAY_BUFFER,shape.buffer);
       gl.vertexAttribPointer(position,3,gl.FLOAT,false,24,0);
-      gl.vertexAttribPointer(normal,3,gl.FLOAT,false,24,12);
+      if (!dynamicShadowPass) gl.vertexAttribPointer(normal,3,gl.FLOAT,false,24,12);
     }
     const c=Math.cos(yaw),s=Math.sin(yaw),cr=roll ? Math.cos(roll) : 1,sr=roll ? Math.sin(roll) : 0;
     const cp=pitch ? Math.cos(pitch) : 1,sp=pitch ? Math.sin(pitch) : 0;
@@ -1672,6 +1815,13 @@
     transform[8]=(s*cp+c*sr*sp)*sz; transform[9]=-cr*sp*sz; transform[10]=(c*cp-s*sr*sp)*sz;
     transform[12]=x; transform[13]=y; transform[14]=z;
     if (bodyFrame && !waist) multiply(bodyFrame,transform,jointTransform);
+    if (dynamicShadowPass) {
+      if (alpha>=.68) {
+        gl.uniformMatrix4fv(dynamicShadowPass.model,false,bodyFrame && !waist ? jointTransform : transform);
+        gl.drawArrays(gl.TRIANGLES,0,shape.count);
+      }
+      return;
+    }
     gl.uniformMatrix4fv(uniform.model,false,bodyFrame && !waist ? jointTransform : transform);
     if (activeWaist!==waist) {
       activeWaist=waist;
@@ -2158,6 +2308,8 @@
       for (const p of map.slides) {
         p.slideTo=p.next[0];
         p.slideWidth=5.6;
+        const dx=p.slideTo.x-p.x,dz=p.slideTo.z-p.z,run=Math.hypot(dx,dz);
+        p.slideAxis={x:dx/run,z:dz/run,run};
       }
       for (const p of map.course) {
         if (theme==='magnet' && p.motion) p.motion=[.83,.22,1.18,p.motion[3]];
@@ -2168,18 +2320,26 @@
     const name=displayName(profile);
     throw Error(tr(`Не удалось собрать трассу для стиля «${name}».`,`Could not generate a track for ${name}.`));
   }
+  const slideSlopeStart=.15,slideSlopeEnd=.85;
   function slideDrop(t) {
-    const slope=clamp((t-.15)/.70,0,1);
+    const slope=clamp((t-slideSlopeStart)/(slideSlopeEnd-slideSlopeStart),0,1);
     return slope*slope*(3-2*slope);
   }
   function slideLip(u,t) {
     const edge=clamp((Math.abs(u)-.64)/.36,0,1);
-    const fade=clamp(Math.min(t-.15,.85-t)/.12,0,1);
+    const fade=clamp(Math.min(t-slideSlopeStart,slideSlopeEnd-t)/.12,0,1);
     return .68*fade*fade*(3-2*fade)*(1-Math.cos(edge*Math.PI*.5));
   }
   function slidePose(p,t) {
     const q=p.slideTo;
     return [mix(p.x,q.x,t),mix(p.y,q.y,slideDrop(t)),mix(p.z,q.z,t)];
+  }
+  function slideLocal(p,x,z) {
+    const axis=p.slideAxis,dx=x-p.x,dz=z-p.z;
+    return [(dx*axis.x+dz*axis.z)/axis.run,(-dx*axis.z+dz*axis.x)/(p.slideWidth*.5)];
+  }
+  function slideSurface(p,t,lane) {
+    return mix(p.y,p.slideTo.y,slideDrop(t))+slideLip(lane,t);
   }
   const arenaColors=['#ffcf62','#83e2ac','#6bcfee','#bb9aee','#ff9aaf'];
   const arenaRadii=[10,10.8,11.6,12.4,13.2];
@@ -2223,14 +2383,17 @@
   function arenaTileAt(floor,x,z) {
     return arenaTileAtCell(floor,Math.round(x/arenaStep),Math.round(z/arenaStep));
   }
-  function selectLevel(map) {
-    level=map;
+  function setCourseAtmosphere(map) {
     $('world-sky').dataset.course=map.theme ?? '';
     if (map.theme==='magnet') gl.uniform3f(uniform.fogTint,.67,.48,.45);
     else if (map.theme==='observatory') gl.uniform3f(uniform.fogTint,.39,.42,.64);
     else if (map.theme==='fungi') gl.uniform3f(uniform.fogTint,.33,.31,.43);
     else if (map.theme==='candy') gl.uniform3f(uniform.fogTint,.86,.59,.64);
     else gl.uniform3f(uniform.fogTint,.76,.91,.92);
+  }
+  function selectLevel(map) {
+    level=map;
+    setCourseAtmosphere(map);
     course=map.course;
     if (!isSurvival(map)) {
       ({rows,centers}=map);
@@ -2432,55 +2595,593 @@
   function hatMesh(part,shape,color,finish=material.fabric,ink=false) {
     part(0,0,0,1,1,1,color,shape,0,finish,ink);
   }
+  // Accessories share one mesh per material, with fewer segments for distant runners.
+  function bakeCosmetic(detailed,build) {
+    const layers=[];
+    function batch(color,finish) {
+      let layer=layers.find(item=>item.color===color && item.finish===finish);
+      if (!layer) layers.push(layer={color,finish,vertices:[]});
+      return layer.vertices;
+    }
+    function surface(color,finish,columns,rows,point,reverse=false) {
+      appendSurface(batch(color,finish),columns,rows,point,reverse);
+    }
+    function orb(color,finish,x,y,z,rx,ry,rz,flute=0) {
+      surface(color,finish,detailed ? 24 : 14,detailed ? 16 : 8,(u,v)=>{
+        const a=u*TAU,b=v*Math.PI,s=Math.sin(b),texture=1+flute*Math.cos(a*7+v*3)*s;
+        return [x+rx*s*Math.cos(a)*texture,y+ry*Math.cos(b)*texture,z+rz*s*Math.sin(a)*texture];
+      });
+    }
+    function lathe(color,finish,x,z,profile) {
+      for (let i=1;i<profile.length;i++) {
+        const [y0,rx0,rz0]=profile[i-1],[y1,rx1,rz1]=profile[i];
+        surface(color,finish,detailed ? 28 : 16,1,(u,v)=>[
+          x+Math.sin(u*TAU)*mix(rx0,rx1,v),mix(y0,y1,v),z+Math.cos(u*TAU)*mix(rz0,rz1,v)
+        ]);
+      }
+    }
+    function tube(color,finish,point,radius,steps=15) {
+      surface(color,finish,detailed ? 8 : 6,detailed ? steps : Math.max(3,Math.ceil(steps/2)),(u,v)=>{
+        const p=point(v),dir=unit(difference(point(Math.min(1,v+.001)),point(Math.max(0,v-.001))));
+        const edge=unit(cross(Math.abs(dir[1])>.85 ? [0,0,1] : [0,1,0],dir)),up=cross(dir,edge);
+        const a=u*TAU,r=typeof radius==='number' ? radius : radius(v);
+        return p.map((value,i)=>value+r*(edge[i]*Math.cos(a)+up[i]*Math.sin(a)));
+      });
+    }
+    function facets(color,finish,rings) {
+      const out=batch(color,finish);
+      const center=rings.flat().reduce((sum,p)=>sum.map((v,i)=>v+p[i]),[0,0,0]).map(v=>v/(rings.length*rings[0].length));
+      function face(a,b,c) {
+        let n=unit(cross(difference(b,a),difference(c,a)));
+        if (n.every(v=>v===0)) return;
+        const toward=difference(a,center);
+        if (n.reduce((sum,v,i)=>sum+v*toward[i],0)<0) {
+          [b,c]=[c,b];
+          n=n.map(v=>-v);
+        }
+        out.push(...a,...n,...b,...n,...c,...n);
+      }
+      for (const ring of [rings[0],rings.at(-1)]) {
+        const middle=ring.reduce((sum,p)=>sum.map((v,i)=>v+p[i]/ring.length),[0,0,0]);
+        ring.forEach((p,i)=>face(middle,p,ring[(i+1)%ring.length]));
+      }
+      for (let band=1;band<rings.length;band++) {
+        const last=rings[band-1],next=rings[band];
+        last.forEach((p,i)=>{
+          const j=(i+1)%last.length;
+          face(p,last[j],next[j]);
+          face(p,next[j],next[i]);
+        });
+      }
+    }
+    function badge(color,finish,x,y,z,radius,depth,teeth=0) {
+      const count=teeth ? teeth*4 : detailed ? 24 : 12;
+      const rings=[[-.5,.90],[-.31,1],[.31,1],[.5,.90]].map(([height,bevel])=>
+        Array.from({length:count},(_,i)=>{
+          const angle=i*TAU/count,r=radius*bevel*(teeth && (i%4===0 || i%4===3) ? .79 : 1);
+          return [x+Math.cos(angle)*r,y+Math.sin(angle)*r,z+height*depth];
+        }));
+      facets(color,finish,rings);
+    }
+    build({surface,orb,lathe,tube,facets,badge});
+    return layers.map(({color,finish,vertices})=>[mesh(vertices),color,finish]);
+  }
+  const brassTrim='#e7ad61',brassDark='#825946',enamelSea='#406d72',glacier='#8cf4de',iceEdge='#d7effb';
+  const craftedHatDesigns={
+    baseball({orb,tube,badge},detail) {
+      const navy='#1c4266',thread='#83bbd7',ivory='#e6f0e9',rust='#c76b56';
+      tube(navy,material.fabric,v=>capDome(v*TAU,.028),.018,34);
+      tube(thread,material.fabric,v=>{
+        const [x,y,z]=capBill(v,.935);
+        return [x,y+.009,z];
+      },.008,28);
+      orb(navy,material.fabric,0,.353,-.034,.049,.033,.048);
+      badge(navy,material.fabric,0,.105,.319,.129,.041);
+      badge(ivory,material.fabric,0,.105,.345,.101,.026);
+      for (const side of [-1,1]) {
+        tube(rust,material.fabric,v=>[side*(.024+.024*Math.sin(v*Math.PI)),.052+.108*v,.362],.008,8);
+        if (detail) for (let i=0;i<4;i++) {
+          const v=(i+.5)/4,x=side*(.024+.024*Math.sin(v*Math.PI)),y=.052+.108*v;
+          tube(rust,material.fabric,t=>[x+(t-.5)*.021,y+(t-.5)*side*.011,.364],.004,2);
+        }
+      }
+      for (let i=0;i<6;i++) {
+        const angle=i*TAU/6,[x,y,z]=capDome(angle,.28);
+        orb(navy,material.fabric,x,y,z,.026,.020,.026);
+        if (detail) orb(thread,material.fabric,x+.014*Math.sin(angle),y+.011,z+.014*Math.cos(angle),.009,.008,.009);
+      }
+      if (detail) for (let i=0;i<10;i++) {
+        const u=(i+.5)/10;
+        tube(ivory,material.fabric,v=>{
+          const [x,y,z]=capBill(u+(v-.5)*.024,.82);
+          return [x,y+.008,z];
+        },.005,3);
+      }
+    },
+    cowboy({orb,tube,badge,facets},detail) {
+      const hide='#6c3b2b',linen='#ecc28a',gold='#d69853',turquoise='#559b87';
+      tube(hide,material.wood,v=>cowboyBrim(v,.965),.017,48);
+      for (const y of [-.108,-.045]) tube(gold,material.wood,v=>[.44*Math.sin(v*TAU),y,.38*Math.cos(v*TAU)],.010,36);
+      badge(hide,material.wood,0,-.074,.382,.115,.041);
+      badge(gold,material.copper,0,-.074,.406,.097,.041,6);
+      badge(turquoise,material.enamel,0,-.074,.431,.066,.032);
+      for (let i=0;i<5;i++) {
+        const a=i*TAU/5;
+        const rib=r=>[Math.sin(a)*r,-.074+Math.cos(a)*r];
+        const [x,y]=rib(.049),[bx,by]=rib(.019);
+        facets(linen,material.copper,[.448,.456].map(z=>
+          [[x,y,z],[bx+.013*Math.cos(a),by-.013*Math.sin(a),z],[-.002,-.074,z],
+            [bx-.013*Math.cos(a),by+.013*Math.sin(a),z]]));
+      }
+      const stitches=detail ? 28 : 9;
+      for (let i=0;i<stitches;i++) {
+        const theta=(i+.26)/stitches;
+        tube(linen,material.fabric,v=>{
+          const [x,y,z]=cowboyBrim(theta+(v-.5)*.4/stitches,.83);
+          return [x,y+.009,z];
+        },.007,3);
+      }
+      if (detail) for (const side of [-1,1]) for (let i=0;i<4;i++) {
+        const a=side*(.48+i*.18);
+        orb(gold,material.copper,.442*Math.sin(a),-.075,.381*Math.cos(a),.016,.018,.018);
+      }
+    },
+    topHat({orb,tube,badge,lathe,facets},detail) {
+      const piping='#75566e',magenta='#db6696',plum='#77394e',gold='#e4b46d',cream='#fcdfac';
+      lathe(piping,material.fabric,0,0,[[-.164,.489,.436],[-.156,.504,.450],[-.137,.505,.451],[-.13,.498,.446]]);
+      lathe(piping,material.fabric,0,0,[[.505,.368,.33],[.521,.370,.333],[.535,.351,.315]]);
+      for (const [y,rx,rz] of [[-.081,.342,.311],[.057,.351,.319]]) {
+        tube(magenta,material.fabric,v=>[Math.sin(v*TAU)*rx,y,Math.cos(v*TAU)*rz],.009,32);
+      }
+      for (const side of [-1,1]) {
+        facets(plum,material.fabric,[[.290,.321,.371,.351],[.314,.359,.399,.359]].map(row=>
+          [[side*.046,-.020,row[0]],[side*.154,.047,row[1]],[side*.154,-.102,row[2]],[side*.048,-.069,row[3]]]));
+        if (detail) for (const shift of [-.023,.018]) {
+          tube(magenta,material.fabric,v=>[side*(.046+.103*v),-.033+shift*v,.343-.016*v],.006,7);
+        }
+      }
+      badge(gold,material.copper,0,-.031,.342,.067,.038,8);
+      badge(cream,material.enamel,0,-.031,.367,.041,.023);
+      orb(plum,material.enamel,0,-.031,.383,.015,.014,.011);
+    },
+    cone({orb,tube,lathe,facets},detail) {
+      const iron='#4b3838',burnt='#9b4a33',white='#f9ecda',lit='#ffad65';
+      const corners=[[-.31,-.41],[.31,-.41],[.41,-.31],[.41,.31],[.31,.41],[-.31,.41],[-.41,.31],[-.41,-.31]];
+      facets(iron,material.rubber,[[-.209,.93],[-.193,1],[-.141,1],[-.122,.94]].map(([y,r])=>
+        corners.map(([x,z])=>[x*r,y,z*r])));
+      const nose=coneStripeRadius(.527);
+      lathe(burnt,material.enamel,0,0,[[.527,nose,nose],[.555,.087,.087],[.566,.073,.073],[.557,.055,.055],[.53,.048,.048]]);
+      lathe(lit,material.enamel,0,0,[[-.108,.349,.349],[-.093,.349,.349],[-.076,.330,.330]]);
+      for (const y of [.169,.277]) {
+        const r=coneStripeRadius(y)+.002;
+        tube(white,material.enamel,v=>[Math.sin(v*TAU)*r,y,Math.cos(v*TAU)*r],.007,34);
+      }
+      for (const x of [-.31,.31]) for (const z of [-.31,.31]) {
+        orb(burnt,material.rubber,x,-.119,z,.059,.026,.059);
+        if (detail) orb(lit,material.enamel,x,-.105,z,.024,.012,.024);
+      }
+      if (detail) for (let i=0;i<20;i++) {
+        const a=i*TAU/20;
+        tube(lit,material.enamel,v=>{
+          const y=.181+.082*v,r=coneStripeRadius(y)+.001;
+          return [Math.sin(a)*r,y,Math.cos(a)*r];
+        },.0028,3);
+      }
+    },
+    crown({orb,tube,facets},detail) {
+      const gold='#f5c76a',metal=material.copper,shadow='#a66a39',stones=['#9b426a','#427791','#438674'];
+      for (const [y,rx,rz] of [[-.129,.359,.335],[-.057,.371,.351],[.018,.37,.347]]) {
+        tube(gold,metal,v=>[rx*Math.sin(v*TAU),y,rz*Math.cos(v*TAU)],.013,42);
+      }
+      for (let i=0;i<5;i++) {
+        const a=i*TAU/5,s=Math.sin(a),c=Math.cos(a);
+        const jewel=[[-.061,.160],[0,.259],[.061,.160],[0,.065]];
+        const mount=(radius,zoom)=>jewel.map(([u,y])=>
+          [s*radius+u*c*zoom,.160+(y-.160)*zoom,c*radius-u*s*zoom]);
+        facets(shadow,metal,[mount(.385,1.22),mount(.424,1.14)]);
+        facets(gold,metal,[mount(.425,1.10),mount(.440,.91)]);
+        facets(stones[i%stones.length],material.visor,[mount(.442,.83),mount(.474,.50)]);
+        orb(gold,metal,s*.423,.463+.042*c,c*.399,.040,.039,.040);
+        if (detail) {
+          for (const side of [-1,1]) tube(shadow,metal,v=>{
+            const angle=a+side*(.11+.30*v),r=.393+.015*v;
+            return [r*Math.sin(angle),.015+.155*Math.sin(v*Math.PI*.85),r*.94*Math.cos(angle)];
+          },.009,9);
+        }
+      }
+    },
+    cheese({orb,tube},detail) {
+      const rind='#e9a341',cream='#ffe6a0',brown='#9e652e';
+      for (const [x,y] of [[-.273,-.05],[.265,-.038],[.181,.313],[-.104,.262],[.082,.475]]) {
+        const r=x<-.2 || x>.24 ? .083 : .056;
+        tube(rind,material.cheese,v=>{
+          const a=.28+v*1.74;
+          return [x+r*Math.cos(a),y+r*Math.sin(a),.263];
+        },.008,12);
+      }
+      for (const x of [-.091,.092]) orb(cream,material.enamel,x-.004,.163,.284,.009,.010,.005);
+      for (const [x,y] of [[-.18,.085],[.167,.083],[-.20,.060],[.190,.058]]) {
+        orb(rind,material.cheese,x,y,.264,.018,.011,.005);
+      }
+      if (detail) for (let i=0;i<13;i++) {
+        const f=(i+.5)/13,x=mix(-.334,.338,f);
+        orb(i%3===0 ? brown : rind,material.cheese,x,-.103+.009*Math.sin(i*2.2),.246,.010,.006,.005);
+      }
+    },
+    egg({orb,tube,lathe},detail) {
+      const cream='#f4d0a0',toast='#d8a36e',gloss='#ffe28c',gold='#efaa30';
+      tube(cream,material.enamel,v=>{
+        const [x,y,z]=eggWhitePoint(v,.936);
+        return [x,y+.009,z];
+      },.012,55);
+      if (detail) for (let i=0;i<10;i++) {
+        tube(i%2===0 ? toast : '#f4c892',material.sauce,v=>{
+          const [x,y,z]=eggWhitePoint((i+.67+v*.21)/10,.971);
+          return [x,y+.003,z];
+        },v=>.008*Math.sin(v*Math.PI)+.003,7);
+      }
+      lathe('#fff4ca',material.enamel,.035,-.017,[[.062,.202,.201],[.077,.253,.241],[.105,.249,.237],[.119,.205,.197]]);
+      orb(gold,material.sauce,.035,.133,-.017,.231,.164,.222,.021);
+      tube(gloss,material.enamel,v=>[.027+.113*Math.sin(v*1.57),.270-.023*v,.041+.026*Math.cos(v*1.57)],.008,13);
+      if (detail) {
+        for (const [x,y,z,r] of [[-.206,.074,.161,.023],[.242,.051,.128,.018],[.125,.076,-.341,.019],[-.301,.052,.032,.016]]) {
+          orb('#fff7dc',material.enamel,x,y,z,r,.009,r);
+        }
+      }
+    },
+    duck({orb,tube},detail) {
+      const sunshine='#ffd45d',wing='#edac43',edge='#ffe184',beak='#e88e43',lower='#d67537';
+      orb(sunshine,material.enamel,0,.103,-.066,.292,.145,.257);
+      orb(sunshine,material.enamel,0,.134,-.265,.123,.101,.130);
+      orb(sunshine,material.enamel,0,.248,.096,.150,.138,.149);
+      orb(lower,material.enamel,0,.183,.236,.102,.035,.095);
+      orb(beak,material.enamel,0,.216,.231,.110,.037,.097);
+      for (const side of [-1,1]) {
+        orb(wing,material.enamel,side*.226,.120,-.091,.103,.086,.167);
+        orb(edge,material.enamel,side*.271,.128,-.079,.073,.066,.132);
+        orb(INK,material.visor,side*.116,.270,.183,.027,.032,.027);
+        orb('#fff4d3',material.enamel,side*.116+.006,.281,.204,.009,.009,.006);
+        if (detail) {
+          for (let i=0;i<3;i++) tube(wing,material.enamel,v=>
+            [side*(.326-.041*v*v),.109+i*.024+.029*v,-.109-.083*v+i*.009],.006,8);
+          orb(lower,material.enamel,side*.034,.246,.284,.008,.004,.013);
+        }
+      }
+      tube('#fff4b4',material.enamel,v=>[.073*Math.sin(v*1.5),.372-.029*v,.083+.065*v],.008,10);
+    },
+    bathyscaphe({orb,tube,lathe,facets,badge},detail) {
+      const metal=material.copper,paint=material.enamel,blue='#30576c',deck='#a75040';
+      lathe(brassDark,metal,0,0,[[-.115,0,0],[-.115,.271,.272],[-.066,.295,.286],[.01,.242,.234],[.01,0,0]]);
+      orb(deck,paint,-.026,.190,0,.53,.248,.266,.025);
+      orb('#242a3e',material.frame,-.087,.031,.009,.43,.073,.218);
+      orb(enamelSea,paint,-.091,.399,-.037,.131,.097,.123);
+      for (const side of [-1,1]) {
+        tube('#242a3e',material.frame,v=>[-.359+.60*v,.015,side*.139],.045,11);
+        tube(enamelSea,paint,v=>[-.384+.38*v,.108,side*.222],.029,12);
+        orb('#ffe491',paint,-.376,.114,side*.234,.036,.024,.025);
+        const stabilizer=[[-.164,.049],[-.025,.016],[.104,.047],[.183,.058],[.025,.121]];
+        facets(blue,paint,[[.275,.113],[.407,.038]].map(([x,h])=>
+          stabilizer.map(([v,d])=>[x+d,.052+h+v*.56,side*(.226+d*.79)])));
+      }
+      tube(brassTrim,metal,v=>[-.104,.440+.145*v+.027*Math.sin(v*Math.PI),-.035+.128*v*v],.028);
+      badge(brassTrim,metal,-.103,.591,.096,.061,.085);
+      badge(glacier,material.visor,-.103,.591,.143,.033,.016);
+      badge(brassTrim,metal,-.011,.197,.261,.164,.052);
+      badge(blue,material.visor,-.011,.197,.292,.121,.027);
+      tube(iceEdge,material.plain,v=>[-.011+.081*Math.cos(.62+1.54*v),.197+.081*Math.sin(.62+1.54*v),.307],.010);
+      for (const side of [-1,1]) {
+        tube(brassTrim,metal,v=>[side*.323,.19+.193*Math.sin(v*TAU),.21*Math.cos(v*TAU)],.025,20);
+        badge(brassTrim,metal,side*.35,.188,.206,.061,.032);
+        badge(blue,material.visor,side*.35,.188,.229,.039,.019);
+      }
+      for (const direction of [-1,1]) {
+        const z=direction*.221;
+        badge(brassTrim,metal,-.326,.271,z,.043,.035,9);
+        badge(glacier,material.visor,-.326,.271,z+direction*.018,.025,.020);
+      }
+      const rivets=detail ? 5 : 3;
+      for (let i=0;i<rivets;i++) {
+        const a=i*TAU/rivets;
+        orb(iceEdge,metal,-.011+.144*Math.cos(a),.197+.144*Math.sin(a),.289,.015,.015,.013);
+      }
+      if (detail) for (const direction of [-1,1]) for (let i=0;i<6;i++) {
+        const x=-.411+.117*i;
+        orb(brassTrim,metal,x,.112,direction*(.204+.037*Math.sin(i*Math.PI/5)),.011,.012,.009);
+      }
+      tube(brassDark,metal,v=>[.417+.173*v,.159,0],.063,6);
+      orb(brassTrim,metal,.591,.159,0,.078,.073,.072);
+      for (let i=0;i<3;i++) {
+        const a=i*TAU/3,s=Math.sin(a),c=Math.cos(a);
+        const profile=[[.046,-.034],[.155,-.044],[.221,.016],[.169,.066],[.055,.031]];
+        facets(brassTrim,metal,[.577,.626].map(x=>profile.map(([r,t])=>[x,.159+r*c-t*s,r*s+t*c])));
+      }
+    },
+    greenhouse({orb,lathe,tube,surface,badge},detail) {
+      const jade='#547962',gold='#bb9064',leaf='#8dbe5a',leafShade='#5d944c',blossom='#f5a28f';
+      lathe('#344c43',material.wood,0,.012,[[-.114,0,0],[-.114,.244,.227],[-.078,.312,.268],[.009,.342,.301],[.009,0,0]]);
+      lathe(jade,material.enamel,0,.012,[[-.039,.297,.282],[-.019,.330,.309],[.074,.371,.347],[.140,.374,.35],[.170,.352,.331],[.170,0,0]]);
+      lathe(gold,material.copper,0,.012,[[.084,.372,.348],[.134,.380,.357],[.149,.361,.34]]);
+      orb('#695043',material.wood,0,.167,.011,.314,.035,.292);
+      for (const y of [.027,.126]) tube('#8a674e',material.wood,v=>[
+        .364*Math.cos(v*TAU),y,.012+.339*Math.sin(v*TAU)
+      ],.011,36);
+      badge('#54413e',material.wood,0,.092,.356,.066,.027);
+      badge('#e3bf80',material.copper,0,.092,.374,.048,.023,7);
+      orb(glacier,material.visor,0,.093,.391,.022,.023,.010);
+      // Open greenhouse ribs leave the plant visible from both sides.
+      for (let i=0;i<3;i++) {
+        const angle=i*Math.PI/3;
+        tube(gold,material.copper,v=>[
+          .343*Math.cos(angle)*Math.cos(v*Math.PI),.147+.475*Math.sin(v*Math.PI),.011+.323*Math.sin(angle)*Math.cos(v*Math.PI)
+        ],.026,24);
+      }
+      for (const h of [.24,.40]) {
+        const r=Math.sqrt(Math.max(0,1-((h-.147)/.475)**2));
+        tube(jade,material.copper,v=>[.343*r*Math.cos(v*TAU),h,.011+.323*r*Math.sin(v*TAU)],.011,36);
+      }
+      tube(leafShade,material.enamel,v=>[.046*Math.sin(v*2.7),.161+.345*v,.039+.035*v],.027,13);
+      for (const [index,[angle,height,span,rise]] of [[.38,.25,.24,.12],[2.27,.319,.232,.123],[4.25,.385,.208,.128]].entries()) {
+        const point=(u,v)=>{
+          const blade=(u*2-1)*Math.sin(v*Math.PI),width=span*.40;
+          return [
+            .035+Math.cos(angle)*v*span-Math.sin(angle)*blade*width,
+            height+rise*v+.042*Math.sin(v*Math.PI)*(1-blade*blade),
+            .057+Math.sin(angle)*span*v+Math.cos(angle)*blade*width
+          ];
+        };
+        surface(index===1 ? leafShade : leaf,material.enamel,8,detail ? 14 : 8,point);
+        surface(leafShade,material.powder,8,detail ? 14 : 8,(u,v)=>point(u,v).map((value,i)=>i===1 ? value-.013 : value),true);
+        if (detail) tube(glacier,material.enamel,v=>{
+          const [x,y,z]=point(.5,v*.83+.06);
+          return [x,y+.009,z];
+        },v=>.009*(1-v)+.002,10);
+      }
+      for (let i=0;i<5;i++) {
+        const angle=i*TAU/5;
+        orb(blossom,material.enamel,.05+.067*Math.cos(angle),.522+.012*Math.sin(angle),.077+.064*Math.sin(angle),.052,.028,.045);
+      }
+      orb('#ffd792',material.enamel,.050,.538,.077,.032,.027,.035);
+      orb(gold,material.copper,0,.640,.012,.058,.051,.058);
+      orb(glacier,material.visor,.254,.242,.156,.025,.021,.025);
+      if (detail) {
+        for (const [x,z] of [[-.135,.139],[.197,.099],[-.222,-.035],[.022,-.185]]) {
+          orb(leafShade,material.powder,x,.183,z,.048,.012,.031);
+          orb(leaf,material.enamel,x+.011,.195,z+.017,.032,.014,.021);
+        }
+      }
+    },
+    waffle({orb,tube,lathe,facets},detail) {
+      const toasted='#b47543',caramel='#e6a75f',vanilla='#fff0cb',berry='#eb93aa',syrup='#75483a';
+      const radius=t=>mix(.220,.381,t);
+      lathe(toasted,material.cheese,0,0,[[-.118,0,0],[-.118,.210,.21],[-.048,.220,.22],[.280,.381,.381],[.293,.350,.350],[.293,0,0]]);
+      // Raised waffle lattice follows the taper of the wafer cup.
+      for (const twist of [-1,1]) for (let i=0;i<(detail ? 10 : 7);i++) {
+        const angle=i*TAU/(detail ? 10 : 7);
+        tube(caramel,material.cheese,v=>{
+          const a=angle+twist*1.16*v,r=radius(v);
+          return [r*Math.cos(a),mix(-.045,.270,v),r*Math.sin(a)];
+        },detail ? .013 : .016,13);
+      }
+      lathe(syrup,material.sauce,0,0,[[.210,.354,.354],[.243,.384,.384],[.283,.393,.393],[.311,.376,.376]]);
+      for (const y of [.242,.289]) {
+        tube(caramel,material.cheese,v=>[.384*Math.cos(v*TAU),y,.384*Math.sin(v*TAU)],.012,38);
+      }
+      const wafer=(r,y)=>[.195+r*.92,y+r*.38,-.111+r*.45];
+      const outline=[[-.107,.485],[.093,.475],[.146,.571],[.121,.662],[.010,.704],[-.098,.666],[-.139,.572]];
+      facets(toasted,material.cheese,[0,.04].map(depth=>outline.map(([r,y])=>{
+        const [x,py,z]=wafer(r,y);
+        return [x,py,z+depth];
+      })));
+      const lattice=detail ? 6 : 4;
+      for (let i=0;i<lattice;i++) {
+        const offset=(i/(lattice-1)-.5)*.147;
+        for (const side of [-1,1]) tube(caramel,material.cheese,v=>{
+          const [x,y,z]=wafer(offset*.85+.111*side*(v-.5),.545+v*.108);
+          return [x,y,z+.044];
+        },.006,6);
+      }
+      orb(berry,material.enamel,-.096,.354,.024,.299,.166,.278,.062);
+      orb(vanilla,material.enamel,.132,.369,-.045,.260,.154,.224,.055);
+      orb(berry,material.enamel,.025,.489,.032,.220,.144,.208,.075);
+      tube(syrup,material.sauce,v=>{
+        const angle=.38+v*TAU;
+        return [.022+Math.cos(angle)*(.250-.105*v),.427+.174*v,.032+Math.sin(angle)*(.226-.097*v)];
+      },.020,25);
+      const sprinkles=[[-.257,.431,.189],[-.153,.468,.225],[.162,.462,.133],[.300,.411,.039],[-.115,.528,.162],[.107,.545,.190]];
+      for (const [i,[x,y,z]] of sprinkles.entries()) {
+        tube(['#b64b77','#6cc6ad','#ffc163'][i%3],material.enamel,v=>[x+.037*v,y+.016*Math.cos(v*2),z-.012*v],.013,3);
+      }
+      orb('#c74851',material.enamel,-.048,.654,.036,.084,.078,.084);
+      tube(syrup,material.wood,v=>[-.049+.125*v*v,.707+.142*v,.033-.063*v],v=>.018-.010*v,10);
+    }
+  };
+  const craftedHatMeshes=new Map();
+  function drawCraftedHat(part,id,detailed) {
+    const key=id+(detailed ? ':near' : ':far');
+    if (!craftedHatMeshes.has(key)) {
+      craftedHatMeshes.set(key,bakeCosmetic(detailed,tools=>craftedHatDesigns[id](tools,detailed)));
+    }
+    for (const [shape,color,finish] of craftedHatMeshes.get(key)) hatMesh(part,shape,color,finish);
+  }
+
+  const craftedCostumes={
+    automaton:{
+      casing:'#917963',rim:'#c48748',mask:'#273b4b',faceInk:'#86ffe4',
+      crust:'#315159',edge:'#56727a',crumb:'#d9a35f',sauce:'#eed092',
+      sleeve:'#395b63',cuff:'#b47548',hands:'#d8a96f',pants:'#3e5b67',boots:'#daa362',
+      shellFinish:material.frame,casingFinish:material.copper,trim:buildAutomatonTrim
+    },
+    aurora:{
+      casing:'#44639c',rim:'#a995dc',mask:'#a5e3f6',faceInk:'#203751',
+      crust:'#4e6196',edge:'#7dc4d0',crumb:'#c9deff',sauce:'#8cffdc',
+      sleeve:'#6479ae',cuff:'#ae9cdb',hands:'#b9e5e9',pants:'#6c79aa',boots:'#b3f8ee',
+      shellFinish:material.ice,casingFinish:material.ice,casingEffect:finishEffect.aurora,trim:buildAuroraCrystals
+    },
+    porcelain:{
+      casing:'#f5e9d2',rim:'#dcb77c',mask:'#263d72',faceInk:'#fff0c8',
+      crust:'#f4e8cc',edge:'#f8f0db',crumb:'#e9e0c9',sauce:'#4d6db3',
+      sleeve:'#2f4c8e',cuff:'#d6a259',hands:'#fdebc8',pants:'#33518d',boots:'#3f61a3',
+      shellFinish:material.enamel,casingFinish:material.enamel,casingEffect:finishEffect.porcelain,
+      trim:buildPorcelainGlaze,painted:true
+    }
+  };
+  const craftedCostumeMeshes=new Map();
+  function costumeDetail(id,detailed) {
+    const key=id+(detailed ? ':near' : ':far');
+    if (!craftedCostumeMeshes.has(key)) {
+      craftedCostumeMeshes.set(key,bakeCosmetic(detailed,tools=>craftedCostumes[id].trim(tools,detailed)));
+    }
+    return craftedCostumeMeshes.get(key);
+  }
+  function buildAutomatonTrim({surface,orb,badge},detailed) {
+    for (const ring of [.15,8]) {
+      surface(brassTrim,material.copper,3,detailed ? 24 : 13,(u,v)=>{
+        const t=mix(.23,.76,v),r=ring+(.36*u-.17)*Math.sin(v*Math.PI);
+        const p=bunPoint(r,t),n=bunNormal(r,t);
+        return p.map((value,i)=>value+n[i]*.011);
+      },true);
+      for (const t of (detailed ? [.32,.44,.56,.68] : [.38,.64])) {
+        const p=bunPoint(ring,t),n=bunNormal(ring,t);
+        const [x,y,z]=p.map((v,i)=>v+n[i]*.012);
+        orb(brassDark,material.frame,x,y,z,.048,.045,.049);
+        orb(brassTrim,material.copper,x+n[0]*.023,y+n[1]*.023,z+n[2]*.023,.033,.031,.034);
+      }
+    }
+    for (const side of [-1,1]) {
+      const x=side*.340,y=.773+side*.085;
+      badge(brassDark,material.frame,x,y,.281,.105,.031);
+      badge(brassTrim,material.copper,x,y,.306,.100,.027,9);
+      badge(enamelSea,material.enamel,x,y,.323,.062,.020);
+      badge(glacier,material.visor,x,y,.336,.029,.014);
+    }
+  }
+  function buildAuroraCrystals({facets,orb},detailed) {
+    function shard(x,y,z,side,radius,height,color,shift) {
+      const rings=[[0,.63],[.23,1],[.79,.80],[1,0]].map(([rise,factor],i)=>
+        Array.from({length:5},(_,k)=>{
+          const a=k*TAU/5+shift;
+          return [x+rise*side*height*.48+Math.cos(a)*radius*factor,y+rise*height,
+            z+rise*.027+Math.sin(a)*radius*factor*(i===0 ? .74 : 1)];
+        }));
+      facets(color,material.ice,rings);
+    }
+    for (const side of [-1,1]) {
+      orb(iceEdge,material.powder,side*.346,1.458,.125,.118,.152,.111);
+      shard(side*.379,1.445,.125,side,.079,.383,glacier,.17*side);
+      shard(side*.404,1.365,.193,side,.073,.262,'#b9a9ed',.68);
+      shard(side*.314,1.522,.188,side,.056,.228,iceEdge,.26);
+      if (detailed) {
+        shard(side*.344,.717,.329,side,.052,.143,glacier,.93);
+        shard(side*.368,.571,.239,side,.049,.137,'#b9a9ed',.36);
+      }
+    }
+  }
+  function buildPorcelainGlaze({surface},detailed) {
+    const glaze=material.enamel,metal=material.copper;
+    const indigo='#26478a',periwinkle='#5e83c7',gold='#c59a57',petal='#fbedd8';
+    function onBun(r,t,height=.011) {
+      const normal=bunNormal(r,t);
+      return bunPoint(r,t).map((position,axis)=>position+normal[axis]*height);
+    }
+    // Brush strokes and rosettes follow the surface of the bun.
+    function ribbon(color,finish,curve,width,steps,height=.012) {
+      surface(color,finish,2,steps,(u,v)=>{
+        const [r,t]=curve(v),a=curve(Math.max(0,v-.001)),b=curve(Math.min(1,v+.001));
+        const dx=(b[0]-a[0])*.17,dy=(b[1]-a[1])*2.3;
+        const across=(u-.5)*width/(length(dx,dy)||1);
+        return onBun(r-dy*across/.17,t+dx*across/2.3,height);
+      });
+    }
+    function rosette(color,r,t,rx,ry,petals,height) {
+      surface(color,glaze,petals ? detailed ? 32 : 20 : 12,2,(u,v)=>{
+        const a=u*TAU,radius=v*(petals ? .81+.18*Math.cos(a*petals) : 1);
+        return onBun(r+rx*radius*Math.cos(a),t+ry*radius*Math.sin(a),height);
+      });
+    }
+    for (const t of [.286,.702]) {
+      ribbon(indigo,glaze,v=>[mix(-.17,8.18,v),t+.007*Math.sin(v*TAU*3)],.071,detailed ? 48 : 26);
+      ribbon(gold,metal,v=>[mix(-.13,8.13,v),t-.025+.007*Math.sin(v*TAU*3)],.015,detailed ? 38 : 21);
+    }
+    for (const [r,direction] of [[.27,1],[7.73,-1]]) {
+      const branch=v=>[r+direction*(.32*Math.sin(v*TAU)+.66*v),mix(.34,.65,v)];
+      ribbon(indigo,glaze,branch,.026,detailed ? 21 : 13);
+      for (const [along,side] of [[.26,-1],[.44,1],[.62,-1],[.82,1]]) {
+        const [rootR,rootT]=branch(along),turn=side*direction;
+        const leaf=v=>[rootR+turn*.63*v,rootT+.043*v+.013*Math.sin(v*Math.PI)];
+        ribbon(indigo,glaze,leaf,.026,detailed ? 10 : 6);
+        const [leafR,leafT]=leaf(.75);
+        rosette(periwinkle,leafR,leafT,.23,.026,0,.016);
+      }
+      const [flowerR,flowerT]=branch(.87);
+      rosette(indigo,flowerR,flowerT,.48,.048,5,.018);
+      rosette(petal,flowerR,flowerT,.29,.030,5,.025);
+      rosette(periwinkle,flowerR,flowerT,.094,.011,0,.030);
+      if (detailed) {
+        for (const side of [-1,1]) rosette(gold,r+side*.39,.40,.075,.009,0,.014);
+      }
+    }
+    rosette(indigo,4,.514,.87,.073,6,.015);
+    rosette(petal,4,.514,.65,.054,6,.020);
+    rosette(periwinkle,4,.514,.31,.026,6,.025);
+    const crack=[[1.95,.374],[2.56,.403],[2.37,.444],[2.98,.474],[3.14,.528],[3.44,.554]];
+    for (let i=1;i<crack.length;i++) {
+      const [r1,t1]=crack[i-1],[r2,t2]=crack[i];
+      ribbon(gold,metal,v=>[mix(r1,r2,v),mix(t1,t2,v)],i%2 ? .016 : .012,detailed ? 7 : 4,.028);
+    }
+  }
   const headwear={
     none:{name:'Без предмета',nameEn:'No Headwear',top:0,draw() {}},
-    baseball:{name:'Бейсбольная кепка',nameEn:'Baseball Cap',top:.40,seat:.026,draw(part,round) {
-      hatMesh(part,baseballCap.crown,'#347eae');
-      hatMesh(part,baseballCap.bill,'#275b83');
-      hatMesh(part,baseballCap.seams,'#6ca7ce',material.fabric,true);
-      part(0,.355,-.034,.094,.058,.094,'#275b83',round,0,material.fabric);
+    baseball:{name:'Бейсбольная кепка',nameEn:'Baseball Cap',top:.40,seat:.026,draw(part,round,a,detailed) {
+      const {crown,bill,seams}=baseballCap[Number(detailed)];
+      hatMesh(part,crown,'#347eae');
+      hatMesh(part,bill,'#275b83');
+      hatMesh(part,seams,'#6ca7ce',material.fabric,true);
+      drawCraftedHat(part,'baseball',detailed);
     }},
-    cowboy:{name:'Ковбойская шляпа',nameEn:'Cowboy Hat',top:.57,seat:.025,draw(part,round) {
-      hatMesh(part,cowboyHat.brim,'#ae6737');
-      hatMesh(part,cowboyHat.crown,'#ae6737');
-      hatMesh(part,cowboyHat.band,'#663a25');
-      part(0,-.066,.382,.136,.136,.065,'#ca984f',round,0,material.enamel);
-      part(0,-.066,.410,.093,.093,.032,'#edc475',round,0,material.enamel);
+    cowboy:{name:'Ковбойская шляпа',nameEn:'Cowboy Hat',top:.57,seat:.025,draw(part,round,a,detailed) {
+      const {brim,crown,band}=cowboyHat[Number(detailed)];
+      hatMesh(part,brim,'#ae6737');
+      hatMesh(part,crown,'#ae6737');
+      hatMesh(part,band,'#663a25');
+      drawCraftedHat(part,'cowboy',detailed);
     }},
-    topHat:{name:'Цилиндр',nameEn:'Top Hat',top:.55,seat:-.012,draw(part) {
-      hatMesh(part,topHat,'#3f3b4b');
-      hatMesh(part,topHatRibbon,'#cc4483');
-      part(.252,-.021,.216,.127,.115,.056,'#95305d',slab,.10,material.fabric);
+    topHat:{name:'Цилиндр',nameEn:'Top Hat',top:.55,seat:-.012,draw(part,round,a,detailed) {
+      hatMesh(part,topHat[Number(detailed)],'#3f3b4b');
+      hatMesh(part,topHatRibbon[Number(detailed)],'#cc4483');
+      drawCraftedHat(part,'topHat',detailed);
     }},
-    cone:{name:'Дорожный конус',nameEn:'Traffic Cone',top:.58,seat:-.024,draw(part) {
-      part(0,-.159,0,.807,.122,.807,'#754631',slab,0,material.rubber);
-      hatMesh(part,trafficCone,'#f27534',material.enamel);
-      hatMesh(part,coneStripe,'#fff5e8',material.enamel);
+    cone:{name:'Дорожный конус',nameEn:'Traffic Cone',top:.58,seat:-.024,draw(part,round,a,detailed) {
+      hatMesh(part,trafficCone[Number(detailed)],'#f27534',material.enamel);
+      hatMesh(part,coneStripe[Number(detailed)],'#fff5e8',material.enamel);
+      drawCraftedHat(part,'cone',detailed);
     }},
-    crown:{name:'Золотая корона',nameEn:'Gold Crown',top:.54,seat:.034,draw(part,round) {
-      hatMesh(part,goldCrown,'#eaa52a',material.enamel);
-      hatMesh(part,crownBand,'#bd8233',material.enamel);
-      part(0,-.084,.351,.092,.072,.031,'#f3c46b',round,0,material.enamel);
+    crown:{name:'Золотая корона',nameEn:'Gold Crown',top:.55,seat:.034,draw(part,round,a,detailed) {
+      hatMesh(part,goldCrown[Number(detailed)],'#eaa52a',material.copper);
+      hatMesh(part,crownBand[Number(detailed)],'#bd8233',material.copper);
+      drawCraftedHat(part,'crown',detailed);
     }},
     cheese:{name:'Сыр',nameEn:'Cheese',top:.64,seat:.016,draw(part,round,appearance,detailed) {
       hatMesh(part,cheeseWedge[Number(detailed)],'#f6c232',material.cheese);
       const face='#513a38';
       for (const x of [-.091,.092]) part(x,.149,.267,.041,.058,.037,face,round,0,material.plain,true);
       hatMesh(part,cheeseSmile,face,material.plain,true);
+      drawCraftedHat(part,'cheese',detailed);
     }},
-    egg:{name:'Яичница',nameEn:'Fried Egg',top:.32,seat:.018,draw(part,round) {
-      hatMesh(part,eggWhite,'#fff0df',material.enamel);
-      part(.035,.135,-.017,.460,.325,.444,'#f7ac23',round,0,material.sauce);
+    egg:{name:'Яичница',nameEn:'Fried Egg',top:.32,seat:.018,draw(part,round,a,detailed) {
+      hatMesh(part,eggWhite[Number(detailed)],'#fff0df',material.enamel);
+      drawCraftedHat(part,'egg',detailed);
     }},
-    duck:{name:'Резиновая уточка',nameEn:'Rubber Duck',top:.39,seat:.045,draw(part,round) {
-      part(0,.095,-.065,.57,.27,.49,YELLOW,round,0,material.enamel);
-      part(0,.125,-.263,.24,.17,.20,YELLOW,round,0,material.enamel);
-      part(0,.25,.096,.29,.26,.28,'#ffdc4c',round,0,material.enamel);
-      part(0,.205,.237,.18,.078,.145,'#ff8637',round,0,material.enamel);
-      for (const side of [-1,1]) {
-        part(side*.133,.27,.152,.034,.041,.034,INK,round,0,material.plain,true);
-        part(side*.239,.112,-.105,.10,.12,.24,'#ffb735',round);
-      }
+    duck:{name:'Резиновая уточка',nameEn:'Rubber Duck',top:.40,seat:.045,draw(part,round,a,detailed) {
+      drawCraftedHat(part,'duck',detailed);
+    }},
+    bathyscaphe:{name:'Батискаф',nameEn:'Bathyscaphe',top:.67,seat:.016,draw(part,round,a,detailed) {
+      drawCraftedHat(part,'bathyscaphe',detailed);
+    }},
+    greenhouse:{name:'Карманная оранжерея',nameEn:'Pocket Greenhouse',top:.70,seat:.018,draw(part,round,a,detailed) {
+      drawCraftedHat(part,'greenhouse',detailed);
+    }},
+    waffle:{name:'Вафельное мороженое',nameEn:'Waffle Sundae',top:.86,seat:.023,draw(part,round,a,detailed) {
+      drawCraftedHat(part,'waffle',detailed);
     }}
   };
   const expressions={
@@ -2496,8 +3197,11 @@
   const skinStyles={
     none:{name:'Без стиля',nameEn:'No Style'},
     comic:{name:'Комик',nameEn:'Comic'},
-    rainbow:{name:'Радуга',nameEn:'Rainbow'},
-    banana:{name:'Банан',nameEn:'Banana'}
+    rainbow:{name:'Радуга',nameEn:'Rainbow',swatch:'linear-gradient(120deg,#f3acb9,#f5e3a7,#b5e6bf,#abcaf4,#d6b7ee)'},
+    banana:{name:'Банан',nameEn:'Banana'},
+    automaton:{name:'Латунный автомат',nameEn:'Brass Automaton',swatch:'linear-gradient(120deg,#304e57 24%,#dc9d55 50%,#85f0d6)'},
+    aurora:{name:'Северное сияние',nameEn:'Northern Lights',swatch:'linear-gradient(130deg,#313662,#82f7d3,#ad9cf4,#e0f0ff)'},
+    porcelain:{name:'Чайный фарфор',nameEn:'Tea Porcelain',swatch:'linear-gradient(135deg,#f5e9d2 29%,#c59a57 44%,#26478a 64%)'}
   };
   const skinCarousels=[
     {key:'headwear',catalog:headwear,cards:new Map()},
@@ -2600,8 +3304,9 @@
     custom.checked=useCustomColor;
     custom.disabled=colorFromStyle;
     const swatch=$('skin-swatch');
-    swatch.style.background=style==='rainbow' ? 'linear-gradient(120deg,#f3acb9,#f5e3a7,#b5e6bf,#abcaf4,#d6b7ee)' : '';
-    $('skin-screen').style.setProperty('--skin-color',style==='comic' ? '#fff' : style==='banana' ? bananaColors.casing : a.casing);
+    swatch.style.background=skinStyles[style].swatch ?? '';
+    const casing=style==='comic' ? '#fff' : style==='banana' ? bananaColors.casing : craftedCostumes[style]?.casing ?? a.casing;
+    $('skin-screen').style.setProperty('--skin-color',casing);
     $('skin-preview-name').textContent=playerName(skinSlot+1);
     $('skin-pointer').style.left=`${50+Math.sin(angle)*s*50}%`;
     $('skin-pointer').style.top=`${50-Math.cos(angle)*s*50}%`;
@@ -2672,6 +3377,7 @@
   }
   function showSkinEditor() {
     clearControls();
+    clearMenuTransition();
     skinOpen=true;
     $('intro').hidden=true;
     $('skin-screen').hidden=false;
@@ -2823,403 +3529,339 @@
   }
 
   function createMusic(context, destination) {
-    const stepsPerBar = 16;
-    const fadeIn = 0.035;
-    const fadeOut = 0.10;
-    const lookahead = 1.25;
-
-    // Each score uses [chord, [[sixteenth-note onset, MIDI pitch, length], …]].
-    const harmony = {
-      D:     { root: 38, voicing: [62, 66, 69] },
-      A:     { root: 45, voicing: [61, 64, 69] },
-      Bm:    { root: 35, voicing: [62, 66, 71] },
-      G:     { root: 43, voicing: [59, 62, 67] },
-      A7:    { root: 45, voicing: [61, 64, 67] },
-      Em:    { root: 40, voicing: [59, 64, 67] },
-      'F#m': { root: 42, voicing: [61, 66, 69] },
-      E7:    { root: 40, voicing: [62, 64, 68, 71] },
-      Am:    { root: 45, voicing: [60, 64, 69] },
-      F:     { root: 41, voicing: [60, 65, 69] },
-      C:     { root: 36, voicing: [60, 64, 67] },
-      Dm:    { root: 38, voicing: [62, 65, 69] },
-      D7:    { root: 38, voicing: [60, 62, 66, 69] },
+    const harmony={
+      G:[43,[55,59,62]], 'G/B':[47,[55,59,62]], 'D/F#':[42,[54,57,62]],
+      D:[38,[54,57,62]], Dadd9:[38,[54,57,62,64]], D7:[38,[54,57,60]],
+      Dsus:[38,[55,57,62]], Em:[40,[55,59,64]], Em9:[40,[55,59,62,66]],
+      C:[36,[55,60,64]], Cmaj7:[36,[55,59,60,64]], Am:[45,[57,60,64]],
+      A:[45,[57,61,64]], A7:[45,[55,57,61,64]], E:[40,[56,59,64]], E7:[40,[56,59,62]],
+      'F#m':[42,[54,57,61]], Bm:[47,[54,59,62]], B7:[47,[54,57,63]],
+      Dm:[38,[53,57,62]], Eb:[39,[55,58,63]], Bb:[46,[53,58,62]],
+      Gm:[43,[55,58,62]], Cm:[36,[55,60,63]], Fm:[41,[53,56,60]], G7:[43,[55,59,65]]
     };
-    const hook = [[0, 74, 2], [2, 78, 2], [4, 81, 3], [8, 83, 2], [10, 81, 2], [12, 78, 3]];
-    const menuScore = [
-      ['D',  hook],
-      ['A',  [[0, 76, 2], [2, 78, 2], [4, 81, 3], [8, 76, 2], [10, 73, 2], [12, 76, 3]]],
-      ['Bm', [[0, 74, 2], [2, 78, 2], [4, 83, 3], [8, 81, 2], [10, 78, 2], [12, 74, 3]]],
-      ['G',  [[0, 79, 4], [6, 78, 2], [8, 76, 2], [10, 74, 5]]],
 
-      ['D',  hook],
-      ['A',  [[0, 76, 2], [2, 78, 2], [4, 81, 3], [8, 83, 2], [10, 81, 2], [12, 85, 3]]],
-      ['G',  [[0, 86, 4], [4, 83, 2], [6, 79, 2], [8, 81, 2], [10, 83, 5]]],
-      ['A7', [[0, 81, 4], [6, 79, 2], [8, 76, 2], [10, 73, 4]]],
-
-      ['D',  [[0, 86, 4], [6, 81, 2], [8, 78, 2], [10, 81, 2], [12, 86, 3]]],
-      ['A',  [[0, 85, 4], [6, 81, 2], [8, 76, 2], [10, 81, 2], [12, 85, 3]]],
-      ['Bm', [[0, 83, 4], [6, 78, 2], [8, 74, 2], [10, 78, 2], [12, 81, 3]]],
-      ['G',  [[0, 79, 4], [6, 78, 2], [8, 76, 2], [10, 74, 5]]],
-
-      ['D',  hook],
-      ['G',  [[0, 79, 2], [2, 81, 2], [4, 83, 3], [8, 86, 2], [10, 83, 2], [12, 79, 3]]],
-      ['Bm', [[0, 78, 2], [2, 81, 2], [4, 83, 4], [8, 86, 3], [12, 83, 3]]],
-      ['A7', [[0, 81, 4], [6, 79, 2], [8, 76, 2], [10, 73, 5]]],
+    // A score bar has a chord and melody events [subdivision, MIDI note, length].
+    const fanfare=[[0,67,3],[3,71,1],[4,74,3],[8,76,3],[11,74,1],[12,71,3]];
+    const menuScore=[
+      ['G',fanfare],
+      ['D/F#',[[0,69,3],[3,71,1],[4,74,2],[6,76,2],[8,78,4],[13,74,2]]],
+      ['Em',[[0,76,4],[4,74,2],[6,71,2],[8,67,3],[11,71,1],[12,74,3]]],
+      ['C',[[0,72,4],[6,76,2],[8,79,4],[13,76,2]]],
+      ['G',fanfare],
+      ['C',[[0,76,4],[4,79,3],[8,81,2],[10,79,2],[12,76,3]]],
+      ['Am',[[0,72,3],[3,76,1],[4,81,3],[8,79,3],[11,76,1],[12,72,3]]],
+      ['D7',[[0,74,4],[6,72,2],[8,69,2],[10,66,2],[12,74,3]]],
+      ['Em',[[0,71,7],[8,76,4],[13,79,2]]],
+      ['Bm',[[0,78,6],[7,74,1],[8,71,5]]],
+      ['Cmaj7',[[0,76,6],[7,79,1],[8,83,4],[13,79,2]]],
+      ['G/B',[[0,74,4],[6,71,2],[8,67,4],[14,66,2]]],
+      ['G',[[0,79,3],[3,83,1],[4,86,3],[8,88,3],[11,86,1],[12,83,3]]],
+      ['Am',[[0,81,3],[3,79,1],[4,76,3],[8,72,2],[10,76,2],[12,81,3]]],
+      ['Dsus',[[0,79,6],[6,76,2],[8,74,6]]],
+      ['D7',[[0,81,3],[3,79,1],[4,78,4],[8,74,2],[10,72,2],[12,69,2],[14,66,2]]]
     ];
-    const menuBassPatterns = [
-      [0, 0, 0, 7, 0, 12, 0, 7],
-      [0, 12, 0, 7, 0, 7, 0, 12],
+    const skyScore=[
+      ['Dadd9',[[2,74,2],[4,78,4],[10,81,2],[12,76,3]]],
+      ['Bm',[[0,78,3],[4,74,2],[6,71,2],[10,78,2],[12,81,3]]],
+      ['G',[[0,79,3],[4,83,4],[10,81,2],[12,74,3]]],
+      ['A',[[2,76,2],[4,81,3],[8,85,4],[14,81,2]]],
+      ['Dadd9',[[2,86,2],[4,81,4],[10,78,2],[12,76,3]]],
+      ['G',[[0,79,4],[6,83,2],[8,86,3],[12,83,2],[14,79,2]]],
+      ['Em',[[0,76,3],[4,79,3],[8,83,3],[12,81,2],[14,79,2]]],
+      ['A',[[0,76,5],[8,81,4],[14,85,2]]],
+      ['Bm',[[0,86,6],[8,83,3],[12,78,3]]],
+      ['G',[[0,79,6],[8,83,3],[12,86,3]]],
+      ['Dadd9',[[2,88,2],[4,86,4],[10,81,2],[12,78,3]]],
+      ['A7',[[0,79,3],[4,76,4],[10,73,2],[12,76,2],[14,73,2]]]
     ];
-    const raceTempo = 152;
-    const raceBassPatterns = [
-      [0, 0, 0, 7, 0, 0, 0, 12],
-      [0, 0, 0, 12, 0, 0, 0, 7],
+    const workshopScore=[
+      ['A',[[0,69,2],[3,73,1],[5,76,2],[8,73,2],[11,69,1],[13,76,2]]],
+      ['E',[[0,71,2],[3,76,1],[5,80,2],[8,76,2],[11,71,1],[13,80,2]]],
+      ['F#m',[[0,78,2],[3,76,1],[5,73,2],[8,69,2],[11,73,1],[13,78,2]]],
+      ['D',[[0,74,3],[5,78,2],[8,81,3],[12,78,2],[14,76,1]]],
+      ['A',[[0,76,2],[3,81,1],[5,85,2],[8,81,2],[11,76,1],[13,85,2]]],
+      ['D',[[0,81,2],[3,78,1],[5,74,2],[8,78,2],[11,81,1],[13,86,2]]],
+      ['Bm',[[0,83,3],[5,78,2],[8,74,2],[11,78,1],[13,83,2]]],
+      ['E7',[[0,80,3],[5,83,2],[8,86,3],[12,83,2],[14,80,1]]],
+      ['F#m',[[2,73,2],[5,78,2],[8,81,4],[13,78,2]]],
+      ['D',[[0,74,4],[5,78,2],[8,86,4],[13,81,2]]],
+      ['A',[[0,81,2],[3,85,1],[5,88,2],[8,85,2],[11,81,1],[13,76,2]]],
+      ['E7',[[0,74,3],[5,76,2],[8,83,2],[11,74,1],[13,80,2]]]
     ];
-    // Race themes end on the dominant of the next theme (E7 → Am, D7 → G, A7 → D).
-    // Optional third entry in a bar is a quieter answering voice.
-    const glassScore = [
-      // D major: offbeat pickup, rising answer, lower bridge, then an upper-register return.
-      ['D',   [[2, 74, 2], [4, 78, 3], [8, 81, 2], [10, 83, 2], [12, 81, 3]]],
-      ['Bm',  [[0, 78, 3], [4, 74, 2], [6, 78, 2], [8, 83, 3], [12, 81, 3]]],
-      ['G',   [[0, 79, 2], [2, 83, 2], [4, 86, 3], [8, 83, 2], [10, 81, 2], [12, 79, 3]]],
-      ['A',   [[0, 76, 3], [4, 81, 3], [8, 85, 4], [12, 81, 2]]],
-
-      ['D',   [[0, 86, 4], [4, 81, 2], [6, 83, 2], [8, 86, 2], [10, 88, 2], [12, 90, 3]]],
-      ['F#m', [[0, 88, 3], [4, 85, 2], [6, 81, 2], [8, 78, 3], [12, 81, 3]]],
-      ['G',   [[0, 83, 4], [4, 81, 2], [6, 79, 2], [8, 78, 2], [10, 79, 2], [12, 83, 3]]],
-      ['A7',  [[2, 85, 2], [4, 81, 3], [8, 76, 2], [10, 79, 2], [12, 76, 3]]],
-
-      ['Em',  [[0, 71, 4], [8, 76, 3], [12, 78, 2]], [[4, 79, 2], [6, 83, 2], [14, 83, 2]]],
-      ['Bm',  [[0, 74, 4], [8, 78, 2], [12, 81, 3]], [[4, 83, 2], [6, 86, 2], [10, 86, 2]]],
-      ['G',   [[0, 79, 4], [6, 78, 2], [8, 74, 4], [14, 71, 2]], [[4, 83, 2], [12, 79, 2]]],
-      ['A',   [[0, 73, 2], [2, 76, 2], [4, 81, 3], [8, 85, 3], [12, 88, 3]]],
-
-      ['D',   [[2, 78, 2], [4, 81, 3], [8, 86, 2], [10, 88, 2], [12, 90, 3]]],
-      ['G',   [[0, 91, 3], [4, 86, 2], [6, 83, 2], [8, 86, 3], [12, 83, 2]], [[14, 79, 2]]],
-      ['D',   [[0, 81, 2], [2, 85, 2], [4, 86, 5], [10, 81, 2], [12, 78, 3]]],
-      ['E7',  [[0, 76, 2], [2, 80, 2], [4, 83, 3], [8, 86, 2], [10, 83, 2], [12, 80, 3]]],
+    const mysteryScore=[
+      ['Dm',[[0,62,4],[6,69,2],[9,65,2],[12,64,3]]],
+      ['Eb',[[0,63,5],[6,70,2],[10,67,2],[13,65,2]]],
+      ['Bb',[[0,65,4],[6,74,4],[12,70,3]]],
+      ['A7',[[0,69,4],[6,67,2],[9,64,2],[12,61,3]]],
+      ['Dm',[[0,74,4],[6,77,3],[10,81,2],[13,77,2]]],
+      ['Gm',[[0,79,4],[6,74,4],[12,70,2]]],
+      ['Bb',[[0,77,5],[6,74,2],[10,70,2],[13,65,2]]],
+      ['A7',[[0,73,4],[6,76,4],[12,79,2],[14,73,2]]],
+      ['Dm',[[0,81,7],[10,77,3]]],
+      ['Eb',[[0,79,6],[8,75,3],[12,70,3]]],
+      ['Gm',[[0,74,4],[6,70,2],[9,67,2],[12,70,3]]],
+      ['A7',[[0,69,4],[6,70,2],[9,69,2],[12,67,2],[14,61,2]]]
     ];
-    const pulseScore = [
-      // A minor: clipped low phrases, an ascending sequence and a sustained answer.
-      ['Am', [[0, 69, 2], [4, 72, 1], [6, 76, 2], [8, 79, 2], [12, 76, 2], [14, 72, 2]]],
-      ['F',  [[0, 69, 3], [4, 72, 2], [8, 77, 2], [12, 76, 1], [14, 72, 2]]],
-      ['C',  [[0, 67, 2], [4, 72, 2], [6, 76, 2], [8, 79, 2], [10, 81, 2], [12, 79, 3]]],
-      ['E7', [[0, 76, 2], [4, 74, 1], [6, 71, 2], [8, 68, 4], [14, 71, 2]]],
-
-      ['Am', [[0, 72, 2], [4, 76, 1], [6, 81, 2], [8, 84, 2], [12, 81, 2], [14, 76, 2]]],
-      ['Dm', [[0, 74, 2], [4, 77, 1], [6, 81, 2], [8, 86, 2], [12, 84, 2], [14, 81, 2]]],
-      ['F',  [[0, 84, 3], [4, 81, 2], [8, 77, 2], [10, 79, 2], [12, 81, 3]]],
-      ['E7', [[0, 83, 3], [4, 80, 2], [6, 76, 2], [8, 74, 2], [12, 76, 2], [14, 80, 2]]],
-
-      ['Am', [[0, 81, 7], [8, 79, 2], [12, 76, 3]], [[4, 72, 2], [6, 76, 2], [10, 72, 2]]],
-      ['G',  [[0, 79, 6], [8, 74, 2], [10, 76, 2], [12, 74, 3]], [[4, 71, 2], [6, 74, 2]]],
-      ['F',  [[0, 77, 7], [8, 76, 2], [12, 72, 3]], [[4, 69, 2], [6, 72, 2], [10, 69, 2]]],
-      ['E7', [[0, 76, 3], [4, 74, 1], [6, 71, 2], [8, 68, 3], [12, 76, 3]]],
-
-      ['Am', [[0, 81, 2], [4, 84, 1], [6, 88, 2], [8, 84, 2], [12, 81, 2], [14, 79, 2]]],
-      ['F',  [[0, 77, 3], [4, 81, 2], [8, 84, 2], [12, 86, 1], [14, 84, 2]]],
-      ['G',  [[0, 83, 3], [4, 79, 2], [6, 74, 2], [8, 79, 3], [12, 81, 3]]],
-      ['D7', [[0, 84, 2], [2, 81, 2], [4, 78, 2], [8, 74, 3], [12, 76, 2], [14, 78, 2]]],
+    const storyScore=[
+      ['Em9',[[0,76,4],[4,79,2],[6,83,3],[10,78,2]]],
+      ['Cmaj7',[[0,79,4],[4,76,2],[6,72,3],[10,76,2]]],
+      ['G',[[0,74,4],[4,79,2],[6,83,4]]],
+      ['D/F#',[[0,81,3],[4,78,2],[6,76,2],[8,74,3]]],
+      ['Em9',[[0,83,4],[4,86,2],[6,88,3],[10,90,2]]],
+      ['Cmaj7',[[0,91,4],[4,88,2],[6,84,4]]],
+      ['Am',[[0,81,4],[4,84,2],[6,88,3],[10,84,2]]],
+      ['B7',[[0,83,4],[4,81,2],[6,78,2],[8,75,4]]],
+      ['G',[[0,79,6],[6,86,4]]],
+      ['Cmaj7',[[0,84,5],[6,79,3],[10,76,2]]],
+      ['Em9',[[0,78,2],[2,79,2],[4,83,2],[6,88,4]]],
+      ['B7',[[0,83,4],[4,81,2],[6,78,3],[10,75,2]]]
     ];
-    const reedScore = [
-      // G major: broad opening, answering bells, climbing bridge, bright cadence.
-      ['G',  [[0, 79, 5], [6, 83, 2], [8, 86, 3], [12, 83, 2], [14, 81, 2]]],
-      ['D',  [[0, 78, 4], [6, 81, 2], [8, 86, 4], [12, 84, 2]]],
-      ['Em', [[0, 83, 3], [4, 79, 2], [6, 76, 2], [8, 79, 2], [12, 83, 3]]],
-      ['C',  [[0, 84, 5], [6, 83, 2], [8, 79, 3], [12, 76, 3]]],
-
-      ['G',  [[0, 86, 4], [6, 83, 2], [8, 79, 4]], [[4, 74, 2], [12, 83, 2], [14, 86, 2]]],
-      ['Bm', [[2, 81, 3], [6, 78, 2], [8, 83, 4]], [[0, 74, 2], [12, 78, 2], [14, 83, 2]]],
-      ['C',  [[0, 84, 4], [6, 86, 2], [8, 88, 4]], [[4, 79, 2], [12, 84, 2], [14, 79, 2]]],
-      ['D7', [[2, 86, 3], [6, 84, 2], [8, 81, 4], [14, 78, 2]], [[12, 74, 2]]],
-
-      ['Em', [[0, 76, 2], [2, 79, 2], [4, 83, 3], [8, 86, 2], [12, 88, 3]]],
-      ['C',  [[0, 79, 2], [2, 84, 2], [4, 88, 3], [8, 91, 3], [12, 88, 3]]],
-      ['Am', [[0, 81, 2], [2, 84, 2], [4, 88, 3], [8, 86, 2], [10, 84, 2], [12, 81, 3]]],
-      ['D7', [[0, 78, 2], [2, 81, 2], [4, 84, 3], [8, 86, 4], [12, 90, 3]]],
-
-      ['G',  [[0, 91, 5], [6, 86, 2], [8, 83, 3], [12, 86, 2], [14, 88, 2]], [[4, 79, 2]]],
-      ['C',  [[0, 91, 4], [6, 88, 2], [8, 84, 3], [12, 79, 3]], [[4, 84, 2], [10, 88, 2]]],
-      ['G',  [[0, 83, 2], [2, 86, 2], [4, 91, 5], [10, 86, 2], [12, 83, 3]]],
-      ['A7', [[0, 81, 3], [4, 79, 2], [6, 76, 2], [8, 73, 3], [12, 76, 2]]],
+    const arenaScore=[
+      ['Cm',[[0,72,2],[2,75,2],[6,79,2],[8,75,2],[11,72,1],[14,67,2]]],
+      ['Bb',[[0,70,2],[3,74,1],[6,77,2],[8,82,3],[13,77,2]]],
+      ['Fm',[[0,77,2],[2,80,2],[6,84,2],[8,80,2],[11,77,1],[14,72,2]]],
+      ['G7',[[0,79,3],[4,77,2],[7,74,1],[10,71,3],[14,74,2]]],
+      ['Cm',[[0,84,2],[2,87,2],[6,91,2],[8,87,2],[11,84,1],[14,79,2]]],
+      ['Eb',[[0,87,3],[4,82,2],[7,79,1],[10,82,2],[14,87,2]]],
+      ['Bb',[[0,82,2],[3,86,1],[6,89,2],[8,86,2],[11,82,1],[14,77,2]]],
+      ['G7',[[0,83,2],[3,86,1],[6,89,2],[8,91,3],[13,83,2]]],
+      ['Cm',[[0,79,6],[8,84,4],[14,87,2]]],
+      ['Fm',[[0,89,4],[6,84,2],[8,80,4],[14,77,2]]],
+      ['Eb',[[0,82,4],[6,79,2],[8,87,3],[12,82,3]]],
+      ['G7',[[0,79,3],[4,77,2],[7,74,1],[10,71,2],[14,67,2]]]
     ];
 
-    const bassWave = harmonicWave([0, 1, 0.42, 0.20, 0, 0.07]);
-    const glass = { wave: harmonicWave([0, 1, 0.18, 0.06, 0.05, 0.36, 0, 0.17]), cutoff: 4100, attack: 0.012 };
-    const pulse = { wave: harmonicWave([0, 1, 0.42, 0.31, 0, 0.21, 0.13, 0.09]), cutoff: 2450, attack: 0.014 };
-    const reed = { wave: harmonicWave([0, 1, 0.19, 0.34, 0.14, 0.17, 0.09, 0.12]), cutoff: 3350, attack: 0.023 };
-    const playlists = {
-      menu: makePlaylist(0.085, [{
-        tempo: 124, score: menuScore, play: playMenuStep,
-        bass: 0.23, kick: 0.22, clap: 0.13, hat: 0.055, lead: 0.25, chord: 0.08,
-      }]),
-      race: makePlaylist(0.125, [
-        { tempo: raceTempo, score: glassScore, play: playRaceStep, lead: glass, chordSteps: [2, 10] },
-        { tempo: raceTempo, score: pulseScore, play: playRaceStep, lead: pulse, chordSteps: [4, 12] },
-        { tempo: raceTempo, score: reedScore, play: playRaceStep, lead: reed, chordSteps: [6, 14] },
-      ]),
+    function instrument(harmonics,cutoff,attack,sustain,tail) {
+      const wave=context.createPeriodicWave(new Float32Array(harmonics.length),new Float32Array(harmonics));
+      return {wave,cutoff,attack,sustain,tail};
+    }
+    const horn=instrument([0,1,.58,.34,.21,.11,.085],3000,.029,.64,.08);
+    const strings=instrument([0,1,.38,.32,.17,.12],1650,.10,.74,.16);
+    const mallet=instrument([0,1,.27,.13,.29,.08,.11],4800,.008,.19,.092);
+    const pluck=instrument([0,1,.51,.41,.23,.18,.10],3100,.011,.27,.06);
+    const chime=instrument([0,1,.12,.37,.06,.23,.0,.13],3400,.018,.37,.15);
+    const reed=instrument([0,1,.11,.43,.16,.17,.07],2850,.028,.58,.11);
+    const bass=instrument([0,1,.54,.26,.13,.08],1040,.012,.64,.055);
+    const drums={
+      broad:{kick:[0,8,14],snare:[4,12],hat:[0,2,4,6,8,10,12,14],power:.72},
+      lift:{kick:[0,8,11],snare:[4,12],hat:[2,6,10,14],power:.61},
+      workshop:{kick:[0,6,8,14],snare:[4,12],hat:[2,5,8,11,14],power:.62},
+      mystery:{kick:[0,6,12],snare:[6,12],hat:[3,9,14],power:.53},
+      waltz:{kick:[0,6],snare:[6],hat:[2,4,8,10],power:.44},
+      arena:{kick:[0,3,8,10,14],snare:[4,12],hat:[0,2,4,6,8,10,12,14],power:.81}
     };
-    let playing = null;
-    let timer = null;
-    let racePosition = 0;
-    let drumNoise = null;
-
-    function makePlaylist(level, arrangements) {
-      let duration = 0;
-      const pieces = arrangements.map(arrangement => {
-        const unit = 15 / arrangement.tempo;
-        const steps = arrangement.score.length * stepsPerBar;
-        const start = duration;
-        duration += steps * unit;
-        return { ...arrangement, unit, steps, start };
-      });
-      return { level, pieces, duration };
+    const cues={
+      menu:{tempo:108,score:menuScore,voice:horn,arp:mallet,arpSteps:[2,6,10,14],pad:true,drums:drums.broad,
+        bass:[[0,0,3.2],[4,7,2.6],[8,0,2.9],[12,12,2.0],[15,7,1.0]],gain:.18,swing:.09},
+      sky:{tempo:116,score:skyScore,voice:mallet,arp:chime,arpSteps:[1,5,9,13],pad:true,drums:drums.lift,
+        bass:[[0,0,4.5],[6,7,1.5],[8,0,2.5],[12,12,2.5]],gain:.15,swing:.05},
+      workshop:{tempo:122,score:workshopScore,voice:pluck,arp:mallet,arpSteps:[2,7,10,15],drums:drums.workshop,
+        bass:[[0,0,2.3],[3,0,1.6],[6,7,1.6],[8,0,2.2],[11,12,1.6],[14,7,1.5]],gain:.17,swing:.18},
+      mystery:{tempo:104,score:mysteryScore,voice:chime,arp:pluck,arpSteps:[3,6,9,12,14],pad:true,drums:drums.mystery,
+        bass:[[0,0,4.5],[6,7,3.1],[12,0,2.7]],gain:.16,swing:.06},
+      story:{tempo:88,beatSteps:6,beats:2,score:storyScore,voice:reed,arp:chime,arpSteps:[2,4,6,8,10],pad:true,drums:drums.waltz,
+        bass:[[0,0,5.2],[6,7,4.8]],gain:.15,swing:0},
+      arena:{tempo:130,score:arenaScore,voice:horn,arp:pluck,arpSteps:[2,6,10,14],drums:drums.arena,
+        bass:[[0,0,2.1],[3,0,1.5],[6,7,1.3],[8,0,1.9],[10,12,1.6],[14,7,1.5]],gain:.15,swing:.045}
+    };
+    for (const cue of Object.values(cues)) {
+      const beatSteps=cue.beatSteps ?? 4;
+      cue.barSteps=beatSteps*(cue.beats ?? 4);
+      cue.unit=60/(cue.tempo*beatSteps);
+      cue.steps=cue.score.length*cue.barSteps;
     }
 
-    function harmonicWave(harmonics) {
-      return context.createPeriodicWave(new Float32Array(harmonics.length), new Float32Array(harmonics));
+    let playing=null, timer=null, bookmark=null;
+    const fadeIn=.060, fadeOut=.14, lookahead=.60;
+    let noiseSeed=431257;
+    function noiseValue() {
+      noiseSeed=(Math.imul(noiseSeed,1664525)+1013904223)>>>0;
+      return noiseSeed/2147483648-1;
     }
-
-    function frequency(note) {
-      return 440 * 2 ** ((note - 69) / 12);
+    const drumNoise=context.createBuffer(1,Math.ceil(context.sampleRate*.19),context.sampleRate);
+    const samples=drumNoise.getChannelData(0);
+    for (let i=0;i<samples.length;i++) samples[i]=noiseValue();
+    const room=context.createConvolver(), roomGain=context.createGain();
+    const tail=Math.ceil(context.sampleRate*.36);
+    const impulse=context.createBuffer(2,tail,context.sampleRate);
+    for (let channel=0;channel<2;channel++) {
+      const data=impulse.getChannelData(channel);
+      for (let i=0;i<tail;i++) {
+        const t=i/tail;
+        data[i]=noiseValue()*(1-t)**3*Math.min(1,t*31);
+      }
     }
+    room.buffer=impulse;
+    roomGain.gain.value=.17;
+    room.connect(roomGain);
+    roomGain.connect(destination);
 
-    function startVoice(session, source, input, time, duration, level, attack, decay) {
-      const envelope = context.createGain();
-      const end = time + duration;
-      envelope.gain.setValueAtTime(0, time);
-      envelope.gain.linearRampToValueAtTime(level, time + attack);
-      envelope.gain.exponentialRampToValueAtTime(level * 0.36, time + decay);
-      envelope.gain.linearRampToValueAtTime(0, end);
+    function newSession(track,position) {
+      const bus=context.createGain();
+      bus.gain.value=0;
+      bus.connect(destination);
+      bus.connect(room);
+      return {track,cue:cues[track],bus,position,origin:null,started:null,index:0,
+        voices:new Map(),retired:false};
+    }
+    function startVoice(session,source,input,time,duration,gain,attack,sustain) {
+      const envelope=context.createGain(),end=time+duration;
+      attack=Math.min(attack,duration*.26);
+      envelope.gain.setValueAtTime(0,time);
+      envelope.gain.linearRampToValueAtTime(gain,time+attack);
+      envelope.gain.exponentialRampToValueAtTime(gain*sustain,time+duration*.56);
+      envelope.gain.linearRampToValueAtTime(0,end);
       input.connect(envelope);
       envelope.connect(session.bus);
-      session.voices.set(source, end);
-      source.onended = () => {
+      session.voices.set(source,end);
+      source.onended=()=>{
         session.voices.delete(source);
         source.disconnect();
-        if (input !== source) input.disconnect();
+        if (input!==source) input.disconnect();
         envelope.disconnect();
-        if (session.retired && session.voices.size === 0) session.bus.disconnect();
+        if (session.retired && !session.voices.size) session.bus.disconnect();
       };
       source.start(time);
       source.stop(end);
     }
-
-    function tone(session, type, note, time, duration, level, attack = 0.012) {
-      const source = context.createOscillator();
-      source.type = type;
-      source.frequency.setValueAtTime(frequency(note), time);
-      startVoice(session, source, source, time, duration, level, attack, Math.max(attack + 0.006, duration * 0.42));
+    function pitched(session,voice,note,time,length,gain) {
+      const oscillator=context.createOscillator();
+      const filter=context.createBiquadFilter();
+      oscillator.setPeriodicWave(voice.wave);
+      const pitch=440*2**((note-69)/12),duration=length+voice.tail;
+      oscillator.frequency.value=pitch;
+      filter.type='lowpass';
+      filter.frequency.setValueAtTime(Math.max(pitch*1.7,voice.cutoff),time);
+      filter.frequency.exponentialRampToValueAtTime(Math.max(pitch*1.4,voice.cutoff*.45),time+duration*.76);
+      oscillator.connect(filter);
+      startVoice(session,oscillator,filter,time,duration,gain,voice.attack,voice.sustain);
     }
-
-    function playBass(session, note, time, duration, level) {
-      const source = context.createOscillator();
-      source.setPeriodicWave(bassWave);
-      source.frequency.setValueAtTime(frequency(note), time);
-      startVoice(session, source, source, time, duration, level, 0.008, duration * 0.48);
+    function drum(session,time,gain,from,to,duration) {
+      const oscillator=context.createOscillator();
+      oscillator.frequency.setValueAtTime(from,time);
+      oscillator.frequency.exponentialRampToValueAtTime(to,time+duration*.66);
+      startVoice(session,oscillator,oscillator,time,duration,gain,.006,.20);
     }
-
-    function kick(session, time, level) {
-      const source = context.createOscillator();
-      source.frequency.setValueAtTime(105, time);
-      source.frequency.exponentialRampToValueAtTime(49, time + 0.065);
-      startVoice(session, source, source, time, 0.13, level, 0.006, 0.07);
-    }
-
-    function noise(session, time, level, center, length) {
-      if (!drumNoise) {
-        const size = Math.ceil(context.sampleRate * 0.12);
-        drumNoise = context.createBuffer(1, size, context.sampleRate);
-        const samples = drumNoise.getChannelData(0);
-        for (let i = 0; i < size; i += 1) samples[i] = 2 * Math.random() - 1;
-      }
-      const source = context.createBufferSource();
-      source.buffer = drumNoise;
-      const band = context.createBiquadFilter();
-      band.type = 'bandpass';
-      band.frequency.setValueAtTime(center, time);
-      band.Q.setValueAtTime(0.9, time);
+    function noise(session,time,gain,center,duration) {
+      const source=context.createBufferSource(),band=context.createBiquadFilter();
+      source.buffer=drumNoise;
+      band.type='bandpass';
+      band.frequency.value=center;
+      band.Q.value=.85;
       source.connect(band);
-      startVoice(session, source, band, time, length, level, 0.004, length * 0.45);
+      startVoice(session,source,band,time,duration,gain,.004,.28);
     }
 
-    function playMenuStep(session, arrangement, barIndex, step, time) {
-      const { unit, score } = arrangement;
-      const [chord, melody] = score[barIndex];
-      const { root, voicing } = harmony[chord];
-
-      if (step === 0 || step === 8) kick(session, time, arrangement.kick);
-      if (step === 4 || step === 12) {
-        noise(session, time, arrangement.clap, 1800, 0.066);
-        noise(session, time + 0.012, arrangement.clap * 0.42, 3000, 0.084);
+    function playStep(session,index,time) {
+      const {track,cue}=session,{unit,barSteps,score}=cue;
+      const bar=Math.floor(index%cue.steps/barSteps),step=index%barSteps;
+      const [chord,melody]=score[bar];
+      const [root,voicing]=harmony[chord];
+      const lastInPhrase=bar%4===3, bridge=bar>=8 && bar<12;
+      const power=cue.drums.power*(bridge ? .79 : 1);
+      const emphasis=step===0 ? 1.15 : step%4===0 ? 1 : .85;
+      if (cue.drums.kick.includes(step)) drum(session,time,.35*power*emphasis,step===0 ? 122 : 106,47,.16);
+      if (cue.drums.snare.includes(step)) {
+        noise(session,time,.15*power,track==='workshop' ? 2900 : 1830,.094);
+        drum(session,time,.11*power,212,116,.078);
       }
+      if (cue.drums.hat.includes(step)) noise(session,time,.078*power*emphasis,6200,step===14 && lastInPhrase ? .076 : .037);
+      if (lastInPhrase && step===barSteps-1) drum(session,time,.13*power,167,97,.103);
+      if (track==='menu' && lastInPhrase && step===barSteps-3) drum(session,time,.16*power,146,81,.15);
 
-      if (step % 2 === 0) {
-        const offbeat = step % 4 === 2;
-        noise(session, time, arrangement.hat * (offbeat ? 1 : 0.62), 6700, 0.035);
-        const interval = menuBassPatterns[barIndex % menuBassPatterns.length][step / 2];
-        playBass(session, root + interval, time, 1.68 * unit, arrangement.bass * (offbeat ? 0.72 : 1));
+      for (const [onset,interval,duration] of cue.bass) {
+        if (onset===step) pitched(session,bass,root+interval,time,duration*unit,(step===0 ? .28 : .19)*(bridge ? .86 : 1));
       }
-
-      if (step === 2 || step === 6 || step === 10 || step === 14) {
-        for (const note of voicing) tone(session, 'sine', note, time, 1.5 * unit, arrangement.chord);
+      if (step===0 && cue.pad) {
+        for (const note of voicing) pitched(session,strings,note,time,unit*(barSteps-.9),bridge ? .080 : .059);
       }
-
-      for (const [onset, note, length] of melody) {
-        if (onset !== step) continue;
-        tone(session, 'triangle', note, time, length * 0.9 * unit, arrangement.lead, 0.008);
-        tone(session, 'sine', note + 12, time, 0.085, arrangement.lead * 0.19, 0.005);
+      const arpIndex=cue.arpSteps.indexOf(step);
+      if (arpIndex!==-1) {
+        const note=voicing[(arpIndex+bar)%voicing.length]+(track==='story'||track==='sky' ? 12 : 0);
+        pitched(session,cue.arp,note,time,unit*(track==='story' ? 2.2 : 1.35),bridge ? .10 : .077);
+        if (track==='workshop' && arpIndex%2===0) pitched(session,pluck,voicing[0]+12,time,unit,.057);
       }
-    }
-
-    function playRaceLead(session, instrument, note, time, duration, level) {
-      const source = context.createOscillator();
-      source.setPeriodicWave(instrument.wave);
-      const pitch = frequency(note);
-      source.frequency.setValueAtTime(pitch, time);
-
-      const filter = context.createBiquadFilter();
-      filter.type = 'lowpass';
-      filter.frequency.setValueAtTime(instrument.cutoff, time);
-      filter.frequency.exponentialRampToValueAtTime(Math.max(900, pitch * 1.7), time + duration * 0.7);
-      source.connect(filter);
-      startVoice(session, source, filter, time, duration, level, instrument.attack, duration * 0.55);
-    }
-
-    function playRaceStep(session, piece, barIndex, step, time) {
-      const { unit, score, lead, chordSteps } = piece;
-      const [chord, melody, answer = []] = score[barIndex];
-      const { root, voicing } = harmony[chord];
-      const bridge = barIndex >= 8 && barIndex < 12;
-      const downbeat = step === 0 || step === 8;
-
-      if (downbeat) kick(session, time, 0.36);
-      if (step === 4 || step === 12) noise(session, time, 0.25, 1680, 0.080);
-
-      if (step % 2 === 0) {
-        const offbeat = step % 4 === 2;
-        const fill = barIndex % 4 === 3 && step === 14;
-        noise(session, time, offbeat ? 0.048 : 0.070, 5100, fill ? 0.070 : 0.037);
-        const interval = raceBassPatterns[barIndex % 2][step / 2];
-        const bassLevel = downbeat ? 0.33 : offbeat ? 0.21 : 0.27;
-        playBass(session, root + interval, time, unit * 1.62, bridge ? bassLevel * 0.9 : bassLevel);
-      }
-
-      if (chordSteps.includes(step)) {
-        for (const note of voicing) tone(session, 'sine', note, time, unit * 1.75, 0.048, 0.023);
-      }
-      for (const [onset, note, length] of melody) {
-        if (onset !== step) continue;
-        const level = downbeat ? 0.30 : step % 4 === 0 ? 0.27 : 0.23;
-        playRaceLead(session, lead, note, time, length * 0.94 * unit, level);
-      }
-      for (const [onset, note, length] of answer) {
-        if (onset === step) tone(session, 'triangle', note, time, length * 0.92 * unit, 0.115, 0.015);
+      for (const [onset,note,duration] of melody) {
+        if (onset!==step) continue;
+        pitched(session,cue.voice,note,time,duration*.89*unit,.30*emphasis);
+        if (track==='menu' && (bar<8||bar>=12) && (step===0||step===8)) {
+          pitched(session,mallet,note+12,time,Math.min(duration,1.45)*unit,.081);
+          if (bar>=12) {
+            const harmonyNote=voicing.findLast(voice=>voice+12<=note-3) ?? voicing[0]-12;
+            pitched(session,horn,harmonyNote+12,time,duration*.80*unit,.081);
+          }
+        }
       }
     }
 
-    function advance(session, piece) {
-      session.next += piece.unit;
-      session.step += 1;
-      if (session.step === piece.steps) {
-        session.step = 0;
-        session.pieceIndex = (session.pieceIndex + 1) % session.playlist.pieces.length;
-      }
+    function eventTime(session,index) {
+      const {origin,cue}=session;
+      return origin+(index+(index%2 ? cue.swing : 0))*cue.unit;
     }
-
-    function seek(session, time) {
-      const { playlist, origin } = session;
-      const elapsed = Math.max(0, time - origin);
-      const cycles = Math.floor(elapsed / playlist.duration);
-      const position = elapsed - cycles * playlist.duration;
-      session.pieceIndex = playlist.pieces.findLastIndex(piece => piece.start <= position);
-      const piece = playlist.pieces[session.pieceIndex];
-      session.step = Math.min(piece.steps - 1, Math.floor((position - piece.start) / piece.unit + 1e-8));
-      session.next = origin + cycles * playlist.duration + piece.start + session.step * piece.unit;
-      if (session.next < time - 1e-7) advance(session, piece);
-    }
-
     function schedule() {
-      const session = playing;
-      const now = context.currentTime;
-      if (session.origin === null) {
-        const position = session.track === 'race' ? racePosition : 0;
-        session.origin = now + 0.025 - position;
-        session.started = now;
-        session.bus.gain.setValueAtTime(0, now);
-        session.bus.gain.linearRampToValueAtTime(session.playlist.level, now + fadeIn);
-        seek(session, now + 0.025);
+      const session=playing,now=context.currentTime;
+      if (session.origin===null) {
+        session.origin=now+.034-session.position;
+        session.started=now;
+        session.bus.gain.setValueAtTime(0,now);
+        session.bus.gain.linearRampToValueAtTime(session.cue.gain,now+fadeIn);
       }
-      if (session.next < now) seek(session, now + 0.008);
-
-      // Queue ahead so a slow WebGL frame does not interrupt the beat.
-      while (session.next < now + lookahead) {
-        const piece = session.playlist.pieces[session.pieceIndex];
-        const barIndex = Math.floor(session.step / stepsPerBar);
-        piece.play(session, piece, barIndex, session.step % stepsPerBar, session.next);
-        advance(session, piece);
+      // Keep the tempo after delayed frames by advancing to the next subdivision.
+      session.index=Math.max(session.index,Math.floor((now-session.origin)/session.cue.unit),0);
+      while (eventTime(session,session.index)<now-.0001) session.index++;
+      while (eventTime(session,session.index)<now+lookahead) {
+        playStep(session,session.index,eventTime(session,session.index));
+        session.index++;
       }
     }
-
     function stopClock() {
-      if (timer !== null) clearInterval(timer);
-      timer = null;
+      if (timer!==null) clearInterval(timer);
+      timer=null;
     }
-
     function syncClock() {
-      if (!playing || context.state !== 'running') {
-        stopClock();
-      } else if (timer === null) {
+      if (!playing || context.state!=='running') stopClock();
+      else if (timer===null) {
         schedule();
-        timer = setInterval(schedule, 40);
+        timer=setInterval(schedule,40);
       }
     }
-
     function retire(session) {
-      session.retired = true;
-      const now = context.currentTime;
-      if (session.track === 'race' && session.origin !== null) {
-        // Save the audible position, since the scheduling cursor is ahead.
-        racePosition = Math.max(racePosition, now - session.origin) % session.playlist.duration;
-      }
-      if (context.state !== 'running' || session.voices.size === 0) {
+      session.retired=true;
+      const now=context.currentTime;
+      if (context.state!=='running' || session.origin===null || !session.voices.size) {
         session.bus.disconnect();
         for (const source of session.voices.keys()) source.stop(now);
         return;
       }
-      const fadeProgress = Math.min((now - session.started) / fadeIn, 1);
-      const level = session.playlist.level * fadeProgress;
+      const level=session.cue.gain*clamp((now-session.started)/fadeIn,0,1);
       session.bus.gain.cancelScheduledValues(now);
-      session.bus.gain.setValueAtTime(level, now);
-      session.bus.gain.linearRampToValueAtTime(0, now + fadeOut);
-      for (const [source, end] of session.voices) {
-        if (end > now + fadeOut) source.stop(now + fadeOut);
+      session.bus.gain.setValueAtTime(level,now);
+      session.bus.gain.linearRampToValueAtTime(0,now+fadeOut);
+      for (const [source,end] of session.voices) {
+        if (end>now+fadeOut) source.stop(now+fadeOut);
       }
     }
-
     function setTrack(track) {
-      if ((playing?.track ?? null) === track) return;
-      if (track !== null && track !== 'menu' && track !== 'race') return;
-
+      if ((playing?.track ?? null)===track || (track!==null && !Object.hasOwn(cues,track))) return;
       stopClock();
-      if (playing) retire(playing);
-      if (track === null) {
-        playing = null;
-        context.removeEventListener('statechange', syncClock);
+      if (playing) {
+        const elapsed=playing.origin===null ? playing.position : Math.max(0,context.currentTime-playing.origin);
+        const length=playing.cue.steps*playing.cue.unit;
+        bookmark=track===null ? {track:playing.track,position:elapsed%length} : null;
+        retire(playing);
+      }
+      if (track===null) {
+        playing=null;
+        context.removeEventListener('statechange',syncClock);
         return;
       }
-      const bus = context.createGain();
-      bus.gain.value = 0;
-      bus.connect(destination);
-      playing = {
-        track, playlist: playlists[track], bus, origin: null, pieceIndex: 0,
-        voices: new Map(), retired: false, started: null, step: 0, next: null,
-      };
-      context.addEventListener('statechange', syncClock);
+      playing=newSession(track,bookmark?.track===track ? bookmark.position : 0);
+      bookmark=null;
+      context.addEventListener('statechange',syncClock);
       syncClock();
     }
 
-    return { setTrack };
+    return {setTrack};
   }
 
   function tone(notes,volume=.09) {
@@ -3251,8 +3893,16 @@
     }
     if (audioContext?.state==='suspended' || audioContext?.state==='interrupted') audioContext.resume().catch(() => {});
   }
+  const classicMusic={
+    spiral:'sky',tide:'sky',
+    clockwork:'workshop',candy:'workshop',
+    fungi:'mystery',magnet:'mystery',
+    books:'story',observatory:'story'
+  };
   function updateMusic() {
-    music?.setTrack(muted || mode==='finished' ? null : mode==='intro' ? 'menu' : 'race');
+    if (!music) return;
+    const track=mode==='intro' ? 'menu' : isSurvival(level) ? 'arena' : classicMusic[level.style] ?? 'sky';
+    music.setTrack(muted || mode==='finished' ? null : track);
   }
   function updateSoundControls() {
     const enabled=!!audioContext && !muted;
@@ -3347,11 +3997,17 @@
     selectedDuo=two;
     pickerPage=page;
     if (mode!=='intro') {
+      for (const a of humans) a.ui.tag1.hidden=a.ui.tag2.hidden=true;
       selectLevel(introCourse);
       configureRace(false);
       resetLevel();
       mode='intro';
     }
+    if (!muted && !audioContext) {
+      soundReady();
+      updateSoundControls();
+    }
+    updateMusic();
     $('intro').hidden=$('hud').hidden=$('result').hidden=true;
     $('level-screen').hidden=false;
     const choosingStyle=page==='styles';
@@ -3445,6 +4101,7 @@
   function showMenu() { showPicker(selectedDuo); }
   function startRace(map,retry=false,style) {
     clearControls();
+    clearMenuTransition();
     pickerPage=null;
     pendingPreviews.clear();
     if (map===classic) {
@@ -3462,12 +4119,14 @@
     startRace(isSurvival(level) ? level : classic,retry===true,selectedClassicStyle);
   }
   function assignBotStyles() {
-    const available=bots.slice();
+    const available=actors.filter(a=>!a.human);
     for (const bot of bots) bot.style='none';
-    const count=1+Math.floor(Math.random()*3);
+    const count=6+Math.floor(Math.random()*4);
+    const styles=botStyleIds.slice();
     for (let i=0;i<count;i++) {
       const [bot]=available.splice(Math.floor(Math.random()*available.length),1);
-      bot.style=botStyleIds[Math.floor(Math.random()*botStyleIds.length)];
+      if (!styles.length) styles.push(...botStyleIds);
+      [bot.style]=styles.splice(Math.floor(Math.random()*styles.length),1);
     }
   }
   function spawnClassic() {
@@ -3530,9 +4189,9 @@
       p.previousPose=null;
       p.opacity.fill(1); p.fixtureOpacity.fill(1);
     }
-    assignBotStyles();
     if (isSurvival(level)) spawnSurvival();
     else spawnClassic();
+    assignBotStyles();
   }
   function reset(retry=false) {
     resetTouchControls();
@@ -3584,7 +4243,8 @@
       Object.keys(bindings).forEach((id,i)=>{ bindings[id]=codes[i]; });
     }
     const percent=(key,max)=>Number.isFinite(saved?.[key]) ? clamp(saved[key],0,max) : 100;
-    return {ragdoll:percent('ragdoll',150),music:percent('music',100),effects:percent('effects',100),bindings};
+    return {ragdoll:percent('ragdoll',150),music:percent('music',100),effects:percent('effects',100),bindings,
+      uiTheme:initialTheme,dynamicShadows:saved?.dynamicShadows===true};
   }
   function saveSettings() {
     try { localStorage.setItem(settingsStorage,JSON.stringify({...settings,language})); } catch {}
@@ -3631,12 +4291,25 @@
     $('binding-status').textContent=message;
   }
   function bindSettings() {
+    const themePicker=$('ui-theme'),shadowToggle=$('dynamic-shadows');
+    themePicker.value=settings.uiTheme;
+    themePicker.onchange=()=>{
+      settings.uiTheme=themePicker.value==='light' ? 'light' : 'dark';
+      applyInterfaceTheme(settings.uiTheme);
+      saveSettings();
+    };
+    shadowToggle.checked=settings.dynamicShadows;
+    shadowToggle.onchange=()=>{
+      settings.dynamicShadows=shadowToggle.checked;
+      saveSettings();
+    };
     const languagePicker=$('settings-language');
     languagePicker.value=language;
     languagePicker.onchange=()=>{
       language=languagePicker.value==='en' ? 'en' : 'ru';
       document.documentElement.lang=language;
       localizeMarkup();
+      updateMenuSceneLabel();
       updatePaneLabels();
       updateBindingButtons();
       updateControlHints();
@@ -4071,7 +4744,7 @@
   }
   function ragdollSupport(a) {
     const contact=a.ragdoll.support;
-    if (!contact || !solid(contact.deck) || contact.deck.walkable===false) return null;
+    if (!contact || contact.deck===a.slide || !solid(contact.deck) || contact.deck.walkable===false) return null;
     const {deck:p,node:n}=contact,sin=p.tiltSin ?? 0;
     const [nx,ny,nz]=p.basis?.[1] ?? [-p.s*sin,p.tiltCos ?? 1,p.c*sin];
     return onTop(p,n.x-nx*n.r,n.z-nz*n.r) &&
@@ -4088,6 +4761,10 @@
     a.y=surfaceHeight(p,a.x,a.z); a.ground=p; a.stage=p.r; a.target=null;
     a.ragdoll=null;
     Object.assign(a.sausage,{x:0,z:0,dx:0,dz:0,vx:a.vx,vz:a.vz,onGround:true});
+    if (!a.human && p.slideTo) {
+      a.vx=a.vy=a.vz=0;
+      return;
+    }
     jump(a,p.kind==='spring' ? SPRING : JUMP);
     if (!a.human) a.target=pickRoute(a,p);
   }
@@ -4095,73 +4772,73 @@
     if (p.kind==='crumble' && !p.returnAt) { p.breakAt=raceTime+.55; p.returnAt=p.breakAt+2.6; }
   }
   function enterSlide(a,p) {
-    const q=p.slideTo,dx=q.x-p.x,dz=q.z-p.z,span=length(dx,dz);
-    const fx=dx/span,fz=dz/span;
-    const along=(a.x-p.x)*fx+(a.z-p.z)*fz;
-    const across=-(a.x-p.x)*fz+(a.z-p.z)*fx;
-    const speed=clamp(a.vx*fx+a.vz*fz,5.5,9.5);
-    a.from=p;
-    if (!a.ragdoll) startRagdoll(a,fx*6,fz*6);
-    a.ground=a.ragdoll.support=null;
-    a.ragdoll.supportedFor=0;
-    a.slide={p,q,fx,fz,span,speed,distance:clamp(along,-p.d*.44,p.d*.44),across};
-    if (a.human) toast(a,tr('Скатывайся!','Down the slide!'),1.4);
+    const axis=p.slideAxis;
+    const tip=clamp((a.vx*axis.x+a.vz*axis.z)*.36,0,3.2);
+    a.slide=p;
+    a.from=p; a.stage=p.r;
+    startRagdoll(a,axis.x*tip,axis.z*tip);
   }
-  function advanceSlide(a,dt) {
-    const ride=a.slide,{p,q,fx,fz,span}=ride,d=a.ragdoll;
-    const t=ride.distance/span;
-    const grade=(p.y-q.y)*(slideDrop(t+.005)-slideDrop(t-.005))/(span*.01);
-    ride.speed=clamp(ride.speed+(G*grade-.57*ride.speed)*dt,5.5,14);
-    ride.distance=Math.min(span,ride.distance+ride.speed*dt);
-    const {hip,chest}=d.joints;
-    const [cx,,cz]=slidePose(p,ride.distance/span);
-    const lane=clamp(ride.across,-1.40,1.40);
-    ride.across=mix(ride.across,lane,1-Math.exp(-dt*9));
-    const edge=p.slideWidth*.46;
-    springWaist(d,dt);
-    for (const n of d.points) {
-      n.oldX=n.x; n.oldY=n.y; n.oldZ=n.z;
-      n.vy=Math.max(-TERMINAL_FALL_SPEED,n.vy-G*dt);
-      n.x+=n.vx*dt; n.y+=n.vy*dt; n.z+=n.vz*dt;
+  function slideEntry(a,oldY) {
+    for (const p of level.slides ?? []) {
+      const [t,lane]=slideLocal(p,a.x,a.z);
+      if (t<slideSlopeStart-.004 || t>slideSlopeEnd-.005 || Math.abs(lane)>.90) continue;
+      if (a.ground===p && a.vx*p.slideAxis.x+a.vz*p.slideAxis.z>0) return p;
+      const height=slideSurface(p,t,lane);
+      if (!a.ground && a.vy<=0 && oldY>=height-.035 && a.y<=height+.012) return p;
     }
-    const guideX=cx-fz*ride.across-(hip.x+chest.x)*.5;
-    const guideZ=cz+fx*ride.across-(hip.z+chest.z)*.5;
-    for (const n of d.points) { n.x+=guideX; n.z+=guideZ; }
-    for (let i=0;i<5;i++) {
-      solveBodyLinks(d);
-      limitWaist(d);
-      for (const n of d.points) {
-        const dx=n.x-p.x,dz=n.z-p.z;
-        const u=(dx*fx+dz*fz)/span,side=-dx*fz+dz*fx;
-        const border=Math.max(0,Math.abs(side)+n.r-edge);
-        const rail=clamp((u-.07)/.09,0,1)*clamp((.97-u)/.09,0,1);
-        const correction=Math.sign(side)*border*rail;
-        n.x+=fz*correction;
-        n.z-=fx*correction;
-        const lip=slideLip((side-correction)/(p.slideWidth*.5),u);
-        n.y=Math.max(n.y,mix(p.y,q.y,slideDrop(u))+lip+n.r+.004);
-      }
+    return null;
+  }
+  function nearbySlide(a) {
+    if (a.slide) return a.slide;
+    for (const p of level.slides ?? []) {
+      if (a.y<p.slideTo.y-.5 || a.y>p.y+2.2) continue;
+      const [t,lane]=slideLocal(p,a.x,a.z);
+      if (t>.075 && t<.92 && Math.abs(lane)<1.4) return p;
     }
-    const arrived=ride.distance===span;
-    for (const n of d.points) {
-      n.vx=(n.x-n.oldX)/dt*.994;
-      n.vy=(n.y-n.oldY)/dt*.994;
-      n.vz=(n.z-n.oldZ)/dt*.994;
-      if (arrived) {
-        n.vx=clamp(n.vx-fx*ride.speed,-2,2);
-        n.vz=clamp(n.vz-fz*ride.speed,-2,2);
-        n.vy=clamp(n.vy,-3,.8);
-      }
+    return null;
+  }
+  function constrainBodyToSlide(n,p) {
+    const [t,lane]=slideLocal(p,n.x,n.z);
+    if (t<slideSlopeStart-.004 || t>slideSlopeEnd+.003 || Math.abs(lane)>1) return;
+    const height=slideSurface(p,t,lane);
+    if (n.y-n.r>height+.15 || n.oldY<height-.12) return;
+    const axis=p.slideAxis,delta=.003;
+    const slope=(slideSurface(p,t+delta,lane)-slideSurface(p,t-delta,lane))/(2*delta*axis.run);
+    const bank=(slideSurface(p,t,lane+delta)-slideSurface(p,t,lane-delta))/(delta*p.slideWidth);
+    const normal=unit([-axis.x*slope+axis.z*bank,1,-axis.z*slope-axis.x*bank]);
+    const [nx,ny,nz]=normal;
+    const depth=n.r-(n.y-height)*ny;
+    if (depth<-.006) return;
+    if (depth>0) { n.x+=nx*depth; n.y+=ny*depth; n.z+=nz*depth; }
+    n.deck=null;
+    n.slideContact={normal,t};
+  }
+  function slideFriction(n,dt) {
+    const {normal:[nx,ny,nz],t}=n.slideContact;
+    const brake=clamp((t-(slideSlopeEnd-.08))/.083,0,1);
+    const drag=Math.exp(-dt*(.34+7.8*brake*brake));
+    const speed=n.vx*nx+n.vy*ny+n.vz*nz;
+    const rebound=Math.max(0,speed)*.30;
+    n.vx=(n.vx-nx*speed)*drag+nx*rebound;
+    n.vy=(n.vy-ny*speed)*drag+ny*rebound;
+    n.vz=(n.vz-nz*speed)*drag+nz*rebound;
+  }
+  function updateSlideRide(a,ramp,contact) {
+    if (contact && !a.slide && (!a.ground || a.ground===ramp)) {
+      a.slide=ramp;
+      a.from=ramp; a.stage=ramp.r;
     }
-    syncBody(a);
-    if (!arrived) return;
-    a.slide=null;
-    a.ghost=.20;
-    a.stage=q.r; a.from=q; a.target=null; a.launchY=q.y;
-    if (a.human) toast(a,tr('Нажми прыжок, чтобы встать','Press jump to get up'),2.2);
+    if (!a.slide) return;
+    const p=a.slide,[t,lane]=slideLocal(p,a.x,a.z);
+    if (a.ground===p.slideTo) {
+      a.slide=null;
+      a.target=null;
+      if (a.human) toast(a,tr('Нажми прыжок, чтобы встать','Press jump to get up'),2.2);
+    } else if ((a.ground && a.ground!==p) || t<.10 || t>1.06 || Math.abs(lane)>1.35 ||
+        (a.ground===p && t<.16 && Math.hypot(a.vx,a.vz)<.35)) a.slide=null;
   }
   function advanceBody(a,dt) {
-    const d=a.ragdoll;
+    const d=a.ragdoll,ramp=nearbySlide(a);
     const decks=nearbyDecks(a.x,a.y,a.z,a.x+a.vx*dt,a.y+a.vy*dt,a.z+a.vz*dt);
     springWaist(d,dt);
     for (const n of d.points) {
@@ -4177,12 +4854,19 @@
       limitWaist(d);
       for (const n of d.points) {
         n.deck=null;
+        n.slideContact=null;
         for (const p of decks) constrainBodyToDeck(n,p);
+        if (ramp) constrainBodyToSlide(n,ramp);
       }
     }
+    let touchesSlide=false;
     for (const n of d.points) {
       n.vx=(n.x-n.oldX)/dt*.999; n.vy=(n.y-n.oldY)/dt; n.vz=(n.z-n.oldZ)/dt*.999;
       if (n.deckWall) bounceBodyPoint(n,dt);
+      if (n.slideContact) {
+        slideFriction(n,dt);
+        touchesSlide=true;
+      }
       if (n.deck) {
         bodyFriction(n,n.deck,dt);
         if (!d.support || n.deck.y>d.support.deck.y) d.support={deck:n.deck,node:n};
@@ -4190,11 +4874,11 @@
     }
     syncBody(a);
     a.ground=d.support?.deck ?? null;
+    updateSlideRide(a,ramp,touchesSlide);
     d.supportedFor=a.ground && previous===a.ground
       ? Math.min(ragdollGetUpDelay,d.supportedFor+dt) : 0;
     if (a.ground) {
       a.stage=a.ground.r; a.from=a.ground;
-      if (a.ground.slideTo) { enterSlide(a,a.ground); return; }
       armCrumble(a.ground);
       if (!previous) d.botJumpAt=raceTime+.26;
       if (a.ground.r===lastRow) finish(a);
@@ -4342,6 +5026,13 @@
     const ai=a.raceAI,rushing=ai.style==='rusher';
     if (a.ground) {
       const p=a.ground;
+      if (p.slideTo) {
+        const [,lane]=slideLocal(p,a.x,a.z);
+        const {x,z}=p.slideAxis;
+        const steer=clamp(lane*4.8,-4.5,4.5);
+        drive(a,x*a.speed+z*steer,z*a.speed-x*steer,dt);
+        return;
+      }
       if (!a.target || a.target.r<=p.r) a.target=pickRoute(a,p);
       const q=a.target;
       if (!q) { drive(a,0,0,dt); return; }
@@ -4612,7 +5303,6 @@
     a.squash=Math.max(0,a.squash-dt*4.7);
     a.buffer=Math.max(0,a.buffer-dt);
     if (a.rank) return;
-    if (a.slide) { advanceSlide(a,dt); return; }
     if (a.ragdoll) advanceBody(a,dt);
     else advanceRunner(a,dt);
     if (!a.rank) checkObstacles(a,dt);
@@ -4672,7 +5362,6 @@
   }
   function landRunner(a,p,height) {
     a.ground=p; a.y=height; a.stage=p.r; a.target=null;
-    if (p.slideTo) { enterSlide(a,p); return; }
     armCrumble(p);
     if (p.theme==='fungi' && p.kind==='spring' && raceTime-(p.pressedAt ?? -1)>=.29) p.pressedAt=raceTime;
     if (a.launchY-height>=ragdollLandingDrop) {
@@ -4723,6 +5412,8 @@
       if (fallRatio>0) a.vy=Math.max(a.vy,-TERMINAL_FALL_SPEED);
       a.y+=a.vy*dt;
     }
+    const slide=slideEntry(a,oldY);
+    if (slide) { enterSlide(a,slide); return; }
     const decks=nearbyDecks(oldX,oldY,oldZ,a.x,a.y,a.z);
     const landing=a.ground ? null : runnerLanding(a,decks,oldX,oldY,oldZ);
     // Give a clean landing priority over a boot grazing the top lip.
@@ -4844,10 +5535,10 @@
     const diameter=.93;
     for (let i=0;i<actors.length;i++) {
       const a=actors[i];
-      if (a.slide || a.ghost>0 || a.rank || a.respawnAt) continue;
+      if (a.ghost>0 || a.rank || a.respawnAt) continue;
       for (let j=i+1;j<actors.length;j++) {
         const b=actors[j];
-        if (b.slide || b.ghost>0 || b.rank || b.respawnAt) continue;
+        if (b.ghost>0 || b.rank || b.respawnAt) continue;
         if (a.ragdoll || b.ragdoll) {
           if (a.ragdoll) collideBody(a,b);
           else collideBody(b,a);
@@ -6871,7 +7562,8 @@
     const model=costumeMeshes[Number(detailed)];
     const comic=a.style==='comic',rainbow=a.style==='rainbow';
     const peel=a.style==='banana' ? bananaMeshes[Number(detailed)] : null;
-    const palette=peel ? bananaColors : a;
+    const crafted=craftedCostumes[a.style];
+    const palette=peel ? bananaColors : crafted ?? a;
     function surface(shape,color,finish,flexible=false,effect=0,inkEdge=false) {
       (flexible ? headPart : part)(0,0,0,1,1,1,color,shape,0,finish,0,flexible ? motion : null,effect,inkEdge);
     }
@@ -6881,22 +7573,27 @@
       surface(peel.edge,'#d39929',material.peel,true);
       if (peel.spots && !silhouette) surface(peel.spots,'#98602e',material.peel,true);
     } else {
-      surface(model.crust,hotDog.crust,material.crust);
-      surface(model.edge,hotDog.edge,material.crust);
-      surface(model.crumb,hotDog.crumb,material.bunCrumb);
+      surface(model.crust,crafted?.crust ?? hotDog.crust,crafted?.shellFinish ?? material.crust);
+      surface(model.edge,crafted?.edge ?? hotDog.edge,crafted?.shellFinish ?? material.crust);
+      surface(model.crumb,crafted?.crumb ?? hotDog.crumb,crafted?.shellFinish ?? material.bunCrumb);
       if (!silhouette && comic) surface(model.seams,INK,material.plain,false,finishEffect.ink);
-      if (detailed && !silhouette) {
+      if (crafted) {
+        if (!silhouette || !crafted.painted) {
+          for (const [shape,color,finish] of costumeDetail(a.style,detailed)) surface(shape,color,finish);
+        }
+      } else if (detailed && !silhouette) {
         surface(mapleSeeds.seed,hotDog.seed,material.crust,false,0,true);
         surface(mapleSeeds.wing,hotDog.wing,material.crumb,false,0,true);
       }
     }
-    surface((peel ?? model).casing,palette.casing,material.sausage,true,rainbow ? finishEffect.rainbow : 0);
-    if (!peel) surface(model.sauce,hotDog.mustard,material.sauce,true,0,true);
+    const casingEffect=crafted?.casingEffect ?? (rainbow ? finishEffect.rainbow : 0);
+    surface((peel ?? model).casing,palette.casing,crafted?.casingFinish ?? material.sausage,true,casingEffect);
+    if (!peel) surface(model.sauce,crafted?.sauce ?? hotDog.mustard,material.sauce,true,0,true);
     if (!silhouette) {
-      surface(model.rim,palette.rim,material.sausage,true,rainbow ? finishEffect.rainbowRim : 0);
-      surface(model.mask,peel ? bananaColors.mask : hotDog.mask,material.plain,true,rainbow ? finishEffect.rainbowFace : 0);
+      surface(model.rim,palette.rim,crafted?.casingFinish ?? material.sausage,true,rainbow ? finishEffect.rainbowRim : 0);
+      surface(model.mask,peel ? bananaColors.mask : crafted?.mask ?? hotDog.mask,crafted ? material.visor : material.plain,true,rainbow ? finishEffect.rainbowFace : 0);
       if (comic) surface(model.border,INK,material.plain,true,finishEffect.ink);
-      surface(expressions[a.expression].glyphs,hotDog.faceInk,material.plain,true,comic ? finishEffect.ink : 0);
+      surface(expressions[a.expression].glyphs,crafted?.faceInk ?? hotDog.faceInk,material.plain,true,comic ? finishEffect.ink : 0);
     }
     if (a.headwear==='none') return;
     const hat=headwear[a.headwear],seat=sausageTip-hat.seat;
@@ -6961,28 +7658,51 @@
     gl.stencilMask(0xff);
     gl.disable(gl.STENCIL_TEST);
   }
+  const standingPivot=.23, standingSwayShare=.5;
+  const standingSwayHeight=bunTop-costumeDrop-standingPivot;
+  const sausageSwayShare=1-standingSwayShare*(sausageTip-costumeDrop-standingPivot)/standingSwayHeight;
+  function standingLeanFrame(x,y,z,c,s,bend) {
+    // The top of the shell travels half as far as the original sausage spring.
+    // Rotate around the ankles so the shell and arms share the same pose.
+    const ux=bend.x*standingSwayShare/standingSwayHeight,uz=bend.z*standingSwayShare/standingSwayHeight;
+    const uy=Math.sqrt(1-ux*ux-uz*uz),factor=1/(1+uy);
+    const xx=1-ux*ux*factor,xz=-ux*uz*factor,zz=1-uz*uz*factor;
+    const upX=c*ux+s*uz,upZ=c*uz-s*ux;
+    return new Float32Array([
+      c*xx+s*xz,-ux,c*xz-s*xx,0,
+      upX,uy,upZ,0,
+      c*xz+s*zz,-uz,c*zz-s*xz,0,
+      x-standingPivot*upX,y+standingPivot*(1-uy),z-standingPivot*upZ,1
+    ]);
+  }
   function runnerModel(a,cam,silhouette) {
     const body=a.ragdoll,x=a.x,z=a.z;
     const comic=a.style==='comic',banana=a.style==='banana';
-    const bend=body?.bend ?? a.sausage ?? restSausage;
-    const motion=bend.x || bend.z ? sausagePose(bend) : null;
+    const crafted=craftedCostumes[a.style];
+    const pants=crafted?.pants ?? hotDog.pants,boots=crafted?.boots ?? hotDog.mustard;
+    const bend=body?.bend ?? (reduced ? restSausage : a.sausage ?? restSausage);
     const speed=Math.min(1,length(a.vx,a.vz)/6);
     const y=a.y+(a.ground && !reduced ? .036*Math.abs(Math.sin(a.step))*speed : 0);
     const yaw=a.previewYaw ?? (mode==='intro' ? a.human ? -.19 : (a.id%7-3)*.29 : a.face);
     const c=Math.cos(yaw),s=Math.sin(yaw);
+    const sway=bend.x || bend.z;
+    const standingFrame=sway && !body ? standingLeanFrame(x,y,z,c,s,bend) : null;
+    const motion=sway ? sausagePose(standingFrame ? {x:bend.x*sausageSwayShare,z:bend.z*sausageSwayShare} : bend) : null;
     const stretch=body ? 1 : a.ground ? 1-a.squash*.10 : 1.043;
     const distance=length(x-cam[0],y-cam[1],z-cam[2]);
     const detailed=Boolean(a.human || distance<(split ? 13 : 16));
     const round=detailed ? ball : distance<30 ? botBall : cloudBall;
-    function drawPart(vertical,drop,curved,ox,oy,oz,sx,sy,sz,color,shape=round,roll=0,finish=material.plain,pitch=0,bend=null,effect=0,inkEdge=true) {
+    function drawPart(vertical,drop,curved,pose,ox,oy,oz,sx,sy,sz,color,shape=round,roll=0,finish=material.plain,pitch=0,bend=null,effect=0,inkEdge=true) {
       const look=comic && !effect ? finishEffect.paper : effect;
       const innerLine=comic && !silhouette && look===finishEffect.paper && inkEdge;
       if (body) draw(shape,ox,oy-drop,oz,sx,sy,sz,color,0,1,roll,finish,pitch,bend,body.frame,curved ? body.waist : null,look,innerLine);
+      else if (pose) draw(shape,ox,oy*vertical-drop,oz,sx,sy*vertical,sz,color,0,1,roll,finish,pitch,bend,pose,null,look,innerLine);
       else draw(shape,x+c*ox+s*oz,y+oy*vertical-drop,z-s*ox+c*oz,sx,sy*vertical,sz,color,yaw,1,roll,finish,pitch,bend,null,null,look,innerLine);
     }
-    const part=drawPart.bind(null,stretch,0,false);
-    const torsoPart=drawPart.bind(null,Math.min(stretch,1.012),costumeDrop,true);
-    const headPart=drawPart.bind(null,1,costumeDrop,true);
+    const legPart=drawPart.bind(null,stretch,0,false,standingFrame);
+    const bootPart=drawPart.bind(null,stretch,0,false,a.ground ? null : standingFrame);
+    const torsoPart=drawPart.bind(null,Math.min(stretch,1.012),costumeDrop,true,standingFrame);
+    const headPart=drawPart.bind(null,1,costumeDrop,true,standingFrame);
     for (const side of [-1,1]) {
       const kick=body ? 0 : a.ground ? (reduced ? 0 : Math.sin(a.step)*side*.20*speed) : side*.14;
       const lift=Math.max(0,kick)*.45;
@@ -6992,11 +7712,11 @@
       const foot=body ? bodyLocal(body.frame,side<0 ? body.joints.leftBoot : body.joints.rightBoot) : null;
       if (foot) {
         const [fx,fy,fz]=foot,tilt=clamp(Math.atan2(fz-.075,.40-fy),-.55,.55);
-        part((fx+side*.184)*.5,(fy+.30)*.5,fz*.5,.151,.209,.170,hotDog.pants,round,-side*.095,material.pants,-tilt);
-        part(fx,fy-.038,fz,1,1,1,hotDog.mustard,boot,0,material.plain,-tilt);
+        legPart((fx+side*.184)*.5,(fy+.30)*.5,fz*.5,.151,.209,.170,pants,round,-side*.095,material.pants,-tilt);
+        bootPart(fx,fy-.038,fz,1,1,1,boots,boot,0,material.plain,-tilt);
       } else {
-        part(side*.184,.214+lift,kick*.65,.151,.209,.170,hotDog.pants,round,-side*.095,material.pants,shoePitch);
-        part(side*.195,footY,kick+.075,1,1,1,hotDog.mustard,boot,0,material.plain,shoePitch);
+        legPart(side*.184,.214+lift,kick*.65,.151,.209,.170,pants,round,-side*.095,material.pants,shoePitch);
+        bootPart(side*.195,footY,kick+.075,1,1,1,boots,boot,0,material.plain,shoePitch);
       }
       const arm=runnerArms[Number(detailed)][Number(side>0)];
       let roll=side*(a.ground ? .415 : .475),pitch=-.11+kick*2.6;
@@ -7011,11 +7731,11 @@
         roll=Math.atan2(dx,dy); pitch=Math.atan2(shoulderZ-hz,length(dx,dy));
       }
       function armPart(shape,color,finish) {
-        drawPart(Math.min(stretch,1.012),costumeDrop,false,shoulderX,shoulderY,shoulderZ,1,1,1,color,shape,roll,finish,pitch);
+        drawPart(Math.min(stretch,1.012),costumeDrop,false,standingFrame,shoulderX,shoulderY,shoulderZ,1,1,1,color,shape,roll,finish,pitch);
       }
-      armPart(arm.sleeve,banana ? '#eeb342' : hotDog.crust,material.fabric);
-      armPart(arm.cuff,banana ? '#c89132' : hotDog.sleeveEdge,material.fabric);
-      armPart(arm.skin,hotDog.hands,material.plain);
+      armPart(arm.sleeve,banana ? '#eeb342' : crafted?.sleeve ?? hotDog.crust,crafted?.shellFinish ?? material.fabric);
+      armPart(arm.cuff,banana ? '#c89132' : crafted?.cuff ?? hotDog.sleeveEdge,crafted?.casingFinish ?? material.fabric);
+      armPart(arm.skin,crafted?.hands ?? hotDog.hands,material.plain);
     }
     runnerCostume(torsoPart,headPart,round,a,detailed,silhouette,motion);
     const dx=cam[0]-x,dz=cam[2]-z;
@@ -7276,6 +7996,239 @@
     gl.clearColor(0,0,0,0);
   }
 
+  const menuSceneDuration=10, menuFadeDuration=1.25;
+  const menuStyles=['spiral',...generatorProfiles.filter(profile=>profile.style!=='spiral').map(profile=>profile.style)];
+  const menuMotion=matchMedia('(prefers-reduced-motion: reduce)');
+  const menuTransition=$('menu-transition'),menuVP=new Float32Array(16);
+  let menuStyleIndex=0,menuScene=null,menuFadeElapsed=0;
+
+  function createMenuScene(map) {
+    const fork=map.forks[0],middle=Math.floor((fork.start+fork.end)/2);
+    const slide=map.slides[0];
+    const row=slide?.r ?? middle;
+    const heading=map.centers[row].heading;
+    const anchor=slide ? slidePose(slide,.48) : [map.centers[row].x,map.rows[row][0].y+.4,map.centers[row].z];
+    const stands=slide ? [slide,slide.slideTo] : [map.rows[row-1][0],map.rows[row].at(-1)];
+    const foreground=stands[1],portraitAnchor=slide ? anchor : [foreground.x,foreground.y+.5,foreground.z];
+    return {map,anchor,portraitAnchor,yaw:heading,stands,elapsed:0};
+  }
+  function updateMenuSceneLabel() {
+    const label=$('menu-scene');
+    if (!menuScene) return;
+    label.textContent=displayName(menuScene.map);
+    label.hidden=false;
+  }
+  function clearMenuTransition() {
+    if (menuTransition.hidden) return;
+    menuTransition.hidden=true;
+    menuTransition.width=0;
+    menuTransition.height=0;
+  }
+  function advanceMenuScene() {
+    // Take the outgoing frame while its WebGL drawing buffer is still current.
+    menuTransition.width=width;
+    menuTransition.height=height;
+    menuTransition.getContext('2d').drawImage(canvas,0,0);
+    menuTransition.style.backgroundImage=getComputedStyle($('world-sky'),'::before').backgroundImage;
+    menuTransition.style.opacity='1';
+    menuTransition.hidden=false;
+    menuFadeElapsed=0;
+    menuStyleIndex=(menuStyleIndex+1)%menuStyles.length;
+    menuScene=createMenuScene(classicStylePreview(menuStyles[menuStyleIndex]));
+    updateMenuSceneLabel();
+  }
+  function renderMenuScene(dt,w,h,ratio) {
+    if (!menuScene) {
+      menuScene=createMenuScene(introCourse);
+      updateMenuSceneLabel();
+    }
+    const {map,yaw,stands}=menuScene;
+    if ($('world-sky').dataset.course!==(map.theme ?? '')) setCourseAtmosphere(map);
+    const portrait=w<=635 && (h>=w || h>460);
+    const anchor=portrait ? menuScene.portraitAnchor : menuScene.anchor;
+    const moving=!menuMotion.matches && !settingsDialog.open;
+    if (moving) menuScene.elapsed+=dt;
+    else if (menuMotion.matches) clearMenuTransition();
+    const time=menuScene.elapsed,progress=clamp(time/menuSceneDuration,0,1);
+    const angle=yaw-1.0+progress*.27;
+    const radius=portrait ? 45 : 38;
+    const [x,y,z]=anchor;
+    const eye=[x-Math.sin(angle)*radius,y+23+progress*2,z+Math.cos(angle)*radius];
+    const lens=perspective(portrait ? 1.06 : .94,w/h,.12,160);
+    // Place the subject in the portion of the world that the menu leaves open.
+    lens[8]=portrait ? 0 : -.34;
+    lens[9]=portrait ? -.34 : -.08;
+    multiply(lens,view(eye,anchor),menuVP);
+    gl.viewport(0,0,width,height);
+    gl.scissor(0,0,width,height);
+    setSceneProjection(menuVP,height,lens[5]);
+    setRunnerOutline(width,height,ratio*.82);
+    gl.uniform3fv(uniform.eye,eye);
+    function inView(x,y,z,radius) {
+      const depth=menuVP[3]*x+menuVP[7]*y+menuVP[11]*z+menuVP[15];
+      const u=menuVP[0]*x+menuVP[4]*y+menuVP[8]*z+menuVP[12];
+      const v=menuVP[1]*x+menuVP[5]*y+menuVP[9]*z+menuVP[13];
+      return depth>-radius && depth<125+radius && Math.abs(u)<depth+radius*lens[0] && Math.abs(v)<depth+radius*lens[5];
+    }
+    drawCourseScenery(map,time,inView);
+    for (const cloud of map.scenery?.clouds ?? []) {
+      if (inView(cloud.x,cloud.y,cloud.z,cloud.s*1.53)) drawCloud(cloud);
+    }
+    for (const p of map.course) {
+      if (!inView(p.x,p.y+1,p.z,p.deckRadius+2)) continue;
+      drawPlatform(p);
+      if (hasFixture(p)) drawFixture(p);
+    }
+    for (const p of map.slides) {
+      if (inView(...slidePose(p,.5),13)) drawCourseSlide(p);
+    }
+    for (const [index,p] of stands.entries()) {
+      const model=index ? bots[6] : player;
+      const facing=Math.atan2(eye[0]-p.x,eye[2]-p.z)+(index ? -.24 : .24);
+      runner({...model,rank:0,ragdoll:null,ghost:0,x:p.x,y:p.y,z:p.z,ground:p,
+        vx:0,vz:0,step:0,squash:0,sausage:restSausage,previewYaw:facing},eye);
+    }
+    if (!moving) return;
+    if (!menuTransition.hidden) {
+      menuFadeElapsed+=dt;
+      const t=clamp(menuFadeElapsed/menuFadeDuration,0,1);
+      if (t===1) clearMenuTransition();
+      else menuTransition.style.opacity=String(1-t*t*(3-2*t));
+    }
+    if (menuScene.elapsed>=menuSceneDuration) advanceMenuScene();
+  }
+
+  let dynamicShadowSurface;
+  const dynamicLightVP=new Float32Array(16);
+  const dynamicLightDirection=unit([-.45,.80,.44]);
+  function createDynamicShadowSurface() {
+    const size=mobileDevice ? 512 : 1024;
+    const depthProgram=gl.createProgram();
+    const texture=gl.createTexture();
+    const depth=gl.createRenderbuffer();
+    const framebuffer=gl.createFramebuffer();
+    try {
+      if (!depthProgram || !texture || !depth || !framebuffer) throw Error('Could not allocate shadow buffers');
+      const vertex=shader(gl.VERTEX_SHADER, `
+        attribute vec3 position;
+        uniform mat4 vp, model;
+        void main() {
+          gl_Position=vp * model * vec4(position,1.0);
+        }
+      `);
+      gl.attachShader(depthProgram,vertex);
+      gl.deleteShader(vertex);
+      const fragment=shader(gl.FRAGMENT_SHADER, `
+        precision ${shadowPrecision} float;
+        void main() {
+          vec2 depth=fract(min(gl_FragCoord.z,0.999) * vec2(1.0,255.0));
+          depth.x-=depth.y / 255.0;
+          gl_FragColor=vec4(depth,0.0,1.0);
+        }
+      `);
+      gl.attachShader(depthProgram,fragment);
+      gl.deleteShader(fragment);
+      gl.bindAttribLocation(depthProgram,position,'position');
+      gl.linkProgram(depthProgram);
+      if (!gl.getProgramParameter(depthProgram,gl.LINK_STATUS)) throw Error(gl.getProgramInfoLog(depthProgram));
+
+      // An RGBA depth encoding avoids requiring WEBGL_depth_texture.
+      gl.activeTexture(gl.TEXTURE1);
+      gl.bindTexture(gl.TEXTURE_2D,texture);
+      gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.NEAREST);
+      gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.NEAREST);
+      gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);
+      gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);
+      gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,size,size,0,gl.RGBA,gl.UNSIGNED_BYTE,null);
+      gl.bindRenderbuffer(gl.RENDERBUFFER,depth);
+      gl.renderbufferStorage(gl.RENDERBUFFER,gl.DEPTH_COMPONENT16,size,size);
+      gl.bindFramebuffer(gl.FRAMEBUFFER,framebuffer);
+      gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.COLOR_ATTACHMENT0,gl.TEXTURE_2D,texture,0);
+      gl.framebufferRenderbuffer(gl.FRAMEBUFFER,gl.DEPTH_ATTACHMENT,gl.RENDERBUFFER,depth);
+      if (gl.checkFramebufferStatus(gl.FRAMEBUFFER)!==gl.FRAMEBUFFER_COMPLETE) throw Error('Incomplete shadow framebuffer');
+      return {framebuffer,size,program:depthProgram,vp:gl.getUniformLocation(depthProgram,'vp'),
+        model:gl.getUniformLocation(depthProgram,'model')};
+    } catch {
+      gl.deleteFramebuffer(framebuffer);
+      gl.deleteRenderbuffer(depth);
+      gl.deleteTexture(texture);
+      gl.deleteProgram(depthProgram);
+      return null;
+    } finally {
+      gl.bindFramebuffer(gl.FRAMEBUFFER,null);
+      gl.bindRenderbuffer(gl.RENDERBUFFER,null);
+      gl.activeTexture(gl.TEXTURE0);
+    }
+  }
+  function renderDynamicShadows(viewer) {
+    if (dynamicShadowSurface===undefined) dynamicShadowSurface=createDynamicShadowSurface();
+    const surface=dynamicShadowSurface;
+    if (!surface) return false;
+    const a=isSurvival(level) && viewer.rank ? humans.find(runner=>!runner.rank) ??
+      actors.find(runner=>!runner.rank) ?? viewer : viewer;
+    const yaw=a.camera?.yaw ?? a.arenaYaw;
+    const radius=mobileDevice ? 23 : 30;
+    const near=8,far=112;
+    const target=[a.x+Math.sin(yaw)*8,a.y+2,a.z-Math.cos(yaw)*8];
+    const lightView=view(target.map((value,i)=>value+dynamicLightDirection[i]*60),target);
+    const spacing=2*radius/surface.size;
+    lightView[12]=Math.round(lightView[12]/spacing)*spacing;
+    lightView[13]=Math.round(lightView[13]/spacing)*spacing;
+    multiply([1/radius,0,0,0, 0,1/radius,0,0, 0,0,-2/(far-near),0,
+      0,0,-(far+near)/(far-near),1],lightView,dynamicLightVP);
+    function withinLight(x,y,z,extent) {
+      const m=dynamicLightVP;
+      return Math.abs(m[0]*x+m[4]*y+m[8]*z+m[12])<=1+extent/radius &&
+        Math.abs(m[1]*x+m[5]*y+m[9]*z+m[13])<=1+extent/radius &&
+        Math.abs(m[2]*x+m[6]*y+m[10]*z+m[14])<=1+extent*2/(far-near);
+    }
+
+    dynamicShadowPass=surface;
+    activeMesh=null;
+    gl.useProgram(surface.program);
+    gl.disableVertexAttribArray(normal);
+    gl.bindFramebuffer(gl.FRAMEBUFFER,surface.framebuffer);
+    gl.viewport(0,0,surface.size,surface.size);
+    gl.disable(gl.SCISSOR_TEST);
+    gl.disable(gl.BLEND);
+    gl.disable(gl.DITHER);
+    gl.enable(gl.POLYGON_OFFSET_FILL);
+    gl.polygonOffset(1,1);
+    gl.clearColor(1,1,1,1);
+    gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
+    gl.uniformMatrix4fv(surface.vp,false,dynamicLightVP);
+    try {
+      for (const p of course) {
+        if (!solid(p) || !withinLight(p.x,p.y+1,p.z,Math.hypot(p.w,p.d)*.5+2.5)) continue;
+        if (p.kind==='arena') drawArenaTile(p);
+        else {
+          // The solid part of a deck casts its silhouette without its decorative trim.
+          platformPainter(p)(p.radius ? roundDeck : levelDeckShell,0,p.y-.38,0,p.w,.76,p.d,WHITE);
+          if (hasFixture(p)) drawFixture(p);
+          if (p.slideTo) drawCourseSlide(p);
+        }
+      }
+      if (level===spinnerArena) drawSpinnerBar(raceTime);
+      if (level.theme) drawCourseScenery(level,raceTime,withinLight);
+    } finally {
+      dynamicShadowPass=null;
+      activeMesh=null;
+      gl.bindFramebuffer(gl.FRAMEBUFFER,null);
+      gl.useProgram(program);
+      gl.enableVertexAttribArray(normal);
+      gl.clearColor(0,0,0,0);
+      gl.disable(gl.POLYGON_OFFSET_FILL);
+      gl.enable(gl.SCISSOR_TEST);
+      gl.enable(gl.BLEND);
+      gl.enable(gl.DITHER);
+    }
+    gl.uniformMatrix4fv(uniform.dynamicLightVP,false,dynamicLightVP);
+    gl.uniform1i(uniform.dynamicShadowTexture,1);
+    gl.uniform1f(uniform.dynamicShadowTexel,1/surface.size);
+    gl.uniform1i(uniform.dynamicShadowEnabled,1);
+    return true;
+  }
+
   function arenaCameraPose(a,yaw) {
     const fx=Math.sin(yaw),fz=-Math.cos(yaw);
     const y=Math.max(arenaFallBoundary,a.y);
@@ -7290,6 +8243,7 @@
     if (!w || !h) return;
     const nextWidth=Math.round(w*ratio),nextHeight=Math.round(h*ratio);
     if (width!==nextWidth || height!==nextHeight) {
+      clearMenuTransition();
       width=canvas.width=nextWidth; height=canvas.height=nextHeight;
     }
     if (skinOpen) renderSkinThumbnails();
@@ -7300,6 +8254,10 @@
     gl.enable(gl.SCISSOR_TEST);
     if (skinOpen) {
       renderSkinPreview(ratio);
+      return;
+    }
+    if (mode==='intro') {
+      renderMenuScene(dt,w,h,ratio);
       return;
     }
     const shadows=new Map();
@@ -7315,6 +8273,7 @@
     const sideBySide=split && !stacked;
     const halfWidth=Math.floor(width/2),halfHeight=Math.floor(height/2);
     for (const [i,a] of humans.entries()) {
+      const dynamic=settings.dynamicShadows && mode!=='intro' && renderDynamicShadows(a);
       const left=sideBySide && i===1 ? halfWidth : 0;
       const bottom=stacked && i===1 ? halfHeight : 0;
       const viewportWidth=sideBySide ? (i===0 ? halfWidth : width-halfWidth) : width;
@@ -7323,6 +8282,7 @@
       gl.scissor(left,bottom,viewportWidth,viewportHeight);
       setRunnerOutline(viewportWidth,viewportHeight,ratio*.92);
       renderView(a,sideBySide ? w/2 : w,stacked ? h/2 : h,dt,shadows,viewportHeight,stacked && i===1);
+      if (dynamic) gl.uniform1i(uniform.dynamicShadowEnabled,0);
     }
     if (mode!=='intro' && hudFrame++%6===0) updateHud();
   }
@@ -7336,10 +8296,9 @@
     const {eye:cam,aim,yaw:cameraYaw,vp}=camera;
     const slot=viewer.human-1;
     const narrow=w/h<.85;
-    const intro=mode==='intro';
     const fallingSpeed=runnerView.ground ? 0 : Math.max(0,-runnerView.vy);
     const belowLaunch=runnerView.launchY-runnerView.y;
-    const dropTarget=runnerView.slide ? 0 : clamp((belowLaunch-.18)/1.35,0,1)*clamp((fallingSpeed-2)/7,0,1);
+    const dropTarget=clamp((belowLaunch-.18)/1.35,0,1)*clamp((fallingSpeed-2)/7,0,1);
     const rate=dropTarget>camera.drop ? 9.5 : 6.8;
     const drop=camera.drop=mix(camera.drop,dropTarget,1-Math.exp(-dt*rate));
     const focusY=runnerView.y-drop*Math.min(5,fallingSpeed*.13);
@@ -7348,14 +8307,8 @@
     const back=mix(narrow ? 17.4 : 13.5,narrow ? 10.3 : 8.8,drop);
     const eyeHeight=mix(8.6,narrow ? 14.4 : 13.2,drop),side=mix(1.32,.85,drop);
     const ahead=mix(5.8,3.45,drop),lookHeight=mix(narrow ? 1.4 : 1.58,-7.0,drop);
-    let eyeTarget=intro ? (narrow ? [29,35,48] : [23,25,31]) : [runnerView.x-forwardX*back-forwardZ*side,focusY+eyeHeight,runnerView.z-forwardZ*back+forwardX*side];
-    let lookTarget=intro ? (narrow ? [9,10,-22] : [-5.7,11.0,-20]) : [runnerView.x+forwardX*ahead,focusY+lookHeight,runnerView.z+forwardZ*ahead];
-    if (runnerView.slide) {
-      const {fx,fz}=runnerView.slide,{x,y,z}=runnerView;
-      const back=narrow ? 12 : 10,side=narrow ? 8 : 7;
-      eyeTarget=[x-fx*back-fz*side,y+9.7,z-fz*back+fx*side];
-      lookTarget=[x+fx*2.4,y+.55,z+fz*2.4];
-    }
+    let eyeTarget=[runnerView.x-forwardX*back-forwardZ*side,focusY+eyeHeight,runnerView.z-forwardZ*back+forwardX*side];
+    let lookTarget=[runnerView.x+forwardX*ahead,focusY+lookHeight,runnerView.z+forwardZ*ahead];
     if (survivalView) {
       const yaw=level===spinnerArena
         ? runnerView.camera?.yaw ?? Math.atan2(-runnerView.x,runnerView.z)
@@ -7376,24 +8329,22 @@
       const v=vp[1]*x+vp[5]*y+vp[9]*z+vp[13];
       return d>-radius && d<108+radius && Math.abs(u)<d+radius*lens[0] && Math.abs(v)<d+radius*lens[5];
     }
-    const visible=course.filter(p=>(!arenaView || (p.y<=runnerView.y && solid(p))) && p.y<focusY+(intro ? 37 : 31) && p.y>focusY-25 && inView(p.x,p.y+.9,p.z,Math.max(p.w,p.d)*.74));
+    const visible=course.filter(p=>(!arenaView || (p.y<=runnerView.y && solid(p))) && p.y<focusY+31 && p.y>focusY-25 && inView(p.x,p.y+.9,p.z,Math.max(p.w,p.d)*.74));
 
-    const targets=intro ? [] : [
+    const targets=[
       {x:runnerView.x,y:runnerView.y+.63,z:runnerView.z,platform:runnerView.ground},
       {x:runnerView.x,y:runnerView.y+1.84,z:runnerView.z,platform:runnerView.ground}
     ];
-    if (!intro) {
-      if (dropTarget>.04) {
-        for (const [p,casters] of shadows) if (casters.includes(runnerView)) {
-          targets.push({x:runnerView.x,y:p.y+.4,z:runnerView.z,platform:p});
-          break;
-        }
-      } else if (!survivalView) {
-        for (const p of (runnerView.ground || runnerView.from).next) targets.push({x:p.x,y:p.y+.47,z:p.z,platform:p});
+    if (dropTarget>.04) {
+      for (const [p,casters] of shadows) if (casters.includes(runnerView)) {
+        targets.push({x:runnerView.x,y:p.y+.4,z:runnerView.z,platform:p});
+        break;
       }
+    } else if (!survivalView) {
+      for (const p of (runnerView.ground || runnerView.from).next) targets.push({x:p.x,y:p.y+.47,z:p.z,platform:p});
     }
     const transparent=[];
-    const cloudTargets=intro ? [[runnerView.x,1,runnerView.z],...[3,7,12,17,22].filter(r=>r<rows.length).map(r=>[centers[r].x,rows[r][0].y+1,centers[r].z])] : targets.map(t=>[t.x,t.y,t.z]);
+    const cloudTargets=targets.map(t=>[t.x,t.y,t.z]);
     if (level.theme) drawCourseScenery(level,raceTime,inView);
     for (const cloud of level.scenery?.clouds ?? []) {
       const {x,y,z,s}=cloud;
@@ -7425,10 +8376,9 @@
       if (inView(x,y,z,13)) drawCourseSlide(p);
     }
     if (level===spinnerArena) drawSpinnerBar(raceTime);
-    const inkScale=intro ? 1 : 2;
     for (const a of actors) {
       if (a.respawnAt || (survivalView && a.rank>1)) continue;
-      if (Math.abs(a.y-focusY)<27 && inView(a.x,a.y+1.30,a.z,1.54)) runner(a,cam,inkScale);
+      if (Math.abs(a.y-focusY)<27 && inView(a.x,a.y+1.30,a.z,1.54)) runner(a,cam,2);
     }
     if (transparent.length) {
       for (const entry of transparent) {
@@ -7442,7 +8392,7 @@
       gl.depthMask(true);
     }
     for (const p of particles) if (inView(p.x,p.y,p.z,.3)) draw(box,p.x,p.y,p.z,p.size,p.size,p.size*.65,p.color,p.life*8,Math.min(1,p.life*5));
-    const markersActive=!intro && !viewer.respawnAt;
+    const markersActive=!viewer.respawnAt;
     const firstPoint=markersActive && (!survivalView || player.rank<2) ? projectMarker(player,vp,w,h) : null;
     const secondPoint=markersActive && split && (!survivalView || second.rank<2) ? projectMarker(second,vp,w,h) : null;
     if (firstPoint && secondPoint && Math.abs(firstPoint.x-secondPoint.x)<23 && Math.abs(firstPoint.y-secondPoint.y)<23) {
