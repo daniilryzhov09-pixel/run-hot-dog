@@ -334,7 +334,7 @@
     mask:'#edb38e',faceInk:'#211618',seed:'#a87355',wing:'#f2d499',mustard:'#f5cb59',
     hands:'#edb38e',sleeveEdge:'#c78348',pants:'#f1bb39'};
   const bananaColors={casing:'#ffe28b',rim:'#d3a553',mask:'#fff1c4'};
-  const finishEffect={paper:1,ink:2,rainbow:3,rainbowFace:4,rainbowRim:5,arenaTile:6,bookEdge:7,pagePrint:8,glaze:9,water:10,stone:11,gills:12};
+  const finishEffect={paper:1,ink:2,rainbow:3,rainbowFace:4,rainbowRim:5,arenaTile:6,bookEdge:7,pagePrint:8,glaze:9,water:10,stone:11,gills:12,cloud:13};
   let randomState = 734057;
   function random() {
     randomState = (Math.imul(randomState, 1664525) + 1013904223) >>> 0;
@@ -475,14 +475,24 @@
         vec2 corner = abs(surfacePoint.xz);
         float edge = max(corner.x, corner.y) + max(0.0, min(corner.x, corner.y) - 0.99) * 0.87;
         if (surfaceNormal.y > 0.9) {
-          float border = smoothstep(1.035, 1.055, edge) - smoothstep(1.083, 1.105, edge);
-          float fastener = 1.0 - smoothstep(0.041, 0.068, length(corner - vec2(0.89)));
-          color = mix(color, vec3(1.0, 0.97, 0.82), (0.60 * border + 0.77 * fastener) * (0.55 + 0.45 * detail));
+          float panel = smoothstep(0.89, 0.93, edge);
+          float rim = smoothstep(1.035, 1.045, edge) - smoothstep(1.074, 1.095, edge);
+          vec2 bolt = corner - vec2(0.89);
+          float boltRadius = length(bolt);
+          float seat = 1.0 - smoothstep(0.080, 0.10, boltRadius);
+          float fastener = 1.0 - smoothstep(0.049, 0.068, boltRadius);
+          float slot = (1.0 - smoothstep(0.008, 0.024, abs(bolt.x + bolt.y))) * fastener;
+          color *= 1.0 - 0.19 * panel - 0.39 * seat * detail;
+          color = mix(color, vec3(1.0, 0.95, 0.78), 0.53 * rim + (0.71 * fastener - 0.54 * slot) * detail);
         } else {
-          float frame = smoothstep(-0.12, -0.075, surfacePoint.y);
-          float edgeBand = 1.0 - smoothstep(0.018, 0.040, abs(surfacePoint.y - 0.11));
-          color *= mix(vec3(0.46, 0.53, 0.64), vec3(0.80, 0.82, 0.89), frame);
-          color = mix(color, vec3(1.0, 0.90, 0.71), edgeBand * 0.32);
+          float frame = smoothstep(-0.10, 0.055, surfacePoint.y);
+          float edgeBand = 1.0 - smoothstep(0.019, 0.038, abs(surfacePoint.y - 0.18));
+          float along = max(corner.x, corner.y) == corner.x ? surfacePoint.z : surfacePoint.x;
+          float grille = smoothstep(0.26, 0.41, abs(fract(along * 6.0) - 0.5));
+          float inset = 1.0 - smoothstep(0.028, 0.050, abs(surfacePoint.y + 0.049));
+          color *= mix(vec3(0.39, 0.46, 0.59), vec3(0.87, 0.90, 0.95), frame);
+          color *= 1.0 - 0.41 * grille * inset * detail;
+          color = mix(color, vec3(1.0, 0.84, 0.56), edgeBand * 0.57);
         }
       } else if (costumeFinish == ${finishEffect.bookEdge}) {
         float leaf = sin(surfacePoint.y * 201.0 + 0.56 * sin(surfacePoint.x * 5.2));
@@ -520,6 +530,9 @@
         float angle=atan(plane.y,plane.x+0.0001);
         float fold=sin(angle*23.0 + length(plane)*5.0);
         color *= 1.0 - 0.22 * detail * abs(fold) * (1.0-max(surfaceNormal.y,0.0));
+      } else if (costumeFinish == ${finishEffect.cloud}) {
+        float facingSky=smoothstep(-0.75,0.78,surfaceNormal.y);
+        color=mix(vec3(0.79,0.88,0.96),vec3(1.0,0.99,0.94),facingSky);
       } else if (costumeFinish >= ${finishEffect.rainbow}) {
         vec3 point = surfacePoint - vec3(0.0, 0.0, ${sausageCenterZ});
         float hue = point.y * 0.80 + point.x * 0.48 + point.z * 0.36 + rainbowPhase;
@@ -741,7 +754,7 @@
     const ring = [[-c,-h],[c,-h],[h,-c],[h,c],[c,h],[-c,h],[-h,c],[-h,-c]];
     return geometryPrism(ring,profile);
   }
-  function geometryPrism(ring,profile) {
+  function geometryPrism(ring,profile,output=mesh) {
     const vertices=[];
     function face(points, n) {
       for (let i = 1; i < points.length - 1; i++) {
@@ -762,9 +775,9 @@
         }
       }
     }
-    return mesh(vertices);
+    return output(vertices);
   }
-  function geometryBall(sides, bands) {
+  function geometryBall(sides,bands,output=mesh) {
     const vertices = [];
     function vertex(u,v) {
       const a = u * TAU / sides, b = v * Math.PI / bands;
@@ -775,7 +788,7 @@
       vertex(u,v); vertex(u+1,v); vertex(u+1,v+1);
       vertex(u,v); vertex(u+1,v+1); vertex(u,v+1);
     }
-    return mesh(vertices);
+    return output(vertices);
   }
   function geometryDisk(segments) {
     const vertices=[];
@@ -1414,7 +1427,8 @@
   const box = geometryBox(0), slab = geometryBox(slabBevel), ball = geometryBall(18,12);
   const roundDeck=geometryPrism(Array.from({length:96},(_,i)=>[.5*Math.cos(i*TAU/96),.5*Math.sin(i*TAU/96)]),
     [[.5,.994],[.32,1],[-.30,1],[-.5,.975]]);
-  const arenaSlab=geometryBox(.054,[[.5,.944],[.32,1],[-.16,1],[-.27,.88],[-.5,.86]]);
+  const arenaSlab=geometryBox(.065,[[.5,.942],[.405,.985],[.29,1],[.08,1],
+    [.036,.966],[-.073,.966],[-.118,1],[-.22,1],[-.35,.87],[-.5,.80]]);
   const botBall = geometryBall(13,8), cloudBall = geometryBall(12,7), disk=geometryDisk(28);
   function hatProfile(profile,segments=32) {
     const vertices=[];
@@ -6816,243 +6830,743 @@
     paintMarker(a.ui.tag2,null);
   }
 
+  const fixtureModels=(()=>{
+    const vertices=data=>data;
+    const prism=(sides,profile)=>geometryPrism(
+      Array.from({length:sides},(_,i)=>[.5*Math.cos(i*TAU/sides),.5*Math.sin(i*TAU/sides)]),profile,vertices);
+    const chamfer=[[-.40,-.50],[.40,-.50],[.50,-.40],[.50,.40],[.40,.50],[-.40,.50],[-.50,.40],[-.50,-.40]];
+    const block=geometryPrism(chamfer,[[.5,.87],[.40,1],[-.40,1],[-.5,.87]],vertices);
+    const cylinder=prism(16,[[.5,.86],[.35,1],[-.35,1],[-.5,.86]]);
+    const bolt=prism(6,[[.5,.8],[.32,1],[-.5,1]]);
+    const sphere=geometryBall(16,11,vertices);
+    const steel='#42536c', iron='#303644', silver='#c3d8dd', bronze='#b77a54';
+    const amber='#ffc85e', orange='#ec754b', darkOrange='#a94342', ivory='#fff0cc';
+    const metal=material.frame, lacquer=material.enamel, copper=material.copper, rubber=material.rubber;
+
+    // Group small parts into static meshes by surface. This keeps fasteners and trim
+    // on animated props without submitting a draw call per fastener.
+    function model(describe) {
+      const surfaces=[];
+      describe((shape,color,finish,x,y,z,w,h,d,roll=0,pitch=0)=>{
+        let surface=surfaces.find(part=>part.color===color && part.finish===finish);
+        if (!surface) {
+          surface={color,finish,data:[]};
+          surfaces.push(surface);
+        }
+        const cr=Math.cos(roll),sr=Math.sin(roll),cp=Math.cos(pitch),sp=Math.sin(pitch);
+        for (let i=0;i<shape.length;i+=6) {
+          const sx=shape[i]*w,sy=shape[i+1]*h,sz=shape[i+2]*d;
+          const nx=shape[i+3]/w,ny=shape[i+4]/h,nz=shape[i+5]/d;
+          const py=sy*cp-sz*sp,normalY=ny*cp-nz*sp;
+          const normalZ=ny*sp+nz*cp;
+          const scale=1/(Math.hypot(nx,normalY,normalZ)||1);
+          surface.data.push(x+sx*cr-py*sr,y+sx*sr+py*cr,z+sy*sp+sz*cp,
+            (nx*cr-normalY*sr)*scale,(nx*sr+normalY*cr)*scale,normalZ*scale);
+        }
+      });
+      return surfaces.map(({color,finish,data})=>({color,finish,shape:mesh(data)}));
+    }
+    const bearing=model(part=>{
+      part(cylinder,iron,rubber,0,.055,0,1.08,.11,1.08);
+      part(cylinder,steel,metal,0,.14,0,.94,.16,.94);
+      part(cylinder,darkOrange,lacquer,0,.40,0,.69,.47,.69);
+      part(cylinder,orange,lacquer,0,.58,0,.73,.23,.73);
+      part(cylinder,silver,metal,0,.72,0,.53,.17,.53);
+      part(cylinder,amber,copper,0,.82,0,.57,.15,.57);
+      part(cylinder,iron,metal,0,.897,0,.37,.085,.37);
+      for (let i=0;i<6;i++) {
+        const angle=i*TAU/6;
+        part(bolt,silver,copper,Math.cos(angle)*.395,.227,Math.sin(angle)*.395,.092,.045,.092);
+      }
+    });
+    const beam=model(part=>{
+      part(block,darkOrange,rubber,0,0,0,1,.29,.45);
+      part(block,orange,lacquer,0,.022,0,.981,.224,.435);
+      part(block,iron,rubber,0,.133,0,.875,.024,.290);
+      for (let i=-4;i<=4;i++) part(block,ivory,lacquer,i*.093,.143,0,.035,.014,.275,.03);
+      for (const end of [-1,1]) {
+        part(block,steel,metal,end*.463,0,0,.070,.263,.418);
+        for (const face of [-1,1]) part(bolt,silver,metal,end*.462,0,face*.204,.026,.035,.09,0,Math.PI/2);
+      }
+    });
+    const punchSocket=model(part=>{
+      part(block,iron,rubber,0,.053,0,2.40,.106,2.16);
+      part(block,steel,metal,0,.113,0,2.28,.162,2.04);
+      part(block,bronze,copper,0,.171,0,1.83,.12,1.68);
+      for (const u of [-.93,.93]) for (const v of [-.82,.82]) {
+        part(bolt,silver,copper,u,.197,v,.16,.055,.16);
+      }
+    });
+    const punchCap=model(part=>{
+      part(block,darkOrange,rubber,0,-.020,0,1.82,.25,1.80);
+      part(block,orange,lacquer,0,.047,0,1.77,.145,1.75);
+      part(block,steel,rubber,0,.118,0,1.50,.034,1.47);
+      for (let i=-2;i<=2;i++) part(block,ivory,lacquer,i*.24,.135,0,.10,.025,1.22,.03);
+      for (const u of [-.70,.70]) for (const v of [-.68,.68]) {
+        part(bolt,silver,metal,u,.121,v,.10,.035,.10);
+      }
+    });
+    const post=model(part=>{
+      part(block,iron,rubber,0,.050,0,1,.10,1);
+      part(block,steel,metal,0,.493,0,.56,.986,.56);
+      part(block,bronze,copper,0,.49,.28,.29,.73,.045);
+      part(block,amber,lacquer,0,.49,.316,.115,.66,.030);
+      for (const face of [-1,1]) {
+        part(block,iron,metal,0,.16,face*.30,.64,.15,.108);
+        part(bolt,silver,copper,0,.805,face*.30,.18,.10,.11,0,Math.PI/2);
+      }
+    });
+    const girder=model(part=>{
+      part(block,steel,metal,0,0,0,1,1,1);
+      part(block,iron,metal,0,0,0,.952,.59,.98);
+      for (const face of [-1,1]) {
+        part(block,bronze,copper,0,-.335,face*.425,.95,.18,.15);
+        for (let i=-3;i<=3;i++) {
+          part(block,silver,metal,i*.13,.045,face*.445,.046,.44,.10,.11);
+        }
+      }
+    });
+    const shutter=model(part=>{
+      part(block,darkOrange,rubber,0,0,0,1.88,1.43,.54);
+      part(block,orange,lacquer,0,0,0,1.81,1.32,.565);
+      for (const face of [-1,1]) {
+        part(block,amber,lacquer,0,0,face*.276,1.59,1.10,.043);
+        for (let i=-1;i<=1;i++) part(block,iron,rubber,i*.43,0,face*.302,.154,.78,.014,-.42);
+        for (const u of [-.74,.74]) for (const h of [-.39,.39]) {
+          part(bolt,silver,copper,u,h,face*.277,.118,.075,.118,0,Math.PI/2);
+        }
+      }
+    });
+    const hangingWeight=model(part=>{
+      part(sphere,darkOrange,lacquer,0,0,0,1.55,1.55,1.55);
+      part(cylinder,bronze,copper,0,-.04,0,1.573,.39,1.573);
+      part(cylinder,amber,copper,0,-.035,0,1.588,.17,1.588);
+      part(cylinder,steel,metal,0,.665,0,.46,.22,.46);
+      for (const face of [-1,1]) {
+        part(cylinder,steel,metal,0,.305,face*.647,.43,.10,.43,0,Math.PI/2);
+        part(bolt,silver,copper,0,.305,face*.700,.25,.083,.25,0,Math.PI/2);
+      }
+    });
+    const sporeWeight=model(part=>{
+      part(sphere,'#926775',material.wood,0,0,0,1.55,1.51,1.55);
+      for (let i=0;i<6;i++) {
+        const angle=i*TAU/6+.32,scale=.18+i%3*.035;
+        const x=Math.cos(angle)*.65,z=Math.sin(angle)*.65,h=.22+.13*Math.cos(angle*2);
+        part(sphere,'#90ab7b',material.powder,x,h,z,scale,.15,scale);
+        part(sphere,'#ffd6a8',lacquer,x*.84,h+.145,z*.84,scale*.74,.095,scale*.74);
+      }
+      part(cylinder,'#584654',material.wood,0,.639,0,.46,.22,.46);
+    });
+    const hangingRod=model(part=>{
+      part(cylinder,iron,metal,0,0,0,.177,2.88,.177);
+      for (const h of [-1.27,-.56,.52,1.27]) part(cylinder,bronze,copper,0,h,0,.25,.14,.25);
+      for (const h of [-.93,.91]) part(cylinder,silver,metal,0,h,0,.207,.66,.207);
+    });
+    const pulley=model(part=>{
+      part(cylinder,iron,metal,0,0,0,.49,.55,.49,0,Math.PI/2);
+      for (const face of [-1,1]) {
+        part(cylinder,bronze,copper,0,0,face*.291,.43,.073,.43,0,Math.PI/2);
+        part(bolt,silver,metal,0,0,face*.322,.209,.067,.209,0,Math.PI/2);
+      }
+    });
+    const bumper=model(part=>{
+      part(cylinder,iron,rubber,0,.095,0,1.63,.19,1.63);
+      part(cylinder,steel,metal,0,.195,0,1.48,.18,1.48);
+      part(cylinder,darkOrange,rubber,0,.35,0,1.37,.39,1.37);
+      const pad=prism(24,[[.5,.79],[.41,.91],[.15,1],[-.20,1],[-.5,.84]]);
+      part(pad,'#eb5880',lacquer,0,.625,0,1.51,.63,1.51);
+      part(cylinder,amber,lacquer,0,.855,0,1.34,.145,1.34);
+      part(cylinder,ivory,lacquer,0,.925,0,.97,.066,.97);
+      part(cylinder,orange,lacquer,0,.962,0,.50,.034,.50);
+      for (let i=0;i<8;i++) {
+        const a=i*TAU/8;
+        part(bolt,silver,metal,Math.cos(a)*.665,.285,Math.sin(a)*.665,.091,.052,.091);
+      }
+    });
+    const hurdleBeam=model(part=>{
+      part(block,iron,rubber,0,0,0,1,.20,.25);
+      part(block,amber,lacquer,0,.018,0,.968,.175,.239);
+      for (const side of [-1,1]) {
+        for (let i=-2;i<=2;i++) part(block,i%2 ? orange : ivory,lacquer,i*.127,.025,side*.121,.081,.12,.018,.25);
+        part(block,steel,metal,side*.453,-.006,0,.078,.195,.241);
+      }
+    });
+    const fanMount=model(part=>{
+      part(block,iron,rubber,0,-.78,0,1.57,.22,.72);
+      part(block,steel,metal,0,-.39,-.12,1.25,.61,.40);
+      part(cylinder,steel,metal,0,0,-.12,1.56,.49,1.56,0,Math.PI/2);
+      part(cylinder,iron,rubber,0,0,.127,1.39,.14,1.39,0,Math.PI/2);
+      part(cylinder,'#1c293c',material.rubber,0,0,.208,1.25,.035,1.25,0,Math.PI/2);
+      const ring=[];
+      appendSurface(ring,24,8,(u,v)=>{
+        const angle=u*TAU,turn=v*TAU,r=.645+.077*Math.cos(turn);
+        return [Math.cos(angle)*r,Math.sin(angle)*r,.287+.065*Math.sin(turn)];
+      });
+      part(ring,bronze,copper,0,0,0,1,1,1);
+      for (let i=0;i<8;i++) {
+        const angle=i*TAU/8;
+        part(bolt,silver,metal,Math.cos(angle)*.69,Math.sin(angle)*.69,.303,.087,.054,.087,0,Math.PI/2);
+      }
+    });
+    const fanRotor=model(part=>{
+      for (let i=0;i<5;i++) {
+        const a=i*TAU/5;
+        part(block,'#45a9ae',lacquer,Math.cos(a)*.319,Math.sin(a)*.319,.252,.426,.212,.065,a-.38);
+        part(block,silver,metal,Math.cos(a)*.449,Math.sin(a)*.449,.294,.152,.047,.026,a+.52);
+      }
+      part(cylinder,amber,copper,0,0,.295,.32,.14,.32,0,Math.PI/2);
+      part(bolt,steel,metal,0,0,.365,.145,.073,.145,0,Math.PI/2);
+    });
+    const coil=model(part=>{
+      part(block,iron,rubber,0,.09,0,.79,.18,1.31);
+      part(block,steel,metal,0,.48,0,.64,.75,1.22);
+      part(cylinder,iron,metal,0,.50,0,.66,1.17,.73,0,Math.PI/2);
+      for (let i=-2;i<=2;i++) {
+        part(cylinder,bronze,copper,0,.50,i*.193,.754,.109,.773,0,Math.PI/2);
+      }
+      for (const side of [-1,1]) {
+        part(cylinder,steel,metal,0,.50,side*.578,.67,.13,.75,0,Math.PI/2);
+        part(bolt,silver,metal,0,.50,side*.652,.24,.073,.24,0,Math.PI/2);
+      }
+      part(cylinder,iron,rubber,0,.914,0,.48,.14,.55);
+    });
+    const gateFlag=model(part=>{
+      const size=.206;
+      part(block,orange,lacquer,0,0,0,1.38,.72,.15);
+      for (const face of [-1,1]) for (let r=-1;r<=1;r++) for (let c=-2;c<=2;c++) {
+        part(block,(r+c)%2 ? iron : ivory,material.fabric,c*size,r*size,face*.075,size+.001,size+.001,.027);
+      }
+    });
+    const finishBadge=model(part=>{
+      const size=.24;
+      part(block,bronze,copper,0,0,0,4.22,.58,.115);
+      for (const face of [-1,1]) for (let r=0;r<2;r++) for (let c=0;c<16;c++) {
+        part(block,(r+c)%2 ? steel : ivory,lacquer,(c-7.5)*size,(r-.5)*size,face*.056,size,.24,.045);
+      }
+    });
+    return {bearing,beam,punchSocket,punchCap,post,girder,shutter,hangingWeight,sporeWeight,hangingRod,
+      pulley,bumper,hurdleBeam,fanMount,fanRotor,coil,gateFlag,finishBadge};
+  })();
+
+  function paintFixtureModel(draw,model,x,y,z,w=1,h=1,d=1,yaw=0,roll=0) {
+    for (const {shape,color,finish} of model) draw(shape,x,y,z,w,h,d,color,yaw,1,roll,finish);
+  }
   function rail(draw,x,y,z,width,angle) {
-    draw(slab,x,y,z,width,.29,.45,HOT,angle);
-    const c=Math.cos(angle),s=Math.sin(angle);
-    for (let offset=-width*.4;offset<width*.48;offset+=.7) {
-      draw(box,x+offset*c,y+.154,z-offset*s,.23,.026,.395,CREAM,angle);
-    }
+    paintFixtureModel(draw,fixtureModels.beam,x,y,z,width,1,1,angle);
   }
+  const levelTrimVertices=geometryPrism([[-.42,-.5],[.42,-.5],[.5,-.42],[.5,.42],
+    [.42,.5],[-.42,.5],[-.5,.42],[-.5,-.42]],[[.5,1],[-.5,1]],vertices=>vertices);
+  function levelBoxParts(parts) {
+    const vertices=[];
+    const source=levelTrimVertices;
+    for (const [x,y,z,sx,sy,sz,yaw=0] of parts) {
+      const c=Math.cos(yaw),s=Math.sin(yaw);
+      for (let i=0;i<source.length;i+=6) {
+        const [u,h,v]=[source[i]*sx,source[i+1]*sy,source[i+2]*sz];
+        const [nx,ny,nz]=[source[i+3]/sx,source[i+4]/sy,source[i+5]/sz];
+        vertices.push(x+c*u+s*v,y+h,z-s*u+c*v,...unit([c*nx+s*nz,ny,-s*nx+c*nz]));
+      }
+    }
+    return mesh(vertices);
+  }
+  const levelArrow=levelBoxParts([[0,0,.115,.19,.027,.59],
+    [-.15,0,-.155,.187,.027,.57,-.78],[.15,0,-.155,.187,.027,.57,.78]]);
   function arrow(draw,x,y,z,color,scale=1,angle=0) {
-    const s=Math.sin(angle),c=Math.cos(angle);
-    draw(box,x,y,z,.17*scale,.027,.82*scale,color,angle);
-    draw(box,x-s*.24*scale+c*.13*scale,y+.002,z-c*.24*scale-s*.13*scale,.17*scale,.028,.45*scale,color,angle+.74);
-    draw(box,x-s*.24*scale-c*.13*scale,y+.004,z-c*.24*scale+s*.13*scale,.17*scale,.028,.45*scale,color,angle-.74);
+    draw(levelArrow,x,y,z,scale,1,scale,color,angle);
   }
-  function checkers(draw,x,y,z,cols,rows,size,axis='floor') {
-    for (let r=0;r<rows;r++) for (let c=0;c<cols;c++) {
-      const cx=x+(c-(cols-1)/2)*size;
-      const ink=(c+r)%2 ? INK : CREAM;
-      if (axis==='floor') draw(box,cx,y,z+(r-(rows-1)/2)*size,size,.027,size,ink);
-      else draw(box,cx,y-r*size,z,size,size,.10,ink);
+  const checkerMeshes=new Map();
+  function checkers(draw,x,y,z,cols,rows,size) {
+    const key=`${cols}:${rows}`;
+    let tiles=checkerMeshes.get(key);
+    if (!tiles) {
+      const vertices=[[],[]];
+      for (let r=0;r<rows;r++) for (let c=0;c<cols;c++) {
+        const cx=c-(cols-1)/2,cz=r-(rows-1)/2;
+        const tile=vertices[(c+r)%2];
+        for (const [dx,dz] of [[-.5,-.5],[-.5,.5],[.5,.5],[-.5,-.5],[.5,.5],[.5,-.5]]) {
+          tile.push(cx+dx,0,cz+dz,0,1,0);
+        }
+      }
+      tiles=vertices.map(mesh);
+      checkerMeshes.set(key,tiles);
     }
+    draw(tiles[0],x,y,z,size,size,size,CREAM);
+    draw(tiles[1],x,y,z,size,size,size,INK);
   }
   function arch(draw,p,finishLine) {
-    const {y}=p,x=0,z=0;
-    const front=z-(finishLine ? 1.72 : 1.77), width=finishLine ? 3.12 : 2.5;
+    const {y}=p;
+    const front=finishLine ? -1.72 : -1.77, width=finishLine ? 3.12 : 2.5;
     const top=finishLine ? 3.67 : 2.92;
     for (const side of [-1,1]) {
-      const xx=x+side*width;
-      draw(slab,xx,y+top*.49,front,.55,top,.62,finishLine ? YELLOW : CREAM);
-      draw(slab,xx,y+.17,front,.94,.33,.89,INK);
-      draw(ball,xx,y+top+.32,front,.57,.57,.57,finishLine ? HOT : YELLOW);
+      const x=side*width;
+      paintFixtureModel(draw,fixtureModels.post,x,y,front,.94,top,.89);
+      draw(slab,x,y+top+.055,front,.61,.12,.57,'#bb8052',0,1,0,material.copper);
+      draw(ball,x,y+top+.29,front,.48,.40,.48,finishLine ? '#f6794a' : '#ffd171',0,1,0,material.visor);
+      draw(slab,x,y+top+.49,front,.33,.048,.35,'#f7d188',0,1,0,material.copper);
     }
-    draw(slab,x,y+top-.16,front,width*2+.36,.75,.61,finishLine ? YELLOW : CREAM);
+    paintFixtureModel(draw,fixtureModels.girder,0,y+top-.16,front,width*2+.36,.69,.61);
+    for (const face of [-1,1]) draw(slab,0,y+top-.16,front+face*.303,width*1.92,.49,.085,'#27374b',0,1,0,material.frame);
     if (finishLine) {
-      checkers(draw,x,y+top-.02,front+.335,16,2,.36,'wall');
-      draw(box,x,y+top+1.01,front,.095,1.4,.095,CREAM);
-      draw(slab,x+.67,y+top+1.42,front,1.36,.66,.11,HOT);
-      checkers(draw,x+.65,y+top+1.57,front+.064,5,2,.22,'wall');
-    } else if (p.kind==='gate' && p.next.length===3) {
-      for (const [i,q] of p.next.entries()) draw(slab,x+(i-1)*1.76,y+top-.16,front+.31,1.72,.40,.08,clockworkPaint[q.lane][3]);
+      for (const face of [-1,1]) paintFixtureModel(draw,fixtureModels.finishBadge,0,y+top-.16,front+face*.351);
+      draw(slab,0,y+top+.78,front,.100,1.40,.100,'#d5a35e',0,1,0,material.copper);
+      paintFixtureModel(draw,fixtureModels.gateFlag,.67,y+top+1.27,front);
     } else {
       const palette=coursePaint[p.theme] ?? paint;
-      draw(slab,x-1.32,y+top-.16,front+.31,2.63,.40,.08,palette.mint[0]);
-      draw(slab,x+1.32,y+top-.16,front+.31,2.63,.40,.08,palette.plum[0]);
+      const lanes=p.next.length===3 ? p.next.map(q=>q.lane) : ['mint','plum'];
+      const laneWidth=lanes.length===3 ? 1.57 : 2.18;
+      for (const [i,lane] of lanes.entries()) for (const face of [-1,1]) {
+        const x=(i-(lanes.length-1)/2)*(laneWidth+.115);
+        const [light,shade,,trim]=palette[lane];
+        draw(slab,x,y+top-.16,front+face*.348,laneWidth,.345,.073,trim ?? light,0,1,0,material.enamel);
+        draw(slab,x,y+top-.229,front+face*.384,laneWidth*.80,.044,.021,trim ? light : shade,0,1,0,material.visor);
+      }
     }
   }
   function platformPainter(p,finish=material.plain) {
     return (shape,u,y,v,sx,sy,sz,color,yaw=0,alpha=1,roll=0,texture=finish,effect=0) => {
-      if (p.page) {
+      if (p.page || p.spin) {
         const [dx,dy,dz]=deckVector(p,u,y-p.y,v);
         draw(shape,p.x+dx,p.y+dy,p.z+dz,sx,sy,sz,color,yaw-p.heading,alpha,roll,texture,p.tilt,null,null,null,effect);
       } else draw(shape,p.x+p.c*u-p.s*v,y,p.z+p.s*u+p.c*v,sx,sy,sz,color,yaw-p.heading,alpha,roll,texture,0,null,null,null,effect);
     };
   }
+  const levelDeckShell=geometryBox(slabBevel,[[.5,1],[.34,1],[-.28,1],[-.5,.94]]);
+  const deckBraces=levelBoxParts([-1,1].flatMap(side=>[-1,1].flatMap(end=>[
+    [side*.355,-.51,end*.351,.082,.35,.090],
+    [side*.365,-.24,end*.369,.108,.14,.108]
+  ])));
+  const deckVents=levelBoxParts([-1,1].flatMap(side=>[-2,-1,0,1,2].flatMap(i=>[
+    [i*.086,-.366,side*.49,.052,.066,.035],
+    [side*.49,-.366,i*.086,.035,.066,.052]
+  ])));
+  const deckInlay=levelBoxParts([-1,1].flatMap(side=>[
+    [side*.392,.003,0,.010,.019,.66],
+    [side*.394,.005,-.356,.026,.021,.044],
+    [side*.394,.005,.356,.026,.021,.044]
+  ]));
+  function drawLevelDeck(draw,p,y,top,base,below,grip) {
+    const {w,d}=p,deck=p.radius ? roundDeck : levelDeckShell;
+    draw(deck,0,y-.61,0,w*.84,.61,d*.84,below,0,1,0,material.frame);
+    draw(deck,0,y-.384,0,w,.38,d,base,0,1,0,material.enamel);
+    draw(deck,0,y-.205,0,w*.996,.084,d*.996,'#fff0c1',0,1,0,material.enamel);
+    draw(deck,0,y-.10,0,w,.20,d,top,0,1,0,grip);
+    if (!p.radius) {
+      draw(deckBraces,0,y,0,w,1,d,below,0,1,0,material.metalTread);
+      draw(deckVents,0,y,0,w,1,d,'#344c67',0,1,0,material.frame);
+      draw(deckInlay,0,y,0,w,1,d,CREAM,0,.78,0,material.enamel);
+    }
+  }
+  function levelAnnulus(inner,segments=64) {
+    const vertices=[];
+    for (let i=0;i<segments;i++) {
+      const a=i*TAU/segments,b=(i+1)*TAU/segments;
+      for (const [t,r] of [[a,.5],[a,inner],[b,.5],[b,.5],[a,inner],[b,inner]]) {
+        vertices.push(Math.cos(t)*r,0,Math.sin(t)*r,0,1,0);
+      }
+    }
+    return mesh(vertices);
+  }
+  const deckRing=levelAnnulus(.427), deckFineRing=levelAnnulus(.484);
+  const spinnerTread=levelBoxParts(Array.from({length:12},(_,i)=>{
+    const a=i*TAU/12;
+    return [Math.cos(a)*.296,.021,Math.sin(a)*.296,i%3 ? .053 : .081,.020,.017,-a];
+  }));
   function drawSpinner(p,top,base,below) {
-    const {y,w,d}=p;
-    function layer(shape,u,h,v,sx,sy,sz,color,finish=material.plain) {
-      const depth=v*p.tiltCos+h*p.tiltSin;
-      draw(shape,p.x+p.c*u-p.s*depth,y+h*p.tiltCos-v*p.tiltSin,p.z+p.s*u+p.c*depth,
-        sx,sy,sz,color,-p.heading,1,0,finish,p.tilt);
-    }
-    layer(slab,0,-.58,0,w*.83,.66,d*.83,below,material.frame);
-    layer(slab,0,-.37,0,w,.34,d,base,material.enamel);
-    layer(slab,0,-.10,0,w,.20,d,top,material.enamel);
-    layer(disk,0,.021,0,w*.39,1,d*.39,base);
-    layer(disk,0,.025,0,w*.29,1,d*.29,CREAM);
-    for (const side of [-1,1]) {
-      layer(slab,side*w*.31,.018,0,w*.26,.029,.16,WHITE);
-      layer(slab,0,.018,side*d*.32,.16,.029,d*.26,WHITE);
-    }
+    const {y,w,d}=p,draw=platformPainter(p);
+    drawLevelDeck(draw,p,y,top,base,below,material.grip);
+    draw(roundDeck,0,y+.003,0,w*.55,.054,d*.55,below,0,1,0,material.metalTread);
+    draw(deckRing,0,y+.032,0,w*.523,1,d*.523,'#f7ca75',0,1,0,material.copper);
+    draw(disk,0,y+.035,0,w*.306,1,d*.306,top,0,1,0,material.grip);
+    draw(spinnerTread,0,y,0,w,1,d,CREAM,0,1,0,material.enamel);
   }
   function drawArenaTile(p) {
     const thickness=.72;
     draw(arenaSlab,p.x,p.y-thickness/2,p.z,p.w,thickness,p.d,p.color,0,1,0,material.grip,0,null,null,null,finishEffect.arenaTile);
   }
+  const arenaRubberStrips=levelBoxParts(Array.from({length:48},(_,i)=>{
+    const angle=i*TAU/48,r=spinnerRadius*.961;
+    return [Math.cos(angle)*r,-.176,Math.sin(angle)*r,.56,.19,1.46,-angle];
+  }));
+  const arenaMarkerInlay=levelBoxParts(Array.from({length:48},(_,i)=>{
+    const angle=i*TAU/48,r=spinnerRadius*.906;
+    return [Math.cos(angle)*r,.028,Math.sin(angle)*r,i%4 ? .39 : .89,.021,i%4 ? .17 : .26,-angle];
+  }));
   function drawSpinnerArena() {
     const w=spinnerRadius*2;
-    draw(roundDeck,0,-.62,0,w*.976,.82,w*.976,'#38798a',0,1,0,material.frame);
-    draw(roundDeck,0,-.23,0,w,.46,w,'#e99f53',0,1,0,material.enamel);
-    draw(disk,0,.012,0,w*.981,1,w*.981,'#fff1c0',0,1,0,material.enamel);
-    draw(disk,0,.022,0,w*.951,1,w*.951,'#63c9ba',0,1,0,material.grip);
-    draw(disk,0,.028,0,12,1,12,'#429e9b',0,1,0,material.grip);
-    draw(disk,0,.034,0,10.9,1,10.9,'#77d5c4',0,1,0,material.enamel);
-    for (let i=0;i<16;i++) {
-      const angle=i*TAU/16,r=spinnerRadius*.91;
-      draw(slab,Math.cos(angle)*r,.033,Math.sin(angle)*r,.72,.035,.16,'#c1f2d9',-angle,1,0,material.enamel);
-    }
+    draw(roundDeck,0,-.59,0,w*.952,.46,w*.952,'#326575',0,1,0,material.frame);
+    draw(roundDeck,0,-.346,0,w*.986,.25,w*.986,'#427f91',0,1,0,material.metalTread);
+    draw(roundDeck,0,-.183,0,w,.366,w,'#c87f45',0,1,0,material.enamel);
+    draw(arenaRubberStrips,0,0,0,1,1,1,'#35485a',0,1,0,material.rubber);
+    draw(disk,0,.012,0,w*.985,1,w*.985,'#64cfbb',0,1,0,material.grip);
+    draw(deckFineRing,0,.023,0,w*.981,1,w*.981,'#f9d68f',0,1,0,material.enamel);
+    draw(deckFineRing,0,.024,0,w*.875,1,w*.875,'#adcfa9',0,.74,0,material.enamel);
+    draw(disk,0,.026,0,10.9,1,10.9,'#468f92',0,1,0,material.metalTread);
+    draw(deckRing,0,.029,0,11,1,11,'#f6db99',0,1,0,material.copper);
+    draw(arenaMarkerInlay,0,0,0,1,1,1,'#e3f2d2',0,1,0,material.enamel);
   }
+  const spinnerArenaStripes=levelBoxParts(Array.from({length:22},(_,i)=>[
+    (i-10.5)*1.68,.284,0,.29,.037,.64,.41
+  ]));
+  const spinnerArenaFrames=levelBoxParts([-1,1].flatMap(side=>[-1,1].map(edge=>[
+    side*(spinnerRadius-1.80),.01,edge*.287,2.81,.39,.103
+  ])));
   function drawSpinnerBar(t) {
-    const angle=spinnerAngle(t),ux=Math.cos(angle),uz=Math.sin(angle);
+    const angle=spinnerAngle(t);
     const w=spinnerRadius*2;
-    draw(roundDeck,0,.34,0,1.62,.68,1.62,'#394f70',0,1,0,material.frame);
-    draw(slab,0,spinnerHeight,0,w,.59,spinnerHalfWidth*2,'#eb694e',-angle,1,0,material.enamel);
-    draw(slab,0,spinnerHeight+.23,0,w*.99,.20,.74,'#ffaf59',-angle,1,0,material.enamel);
-    for (let i=-8;i<=8;i++) {
-      const d=i*2.08;
-      draw(slab,ux*d,spinnerHeight+.341,uz*d,.31,.028,.66,'#fff1cb',-angle+.45,1,0,material.grip);
-    }
-    draw(ball,0,1.18,0,1.10,.58,1.10,'#ffe479',0,1,0,material.enamel);
+    draw(roundDeck,0,.13,0,2.35,.26,2.35,'#283e56',0,1,0,material.metalTread);
+    draw(roundDeck,0,.41,0,1.54,.54,1.54,'#3e6678',-angle,1,0,material.frame);
+    draw(roundDeck,0,.54,0,1.74,.15,1.74,'#c87d48',-angle,1,0,material.copper);
+    draw(levelDeckShell,0,spinnerHeight,0,w,.56,spinnerHalfWidth*2,'#e96b56',-angle,1,0,material.enamel);
+    draw(levelDeckShell,0,spinnerHeight-.04,0,w*.98,.12,.685,'#99495a',-angle,1,0,material.frame);
+    draw(levelDeckShell,0,spinnerHeight+.214,0,w*.987,.15,.65,'#ffb261',-angle,1,0,material.grip);
+    draw(spinnerArenaStripes,0,spinnerHeight,0,1,1,1,'#fff2cc',-angle,1,0,material.enamel);
+    draw(spinnerArenaFrames,0,spinnerHeight,0,1,1,1,'#62465d',-angle,1,0,material.rubber);
+    draw(roundDeck,0,1.195,0,1.28,.16,1.28,'#6b5866',-angle,1,0,material.copper);
+    draw(ball,0,1.28,0,.91,.38,.91,'#ffe487',0,1,0,material.enamel);
   }
-  function drawClockMarks(draw,p,y,surface,base,grip) {
-    const accent=clockworkPaint[p.lane][3];
-    if (p.radius) {
-      draw(disk,0,y+.013,0,p.w*.968,1,p.d*.968,accent,0,1,0,material.copper);
-      draw(roundDeck,0,y-.023,0,p.w*.898,.086,p.d*.898,surface,0,1,0,grip);
-      for (let i=0;i<8;i++) {
-        const a=i*TAU/8,r=p.radius*.79;
-        draw(box,Math.cos(a)*r,y+.022,Math.sin(a)*r,.34,.018,.085,accent,-a);
+  // Bake static details in local coordinates. Each shared material needs one draw call.
+  const scenerySquare=[[-.5,-.5],[.5,-.5],[.5,.5],[-.5,.5]];
+  const sceneryOctagon=[[-.38,-.5],[.38,-.5],[.5,-.38],[.5,.38],[.38,.5],[-.38,.5],[-.5,.38],[-.5,-.38]];
+  const sceneryCircle=Array.from({length:24},(_,i)=>[Math.cos(i*TAU/24)*.5,Math.sin(i*TAU/24)*.5]);
+  const sceneryHex=Array.from({length:6},(_,i)=>[Math.cos(i*TAU/6)*.5,Math.sin(i*TAU/6)*.5]);
+  const sceneryBevel=[[.5,.88],[.31,1],[-.31,1],[-.5,.86]];
+  const sceneryStraight=[[.5,1],[-.5,1]];
+  function bakeCourseModel(build) {
+    const batches=[];
+    function part(color,finish,x,y,z,w,h,d,{ring=sceneryOctagon,profile=sceneryBevel,yaw=0,roll=0}={}) {
+      let batch=batches.find(entry=>entry.color===color && entry.finish===finish);
+      if (!batch) batches.push(batch={vertices:[],color,finish});
+      const c=Math.cos(yaw),s=Math.sin(yaw),cr=Math.cos(roll),sr=Math.sin(roll);
+      const layers=profile.map(([height,scale])=>ring.map(([u,v])=>{
+        const bx=u*scale*w,by=height*h,bz=v*scale*d;
+        const rx=bx*cr-by*sr;
+        return [x+rx*c+bz*s,y+bx*sr+by*cr,z-rx*s+bz*c];
+      }));
+      function face(points) {
+        const normal=unit(cross(difference(points[1],points[0]),difference(points[2],points[0])));
+        for (let i=1;i<points.length-1;i++) {
+          for (const point of [points[0],points[i],points[i+1]]) batch.vertices.push(...point,...normal);
+        }
       }
-    } else {
-      for (const side of [-1,1]) {
-        draw(slab,side*p.w*.417,y+.014,0,.12,.023,p.d*.83,accent,0,1,0,material.copper);
-        for (const end of [-1,1]) {
-          draw(disk,side*p.w*.37,y+.019,end*p.d*.36,.21,1,.21,base);
+      face([...layers[0]].reverse());
+      face(layers.at(-1));
+      for (let i=1;i<layers.length;i++) {
+        const top=layers[i-1],bottom=layers[i];
+        for (let j=0;j<top.length;j++) {
+          const next=(j+1)%top.length;
+          face([top[j],top[next],bottom[next],bottom[j]]);
         }
       }
     }
+    build(part);
+    return batches.map(({vertices,color,finish})=>[mesh(vertices),color,finish]);
   }
+  function paintCourseModel(draw,model,y,w=1,d=1,accent) {
+    for (const [shape,color,finish] of model) {
+      draw(shape,0,y,0,w,1,d,color==='accent' ? accent : color,0,1,0,finish);
+    }
+  }
+  const clockGearRim=geometryPrism(sceneryCircle,[[.5,.94],[.25,1],[-.25,1],[-.5,.93]]);
+  const clockDeckHardware=[false,true].map(round=>bakeCourseModel(part=>{
+    if (round) {
+      for (let i=0;i<24;i++) {
+        const a=i*TAU/24,u=Math.cos(a),v=Math.sin(a);
+        part('#b57851',material.copper,u*.462,-.43,v*.462,.073,.26,.047,{yaw:-a});
+        part('accent',material.copper,u*.396,.017,v*.396,i%6 ? .047 : .084,.023,.012,{yaw:-a});
+        if (i%3===0) part('#4d565b',material.frame,u*.454,.011,v*.454,.042,.036,.042,{ring:sceneryHex});
+      }
+    } else {
+      for (const side of [-1,1]) {
+        part('#654839',material.copper,side*.38,-.66,0,.12,.22,.77);
+        part('accent',material.copper,side*.439,.014,0,.019,.023,.76);
+        part('#4d565b',material.frame,side*.345,.010,0,.008,.018,.67);
+        for (let i=-2;i<=2;i++) {
+          part('#926049',material.copper,side*.492,-.400,i*.151,.080,.26,.060);
+          part('#cca378',material.copper,side*.528,-.391,i*.151,.019,.151,.038);
+          part('#4d565b',material.frame,side*.381,.012,i*.148,.036,.027,.031,{ring:sceneryHex});
+        }
+        for (const end of [-1,1]) {
+          part('accent',material.copper,side*.348,-.304,end*.486,.16,.088,.018);
+        }
+      }
+    }
+  }));
+  function drawClockDeck(draw,p,y,surface,base,below,grip) {
+    const {w,d}=p,round=Boolean(p.radius);
+    const deck=round ? clockGearRim : slab;
+    const accent=clockworkPaint[p.lane][3];
+    draw(deck,0,y-.65,0,w*.81,.57,d*.83,below,0,1,0,material.frame);
+    draw(deck,0,y-.39,0,w,.42,d,base,0,1,0,material.copper);
+    draw(deck,0,y-.114,0,w,.228,d,surface,0,1,0,grip);
+    if (round) {
+      draw(disk,0,y+.006,0,w*.938,1,d*.938,accent,0,1,0,material.copper);
+      draw(clockGearRim,0,y-.009,0,w*.904,.038,d*.904,surface,0,1,0,grip);
+    }
+    paintCourseModel(draw,clockDeckHardware[Number(round)],y,w,d,accent);
+  }
+  const clockDialParts=bakeCourseModel(part=>{
+    part('#332c3c',material.frame,0,0,0,.99,.83,.99,{ring:sceneryCircle});
+    part('#ae624d',material.copper,0,.28,0,.94,.45,.94,{ring:sceneryCircle});
+    part('#ffcf90',material.copper,0,.49,0,.866,.16,.866,{ring:sceneryCircle});
+    part('#275460',material.metalTread,0,.585,0,.795,.11,.795,{ring:sceneryCircle});
+    part('#a57255',material.copper,0,.646,0,.130,.12,.130,{ring:sceneryCircle});
+    part('#debf89',material.copper,0,.735,0,.076,.10,.076,{ring:sceneryHex});
+    for (let i=0;i<48;i++) {
+      const a=i*TAU/48,c=Math.cos(a),s=Math.sin(a);
+      const major=i%4===0,r=major ? .338 : .365;
+      part(major ? '#ffda9f' : '#92afb2',material.enamel,c*r,.647,s*r,major ? .066 : .019,
+        .037,major ? .014 : .006,{yaw:-a,ring:scenerySquare,profile:sceneryStraight});
+      if (i%2===0) part('#bc8355',material.copper,c*.483,.05,s*.483,.069,.75,.046,{yaw:-a});
+      if (i%8===0) part('#604a47',material.frame,c*.446,.581,s*.446,.034,.13,.034,{ring:sceneryHex});
+    }
+  });
+  const clockNeedle=geometryPrism([[-.14,-.42],[0,-.5],[.14,-.42],[.08,.25],[0,.5],[-.08,.25]],sceneryBevel);
   function drawClockworkDial({x,y,z,size},time) {
-    const forward=-Math.PI/2;
-    draw(roundDeck,x,y,z,size,.68,size,'#554141',0,1,0,material.copper,forward);
-    draw(roundDeck,x,y,z+.30,size*.93,.28,size*.93,'#d88b50',0,1,0,material.copper,forward);
-    draw(roundDeck,x,y,z+.43,size*.83,.17,size*.83,'#234651',0,1,0,material.metalTread,forward);
-    for (let i=0;i<12;i++) {
-      const a=i*TAU/12,r=size*.356;
-      draw(box,x+Math.sin(a)*r,y+Math.cos(a)*r,z+.54,.077,i%3 ? .22 : .40,.08,'#ffd49a',0,1,-a);
+    for (const [shape,color,finish] of clockDialParts) {
+      draw(shape,x,y,z,size,1,size,color,0,1,0,finish,Math.PI/2);
     }
-    for (const [angle,radius,color] of [[time*.22+.6,.30,'#f4ac67'],[time*.055-1.1,.22,'#ffdb9d']]) {
-      const l=size*radius;
-      draw(slab,x+Math.sin(angle)*l*.45,y+Math.cos(angle)*l*.45,z+.59,.15,l,.11,color,0,1,-angle);
+    for (const [angle,radius,color,depth] of [[time*.22+.6,.31,'#dc8d57',.68],[time*.055-1.1,.22,'#ffdfa2',.72]]) {
+      const l=size*radius,center=l*.36;
+      draw(clockNeedle,x+Math.sin(angle)*center,y+Math.cos(angle)*center,z+depth,size*.103,.09,l,color,0,1,-angle,material.copper,-Math.PI/2);
     }
-    draw(ball,x,y,z+.70,.43,.43,.28,'#ffe1a7');
   }
 
+  const bookCoverHardware=bakeCourseModel(part=>{
+    for (const side of [-1,1]) {
+      part('accent',material.copper,side*.442,.011,0,.008,.024,.78);
+      part('accent',material.copper,0,.013,side*.405,.81,.026,.009);
+      for (const end of [-1,1]) {
+        part('#614252',material.fabric,side*.427,-.076,end*.425,.112,.21,.132);
+        part('accent',material.copper,side*.425,.017,end*.414,.064,.021,.066);
+        part('#754752',material.enamel,side*.424,.031,end*.421,.018,.015,.021,{ring:sceneryHex});
+      }
+    }
+    for (let i=-2;i<=2;i++) {
+      const z=i*.17;
+      part('#513b4c',material.fabric,-.488,-.415,z,.073,.50,.057);
+      part('accent',material.copper,-.532,-.422,z,.023,.42,.016);
+    }
+    for (const y of [-.72,-.148]) {
+      part('accent',material.copper,-.490,y,0,.046,.028,.84);
+    }
+  });
+  const bookCoverStamp=bakeCourseModel(part=>{
+    for (const side of [-1,1]) {
+      for (let i=0;i<3;i++) {
+        const x=side*(.114+i*.050),z=.311+i*.029;
+        part('accent',material.copper,x,.019,z,.009,.018,.042,{yaw:side*.75});
+        part('accent',material.copper,x,.019,-z,.009,.018,.042,{yaw:-side*.75});
+        part('accent',material.copper,x,.021,z-.034,.023,.015,.008,{yaw:side*.6});
+      }
+    }
+    for (const side of [-1,1]) part('accent',material.copper,0,.022,side*.264,.052,.018,.063,{yaw:Math.PI/4});
+    part('#bd6369',material.fabric,.058,-.16,.459,.036,.065,.19);
+    part('#bd6369',material.fabric,.058,-.27,.545,.036,.22,.04,{roll:.14});
+    part('#e88b80',material.fabric,.058,-.375,.547,.036,.035,.04,{ring:sceneryHex});
+  });
+  const openBookBorders=bakeCourseModel(part=>{
+    part('#ad8165',material.fabric,0,.009,0,.012,.018,.90);
+    for (const side of [-1,1]) {
+      part('#ba896b',material.plain,side*.417,.009,0,.006,.017,.82);
+      part('#d6b68b',material.plain,side*.389,.009,0,.004,.016,.774);
+      for (const end of [-1,1]) {
+        part('#be8f71',material.plain,side*.247,.010,end*.391,.270,.015,.005);
+        part('#b07e64',material.plain,side*.356,.012,end*.369,.020,.015,.019,{yaw:Math.PI/4});
+      }
+      for (let i=0;i<3;i++) {
+        part('#a77560',material.plain,side*(.205+i*.027),.010,-.323,.019,.014,.009);
+      }
+    }
+  });
   function drawBookDeck(draw,p,y) {
-    const palette=booksPaint[p.lane==='gold' && p.r%5===3 ? 'mint'
+    const colors=booksPaint[p.lane==='gold' && p.r%5===3 ? 'mint'
       : p.lane==='gold' && p.r%5===1 ? 'plum' : p.lane];
-    const [cover,paper,spine,trim]=palette;
+    const [cover,paper,spine,trim]=colors;
     const {w,d}=p;
-    draw(slab,0,y-.728,0,w,.36,d,spine,0,1,0,material.fabric);
-    draw(slab,0,y-.383,0,w*.96,.47,d*.947,paper,0,1,0,material.wood,finishEffect.bookEdge);
-    draw(slab,0,y-.083,0,w,.166,d,p.page ? '#f5e6bf' : cover,0,1,0,
+    draw(slab,0,y-.779,0,w,.23,d,spine,0,1,0,material.fabric);
+    draw(slab,0,y-.625,0,w*.962,.10,d*.945,cover,0,1,0,material.fabric);
+    draw(slab,.006*w,y-.373,0,w*.93,.47,d*.939,paper,0,1,0,material.wood,finishEffect.bookEdge);
+    draw(slab,0,y-.094,0,w,.188,d,p.page ? '#f5e6bf' : cover,0,1,0,
       p.page ? material.powder : material.fabric,p.page ? finishEffect.pagePrint : 0);
-    if (p.page) {
-      draw(box,0,y+.012,0,.112,.020,d*.83,'#9b6d56');
-      for (const side of [-1,1]) draw(box,side*w*.423,y+.014,0,.066,.021,d*.84,'#c79975');
-    } else {
-      for (const side of [-1,1]) {
-        draw(box,side*w*.407,y+.016,0,.073,.024,d*.81,trim);
-        draw(box,0,y+.016,side*d*.412,w*.81,.024,.073,trim);
+    paintCourseModel(draw,bookCoverHardware,y,w,d,trim);
+    if (p.page) paintCourseModel(draw,openBookBorders,y,w,d);
+    else if (p.kind==='plain' || p.kind==='moving') paintCourseModel(draw,bookCoverStamp,y,w,d,trim);
+  }
+  const bookcaseParts=bakeCourseModel(part=>{
+    const dark='#563847',oak='#885b50',oakLight='#c29063',gold='#efc68c';
+    const titles=['#a95958','#4d7e82','#846384','#ba8255','#527459','#b46f70','#5d6e91'];
+    part(dark,material.wood,0,.4,-.83,39,20.6,.54);
+    part(oakLight,material.wood,0,-8.28,.04,39.6,.41,2.48);
+    for (const column of [-19,0,19]) {
+      part(oak,material.wood,column,.36,.23,1.10,20.1,2.18);
+      part(oakLight,material.wood,column,.2,1.36,.58,17.2,.12);
+      for (const side of [-1,1]) part(dark,material.wood,column+side*.17,.21,1.435,.058,16.9,.074);
+      for (const y of [-7.84,8.68,9.21]) {
+        part(oakLight,material.wood,column,y,1.30,1.36,.29,.63);
+        part(gold,material.copper,column,y+.23,1.64,.24,.20,.064,{ring:sceneryHex});
       }
-      if (p.kind==='plain' || p.kind==='moving') {
-        const ornamentZ=d*.28;
-        for (const side of [-1,1]) {
-          draw(box,side*w*.20,y+.019,ornamentZ,.073,.024,.42,trim,.52);
-          draw(box,side*w*.20,y+.019,ornamentZ,.073,.024,.42,trim,-.52);
+    }
+    for (const y of [-8,-2,4,9.7]) {
+      part(oak,material.wood,0,y,.20,39,.47,2.21);
+      part(oakLight,material.wood,0,y+.18,1.26,39.2,.13,.31);
+      part(dark,material.wood,0,y-.24,1.21,38.88,.098,.20);
+      if (y===9.7) continue;
+      for (const side of [-1,1]) for (let i=0;i<7;i++) {
+        const index=(i*3+side+(y+8)/2+7)%titles.length;
+        const x=side*(2.35+i*2.22),h=2.47+(index%4)*.59,w=1.17+(i%3)*.18;
+        const spineY=y+.255+h*.5,z=.16+(i%4)*.16;
+        part('#e5c7a0',material.wood,x,spineY,z,w*.87,h*.92,1.28);
+        for (const half of [-1,1]) part(titles[index],material.fabric,x+half*w*.452,spineY,z,.19,h,1.56);
+        part(titles[index],material.fabric,x,spineY,z+.730,w,h,.27);
+        part('#e6ba8d',material.copper,x,spineY+.11*h,z+.863,w*.54,.16*h,.034);
+        part(dark,material.fabric,x,spineY+.107*h,z+.887,w*.42,.076*h,.025);
+        for (const band of [-.355,.30]) {
+          part(gold,material.copper,x,spineY+h*band,z+.885,w*.87,.078,.039);
+          part(dark,material.fabric,x,spineY+h*band+.16,z+.884,w*.85,.046,.032);
         }
-        draw(box,0,y+.015,d*.364,.23,.029,d*.22,'#d96c66',0,1,0,material.fabric);
       }
     }
-  }
+    for (const [y,w,d] of [[9.92,39.9,2.36],[10.21,40.1,2.45],[10.44,39.3,2.37]]) {
+      part(oakLight,material.wood,0,y,.16,w,.29,d);
+    }
+  });
   function drawBookcase({x,y,z}) {
-    draw(slab,x,y,z-.61,38,19.3,.65,'#8b6956',0,1,0,material.wood);
-    for (const u of [-19,0,19]) draw(slab,x+u,y,z+.14,.74,20,.95,'#694d47',0,1,0,material.wood);
-    for (const h of [-8,-2,4,9.7]) {
-      draw(slab,x,y+h,z+.04,39,.55,1.95,'#a47957',0,1,0,material.wood);
-      if (h===9.7) continue;
-      for (const side of [-1,1]) for (let i=0;i<6;i++) {
-        const bx=x+side*(3.0+i*2.35),height=2.45+((i+side+4)%4)*.63;
-        const color=['#944c4c','#497277','#7d637d','#ad744d'][(i+side+4)%4];
-        draw(slab,bx,y+h+.29+height*.50,z+.09,1.79,height,1.49,color,0,1,0,material.fabric);
-        for (const stripe of [.22,.74]) draw(box,bx,y+h+.29+height*stripe,z+.846,1.45,.058,.023,'#eccb91');
+    for (const [shape,color,finish] of bookcaseParts) draw(shape,x,y,z,1,1,1,color,0,1,0,finish);
+  }
+  const tidePlatformRim=bakeCourseModel(part=>{
+    for (const side of [-1,1]) {
+      part('#d3d4ac',material.enamel,side*.440,.014,0,.022,.028,.78);
+      part('#264e55',material.frame,side*.439,-.371,0,.142,.22,.91);
+      for (const end of [-1,1]) {
+        part('#ba9270',material.copper,side*.396,-.072,end*.416,.126,.185,.12);
+        part('#f2deb2',material.copper,side*.418,.027,end*.417,.042,.037,.042,{ring:sceneryHex});
+        part('#72aaa5',material.enamel,side*.336,-.372,end*.485,.181,.078,.06);
+      }
+      for (const z of [-.28,-.09,.09,.28]) {
+        part('#6f9186',material.copper,side*.492,-.362,z,.032,.113,.047);
       }
     }
-  }
+  });
+  const tideGauge=bakeCourseModel(part=>{
+    part('#324451',material.frame,0,-.02,0,.30,2.59,.39);
+    part('#bb9f76',material.copper,0,-.02,.206,.23,2.48,.073);
+    part('#324451',material.frame,0,-.02,.246,.16,2.29,.030);
+    part('#c5e6cc',material.enamel,0,.27,.273,.079,1.29,.047);
+    for (let i=0;i<5;i++) {
+      part('#f7e9bf',material.enamel,0,-.17+i*.23,.302,i===2 ? .13 : .085,.035,.032);
+    }
+    for (const end of [-1,1]) part('#dbbc8a',material.copper,0,-.02+end*1.28,0,.34,.16,.45,{ring:sceneryHex});
+  });
   function drawTideDeck(draw,p,y,top,base,below) {
     const {w,d}=p;
-    draw(slab,0,y-.645,0,w*.88,.53,d*.88,below,0,1,0,material.frame);
-    draw(slab,0,y-.376,0,w,.38,d,base,0,1,0,material.frame);
-    draw(slab,0,y-.093,0,w,.186,d,top,0,1,0,material.enamel,finishEffect.glaze);
+    draw(slab,0,y-.742,0,w*.75,.46,d*.79,below,0,1,0,material.frame);
+    draw(slab,0,y-.488,0,w*.91,.23,d*.91,'#548181',0,1,0,material.copper);
+    draw(slab,0,y-.304,0,w,.27,d,base,0,1,0,material.frame);
+    draw(slab,0,y-.097,0,w,.194,d,top,0,1,0,material.enamel,finishEffect.glaze);
+    paintCourseModel(draw,tidePlatformRim,y,w,d);
     for (const side of [-1,1]) {
-      draw(slab,side*w*.42,y+.015,0,.14,.026,d*.81,'#dbede0');
       if (p.kind==='finish') {
-        for (let v=-2;v<=2;v++) draw(slab,side*w*.325,y+.013,v*.68,.43,.022,.43,
-          v%2 ? '#daf2d5' : '#d79d66',Math.PI/4);
+        for (let v=-2;v<=2;v++) draw(slab,side*w*.325,y+.016,v*.68,.43,.022,.43,
+          v%2 ? '#daf2d5' : '#d79d66',Math.PI/4,1,0,material.enamel);
       }
       if (p.tidePhase!==undefined) {
-        // The bright stripe stays fixed while the tiled deck rides the tide.
         const u=side*(w*.51+.07);
-        draw(box,u,p.y0-.02,0,.17,2.65,.21,'#263740',0,1,0,material.frame);
-        draw(box,u,p.y0+.31,0,.27,.135,.32,'#f9f7da');
-        draw(box,side*w*.471,y+.072,0,.19,.141,.45,'#edcc84',0,1,0,material.copper);
+        for (const [shape,color,finish] of tideGauge) draw(shape,u,p.y0,0,1,1,1,color,0,1,0,finish);
+        draw(slab,side*w*.471,y-.15,0,.43,.33,.64,'#725b49',0,1,0,material.copper);
+        draw(slab,side*w*.471,y+.023,0,.33,.14,.48,'#edcc84',0,1,0,material.copper);
       }
     }
   }
+  const tideChamberHardware=bakeCourseModel(part=>{
+    const dark='#274451',jade='#6b9e98',trim='#b3cdb0',brass='#c6a577';
+    for (const side of [-1,1]) {
+      part(dark,material.frame,side*.517,-.81,0,.084,.68,.98);
+      part(jade,material.enamel,side*.526,.562,0,.074,.21,.978);
+      part(trim,material.copper,side*.526,.685,0,.060,.10,.956);
+      part(brass,material.copper,side*.489,.165,0,.017,.095,.89);
+      part('#456f77',material.frame,side*.567,-.304,0,.031,.23,.94);
+      for (let i=-3;i<=3;i++) {
+        const v=i*.126;
+        part('#507c7e',material.frame,side*.559,-.197,v,.052,.63,.043);
+        part(brass,material.copper,side*.558,.724,v,.035,.066,.027,{ring:sceneryHex});
+        if (i%2===1) part(trim,material.enamel,side*.479,.180,v,.025,.12,.05);
+      }
+    }
+    for (const end of [-1,1]) {
+      const z=end*.444;
+      part(dark,material.frame,0,.157,z,.801,.39,.043);
+      part(jade,material.copper,0,.351,z,.824,.12,.052);
+      part(brass,material.copper,0,.422,z,.755,.050,.021);
+      part(dark,material.frame,0,-.22,z,.801,.21,.033);
+      for (let i=-6;i<=6;i++) {
+        part('#4b6e74',material.copper,i*.058,-.018,z,.019,.68,.031,{roll:.19});
+      }
+      for (const side of [-1,1]) {
+        part(jade,material.enamel,side*.429,.46,z,.083,.52,.073);
+        part(brass,material.copper,side*.429,.737,z,.064,.11,.055);
+        part('#eca45a',material.enamel,side*.427,.834,z,.041,.13,.044,{ring:sceneryCircle});
+      }
+    }
+  });
   function drawTideChamber(chamber,t) {
     const {y,w,d,phase}=chamber;
     const water=tideHeight(y,phase,t,.21);
     const draw=platformPainter(chamber);
-    draw(slab,0,y-.81,0,w+.44,.98,d+.40,'#3e616e',0,1,0,material.frame);
-    draw(slab,0,water-.11,0,w,.22,d,'#3ca3ab',0,1,0,material.enamel,finishEffect.water);
+    draw(slab,0,y-.87,0,w+.42,.83,d+.32,'#385c69',0,1,0,material.frame);
+    draw(slab,0,water-.102,0,w,.204,d,'#3ca3ab',0,1,0,material.enamel,finishEffect.water);
     for (const side of [-1,1]) {
-      const edge=side*(w/2+.30);
-      draw(slab,edge,y-.03,0,.67,1.24,d*.98,'#689890',0,1,0,material.enamel,finishEffect.glaze);
-      draw(slab,edge,y+.61,0,.74,.20,d*.98,'#8fb7a7');
-      draw(box,edge-side*.351,y+.26,0,.055,.09,d*.82,'#e8eddb');
+      draw(slab,side*(w*.522),y-.036,0,w*.062,1.22,d*.98,'#689890',0,1,0,material.enamel,finishEffect.glaze);
+      draw(slab,side*w*.472,water+.017,0,w*.025,.030,d*.846,'#9cdeca',0,.69,0,material.enamel);
     }
-    for (const end of [-1,1]) {
-      const v=end*(d/2-.78);
-      draw(slab,0,y+.19,v,w*.76,.33,.38,'#254e59',0,1,0,material.frame);
-      for (let i=-5;i<=5;i++) draw(box,i*1.08,y+.13,v,.16,.52,.45,'#27414c');
-    }
+    paintCourseModel(draw,tideChamberHardware,y,w,d);
   }
-  function drawMagnetDeck(draw,p,y,top,base,below) {
-    const {w,d}=p,cargo=p.kind==='moving';
-    draw(slab,0,y-.64,0,w*.84,.53,d*.87,below,0,1,0,material.frame);
-    draw(slab,0,y-.35,0,w,.38,d,base,0,1,0,material.copper);
-    draw(slab,0,y-.084,0,w,.168,d,top,0,1,0,material.metalTread);
+  const magnetDeckFrame=bakeCourseModel(part=>{
     for (const side of [-1,1]) {
-      const u=side*w*.414;
-      draw(slab,u,y+.017,0,.105,.029,d*.81,'#f4c57f');
-      if (!cargo) continue;
-      draw(slab,u,y+.13,0,.15,.28,d*.91,'#9a583d',0,1,0,material.copper);
+      part('#3e414c',material.frame,side*.374,-.593,0,.144,.43,.89);
+      part('accent',material.copper,side*.422,.014,0,.018,.032,.776);
+      part('#a27a66',material.copper,side*.493,-.32,0,.028,.116,.87);
+      for (let j=-3;j<=3;j++) {
+        const z=j*.117;
+        part('#554950',material.frame,side*.496,-.492,z,.053,.24,.065,{roll:side*.15});
+        part('#bf8864',material.copper,side*.522,-.472,z,.01,.13,.051);
+        part('#5b626b',material.frame,side*.381,.015,z,.028,.033,.029,{ring:sceneryHex});
+      }
       for (const end of [-1,1]) {
-        draw(ball,u,y-.45,end*d*.29,.42,.57,.57,'#29303b',0,1,0,material.frame);
-        draw(ball,u+side*.18,y-.45,end*d*.29,.20,.29,.29,'#efb36c');
+        part('#654954',material.copper,0,-.546,end*.444,.713,.19,.09);
+        part('accent',material.enamel,side*.348,-.285,end*.488,.166,.092,.046);
       }
     }
+  });
+  const magnetCargoHardware=bakeCourseModel(part=>{
+    for (const side of [-1,1]) {
+      part('#a26b52',material.copper,side*.456,-.222,0,.061,.30,.94);
+      for (const end of [-1,1]) {
+        const u=side*.423,v=end*.293;
+        part('#303d4a',material.frame,u,-.755,v,.154,.34,.195);
+        part('#9f6657',material.copper,u,-.929,v,.144,.115,.156,{ring:sceneryCircle});
+        part('#325a73',material.enamel,u,-1.001,v,.097,.060,.102,{ring:sceneryCircle});
+        part('#77d7df',material.enamel,u,-1.027,v,.066,.027,.072,{ring:sceneryCircle});
+      }
+    }
+  });
+  function drawMagnetDeck(draw,p,y,top,base,below) {
+    const {w,d}=p;
+    draw(slab,0,y-.706,0,w*.76,.48,d*.80,below,0,1,0,material.frame);
+    draw(slab,0,y-.396,0,w*.925,.33,d*.954,base,0,1,0,material.copper);
+    draw(slab,0,y-.220,0,w,.19,d,'#454b5b',0,1,0,material.frame);
+    draw(slab,0,y-.090,0,w,.180,d,top,0,1,0,material.metalTread);
+    paintCourseModel(draw,magnetDeckFrame,y,w,d,magnetPaint[p.lane][3]);
+    if (p.kind==='moving') paintCourseModel(draw,magnetCargoHardware,y,w,d);
   }
   function drawMagnetField(draw,p,t) {
     const flow=magnetPulse(p,t),next=magnetPulse(p,t+.19);
     const side=Math.sign(next)||1;
     for (const sign of [-1,1]) {
       const u=sign*p.w*.408,active=sign===side;
-      const light=active ? (sign<0 ? '#ffb27b' : '#8ee3ef') : '#61505b';
-      draw(slab,u,p.y+.46,0,.71,.92,1.26,'#394451',0,1,0,material.frame);
-      for (let k=-2;k<=2;k++) draw(slab,u,p.y+.47,k*.20,.77,.66,.095,'#bf7352',0,1,0,material.copper);
-      draw(ball,u,p.y+1,0,.46,.30,.49,light,0,1,0,material.enamel);
+      const light=active ? (sign<0 ? '#ffb27b' : '#8ee3ef') : '#576178';
+      paintFixtureModel(draw,fixtureModels.coil,u,p.y,0);
+      draw(ball,u,p.y+1.003,0,.40,.26,.42,light,0,1,0,material.visor);
+      draw(slab,u-sign*.34,p.y+.47,0,.067,.36,.34,light,0,1,0,material.enamel);
     }
     for (const end of [-1,1]) arrow(draw,side*p.w*.13,p.y+.032,end*p.d*.22,'#fee1a1',.94,-side*Math.PI/2);
     if (!reduced) for (let i=0;i<3;i++) {
@@ -7060,68 +7574,175 @@
       draw(ball,along,p.y+.23+.10*(i%2),-.42+i*.40,.29,.075,.075,side<0 ? '#f4af84' : '#a9f7fa',0,.18+.56*Math.abs(flow));
     }
   }
+  const sceneryRock=Array.from({length:11},(_,i)=>{
+    const a=i*TAU/11,r=.43+.063*Math.cos(i*2.37);
+    return [Math.cos(a)*r,Math.sin(a)*r];
+  });
+  const sceneryCrystal=[[.50,.09],[.22,.56],[-.28,.83],[-.50,.69]];
+  const fungusStem=hatProfile([
+    [-.5,0,0],[-.5,.30,.33],[-.38,.46,.45],[-.17,.42,.45],[.08,.27,.34],
+    [.22,.28,.30],[.43,.38,.40],[.50,.30,.32],[.50,0,0]
+  ],32);
+  const fungusLipBox=geometryPrism(sceneryOctagon,[[.5,.98],[.25,1],[-.06,.98],[-.30,.86],[-.5,.75]]);
+  const fungusSkirt=[false,true].map(round=>{
+    const profile=[[-.67,.14],[-.62,.24],[-.53,.37],[-.46,.46],[-.35,.49],[-.23,.51],[-.138,.49],[-.105,.46]];
+    const vertices=[],power=round ? 1 : .31;
+    for (let i=1;i<profile.length;i++) {
+      const [y0,r0]=profile[i-1],[y1,r1]=profile[i];
+      appendSurface(vertices,48,2,(u,v)=>{
+        const angle=u*TAU,s=Math.sin(angle),c=Math.cos(angle);
+        const radius=mix(r0,r1,v)*(1+.025*Math.sin(angle*5+.66));
+        return [Math.sign(s)*Math.abs(s)**power*radius,mix(y0,y1,v),Math.sign(c)*Math.abs(c)**power*radius];
+      });
+    }
+    return mesh(vertices);
+  });
+  const fungusSpringDetail=bakeCourseModel(part=>{
+    for (let i=0;i<27;i++) {
+      const a=i*TAU/27,u=Math.cos(a),v=Math.sin(a);
+      part(i%3 ? '#d3a9a0' : '#e9c3a8',material.wood,u*.272,-.458,v*.272,.288,.121,
+        .012+(i%2)*.006,{yaw:-a,roll:.32});
+    }
+    for (let i=0;i<12;i++) {
+      const a=i*2.399,r=.251+(i%3)*.053;
+      const width=.033+(i%4)*.015;
+      part('#ffe2ba',material.enamel,Math.cos(a)*r,.007,Math.sin(a)*r,width,.014,width*.85,{ring:sceneryCircle});
+      if (i%3===0) {
+        part('#f3abb7',material.enamel,Math.cos(a)*r,.014,Math.sin(a)*r,width*.64,.014,width*.53,{ring:sceneryCircle});
+      }
+    }
+  });
+  const fungusStoneHardware=bakeCourseModel(part=>{
+    for (const side of [-1,1]) {
+      part('#5c8174',material.powder,side*.392,-.432,.03,.21,.22,.75,{ring:sceneryRock});
+      part('#768d76',material.powder,side*.401,-.25,-.09,.191,.14,.60,{ring:sceneryRock});
+      for (let i=0;i<5;i++) {
+        const v=i*.173-.314,u=side*(.415-.022*(i%2));
+        part('#91bd9a',material.powder,u,-.014,v,.069,.066,.089,{ring:sceneryRock});
+        if (i%2===0) {
+          part('#b2dfa5',material.enamel,u+side*.017,.05,v+.032,.041,.13,.045,{ring:sceneryHex,profile:sceneryCrystal,roll:side*.25});
+          part('#9dcf9d',material.enamel,u-side*.017,.02,v+.057,.032,.10,.032,{ring:sceneryHex,profile:sceneryCrystal,roll:-side*.22});
+        }
+      }
+    }
+  });
   function drawMushroomDeck(draw,p,y,top,base,below) {
     const {w,d}=p;
     if (p.kind==='spring') {
-      const cap=p.radius ? roundDeck : slab;
-      draw(roundDeck,0,y-1.04,0,w*.26,1.68,d*.24,below,0,1,0,material.wood);
-      draw(cap,0,y-.535,0,w*.86,.69,d*.86,'#ca9a8a',0,1,0,material.wood,finishEffect.gills);
-      draw(cap,0,y-.12,0,w,.24,d,top,0,1,0,material.powder,finishEffect.gills);
-      for (let i=0;i<7;i++) {
-        const a=i*TAU/7+.32,r=.31+(i%2)*.045;
-        draw(disk,Math.cos(a)*w*r,y+.019,Math.sin(a)*d*r,.25+(i%3)*.10,1,.28,'#ffe0bf');
-      }
+      draw(fungusStem,0,y-1.04,0,w*.30,1.65,d*.29,below,0,1,0,material.powder);
+      draw(fungusSkirt[Number(Boolean(p.radius))],0,y,0,w,1,d,base,0,1,0,material.powder,finishEffect.gills);
+      draw(p.radius ? roundDeck : slab,0,y-.108,0,w,.216,d,top,0,1,0,material.powder);
+      paintCourseModel(draw,fungusSpringDetail,y,w,d);
       arrow(draw,0,y+.035,0,'#fff0ca',1.11);
     } else {
-      draw(slab,0,y-.66,0,w*.82,.51,d*.81,below,0,1,0,material.frame,finishEffect.stone);
-      draw(slab,0,y-.31,0,w,.45,d,base,0,1,0,material.powder,finishEffect.stone);
-      draw(slab,0,y-.088,0,w,.176,d,top,0,1,0,material.powder,finishEffect.stone);
-      for (const side of [-1,1]) {
-        draw(slab,side*w*.425,y+.01,0,.07,.019,d*.71,'#aad6ac');
-        for (const end of [-1,1]) draw(ball,side*w*.385,y+.055,end*d*.315,.17,.11,.20,'#c4e8ae');
-      }
+      draw(fungusLipBox,0,y-.736,0,w*.71,.81,d*.77,below,0,1,0,material.frame,finishEffect.stone);
+      draw(fungusLipBox,0,y-.408,0,w*.98,.46,d*.905,base,0,1,0,material.powder,finishEffect.stone);
+      draw(slab,0,y-.106,0,w,.212,d,top,0,1,0,material.powder,finishEffect.stone);
+      paintCourseModel(draw,fungusStoneHardware,y,w,d);
     }
   }
+  const canyonReceiverModel=bakeCourseModel(part=>{
+    part('#454454',material.powder,0,-.59,0,.92,1.31,.93,{ring:sceneryRock,profile:sceneryCrystal,roll:.12});
+    part('#806168',material.powder,.17,-.34,-.10,.75,.87,.71,{ring:sceneryRock,profile:sceneryBevel,roll:-.20,yaw:.42});
+    part('#aa7c6f',material.powder,-.09,-.079,.054,.71,.28,.67,{ring:sceneryRock,yaw:.58});
+    for (let i=0;i<7;i++) {
+      const a=i*TAU/7;
+      part(i%2 ? '#70525e' : '#564c60',material.powder,.34*Math.cos(a),-.49+.1*Math.sin(i*2.58),
+        .33*Math.sin(a),.25,.71,.28,{ring:sceneryRock,profile:sceneryCrystal,yaw:a,roll:.17*Math.cos(a)});
+    }
+    part('#4e4a58',material.frame,0,.015,0,.57,.128,.56,{ring:sceneryCircle});
+    part('#bf845b',material.copper,0,.073,0,.506,.086,.496,{ring:sceneryCircle});
+    part('#394c60',material.frame,0,.14,0,.349,.168,.348,{ring:sceneryCircle});
+    part('#845055',material.copper,0,.26,0,.238,.320,.238,{ring:sceneryCircle});
+    for (let i=0;i<7;i++) {
+      part(i%2 ? '#dd9566' : '#a26a58',material.copper,0,.17+i*.031,0,.308,.020,.308,{ring:sceneryCircle});
+    }
+    for (let i=0;i<6;i++) {
+      const a=i*TAU/6,c=Math.cos(a),s=Math.sin(a);
+      part('#e5ae76',material.copper,c*.216,.095,s*.216,.037,.052,.037,{ring:sceneryHex});
+      part('#b37460',material.copper,c*.193,.192,s*.193,.038,.206,.038,{yaw:-a,roll:-.31});
+    }
+    part('#415e70',material.frame,0,.37,0,.264,.081,.264,{ring:sceneryCircle});
+    part('#94d9e0',material.enamel,0,.418,0,.154,.058,.154,{ring:sceneryHex});
+    part('#e1efdc',material.enamel,0,.454,0,.074,.036,.074,{ring:sceneryHex});
+  });
   function drawCanyonSpur({x,y,z,size},index) {
-    draw(slab,x,y-size*.58,z,size*.63,size*1.49,size*.95,'#45434e',index*.68,1,.13,material.frame,0,null,null,null,finishEffect.stone);
-    draw(slab,x+size*.20,y-size*.28,z-size*.11,size*.54,size*.86,size*.64,'#675052',index*.68+.45,1,-.15,material.powder,0,null,null,null,finishEffect.stone);
-    draw(roundDeck,x,y+size*.043,z,size*.54,size*.09,size*.54,'#9f664d',0,1,0,material.copper);
-    for (let i=0;i<4;i++) draw(roundDeck,x,y+size*(.12+i*.066),z,size*.28,size*.035,size*.28,i%2 ? '#a16455' : '#e6ac74',0,1,0,material.copper);
-    draw(ball,x,y+size*.36,z,size*.11,size*.095,size*.11,'#9ddfe6');
+    for (const [shape,color,finish] of canyonReceiverModel) {
+      draw(shape,x,y,z,size,size,size,color,index*.68,1,0,finish);
+    }
   }
+  const grottoCap=hatProfile([
+    [-.25,0,0],[-.25,.23,.25],[-.235,.36,.37],[-.19,.46,.47],
+    [-.10,.508,.51],[.03,.49,.49],[.23,.411,.42],[.40,.286,.30],[.479,.145,.16],[.50,0,0]
+  ],48);
+  const grottoCapDetail=bakeCourseModel(part=>{
+    for (let i=0;i<30;i++) {
+      const a=i*TAU/30,u=Math.cos(a),v=Math.sin(a);
+      part(i%2 ? '#d9a996' : '#a97684',material.wood,u*.32,-.221,v*.32,.276,.055,.018,{yaw:-a,roll:.12});
+    }
+    for (let i=0;i<12;i++) {
+      const a=i*2.399,r=.14+(i%4)*.078;
+      const y=[.476,.439,.361,.260][i%4];
+      const width=.082+(i%3)*.029;
+      part('#f8d8aa',material.enamel,Math.cos(a)*r,y,Math.sin(a)*r,width,.026,width*.84,{ring:sceneryCircle});
+    }
+  });
+  const grottoBaseGrowth=bakeCourseModel(part=>{
+    part('#44545a',material.powder,0,-.30,0,1.32,.40,1.24,{ring:sceneryRock,profile:sceneryCrystal});
+    part('#54696a',material.powder,.08,-.22,-.10,1.35,.37,1.12,{ring:sceneryRock,yaw:.37});
+    part('#65586e',material.powder,-.11,-.219,.074,1.21,.28,1.09,{ring:sceneryRock,yaw:-.27});
+    for (let i=0;i<9;i++) {
+      const a=i*2.399,r=.28+(i%3)*.11,u=Math.cos(a)*r,v=Math.sin(a)*r;
+      const h=.21+(i%3)*.075;
+      part('#485b60',material.powder,u,-.073,v,.224,.257,.21,{ring:sceneryRock,profile:sceneryCrystal,roll:.16});
+      part(i%2 ? '#abc3b5' : '#8bbfab',material.enamel,u,h*.26,v,.095,h,.109,
+        {ring:sceneryHex,profile:sceneryCrystal,yaw:a,roll:.31});
+    }
+  });
   function drawGrottoPillar({x,y,z,size},index) {
+    const capColors=['#8f6d9d','#a5688d','#cc7e9c'];
+    for (const [shape,color,finish] of grottoBaseGrowth) {
+      draw(shape,x,y,z,size*.9,size*.9,size*.9,color,index*.70,1,0,finish);
+    }
     for (let i=0;i<3;i++) {
       const shift=i-1,h=size*(.80+i*.33),r=size*(.38+i*.09);
-      const xx=x+shift*size*.43,zz=z+Math.sin(index+i*2)*size*.26;
-      draw(roundDeck,xx,y+h*.36,zz,r*.55,h,r*.49,'#576963',.42,1,shift*.12,material.wood);
-      draw(ball,xx,y+h*.89,zz,r,h*.22,r,'#be6891',0,1,0,material.powder);
-      draw(roundDeck,xx,y+h*.82,zz,r*.94,h*.063,r*.94,'#dcae97',0,1,0,material.wood,0,null,null,null,finishEffect.gills);
-      for (let j=0;j<4;j++) {
-        const a=j*TAU/4+i*.64;
-        draw(ball,xx+Math.cos(a)*r*.25,y+h*.975,zz+Math.sin(a)*r*.25,r*.142,h*.029,r*.151,'#f9d6ae');
+      const xx=x+shift*size*.42,zz=z+Math.sin(index+i*2)*size*.26;
+      const tilt=shift*.141,yaw=index*.81+i*.36;
+      draw(fungusStem,xx,y+h*.36,zz,r*.53,h,r*.46,'#738a78',yaw,1,tilt,material.powder);
+      const topX=xx-Math.sin(tilt)*h*.43*Math.cos(yaw),topZ=zz+Math.sin(tilt)*h*.43*Math.sin(yaw);
+      const topY=y+h*.805;
+      draw(grottoCap,topX,topY,topZ,r,h*.37,r,capColors[i],yaw,1,tilt,material.powder);
+      for (const [shape,color,finish] of grottoCapDetail) {
+        draw(shape,topX,topY,topZ,r,h*.37,r,color,yaw,1,tilt,finish);
       }
     }
   }
-  // Rigid parts are baked by surface so nearby trucks can retain their smaller details.
-  const trafficTruckParts=(()=>{
-    const models={}, details={};
-    const hullProfile=[[.5,.955],[.44,1],[-.44,1],[-.5,.96]];
-    const tireProfile=[[.5,.89],[.33,1],[-.33,1],[-.5,.89]];
-    const rounded=[[-.44,-.5],[.44,-.5],[.5,-.41],[.5,.41],[.44,.5],[-.44,.5],[-.5,.41],[-.5,-.41]];
-    const wheel=Array.from({length:14},(_,i)=>[.5*Math.cos(i*TAU/14),.5*Math.sin(i*TAU/14)]);
-    function part(group,color,finish,x,y,z,w,h,d,shape='body',tilt=0) {
-      group[color] ||= {vertices:[],color,finish};
-      const {vertices}=group[color], tire=shape==='wheel';
-      const c=Math.cos(tilt),s=Math.sin(tilt);
-      const layers=(tire ? tireProfile : hullProfile).map(([height,scale])=>(tire ? wheel : rounded).map(([a,b])=>{
-        if (tire) return [x+height*w,y-a*h*scale,z+b*d*scale];
-        const insideY=height*h,insideZ=b*d*scale;
-        return [x+a*w*scale,y+insideY*c-insideZ*s,z+insideY*s+insideZ*c];
+  const trafficBodyShapes={
+    shell:{ring:[[-.41,-.5],[.41,-.5],[.5,-.40],[.5,.40],[.41,.5],[-.41,.5],[-.5,.40],[-.5,-.40]],
+      profile:[[.5,.93],[.40,1],[-.41,1],[-.5,.94]]},
+    plate:{ring:[[-.5,-.5],[.5,-.5],[.5,.5],[-.5,.5]],profile:[[.5,1],[-.5,1]]},
+    wheel:{ring:Array.from({length:18},(_,i)=>[.5*Math.cos(i*TAU/18),.5*Math.sin(i*TAU/18)]),
+      profile:[[.5,.82],[.30,1],[-.30,1],[-.5,.82]]}
+  };
+  // Paint can vary per truck while each rigid assembly shares its buffers.
+  function trafficMeshBuilder() {
+    const groups=new Map();
+    function add(color,finish,x,y,z,w,h,d,shape='shell',pitch=0,roll=0) {
+      if (!groups.has(finish)) groups.set(finish,new Map());
+      const colors=groups.get(finish);
+      if (!colors.has(color)) colors.set(color,[]);
+      const vertices=colors.get(color),{ring,profile}=trafficBodyShapes[shape];
+      const c=Math.cos(pitch),s=Math.sin(pitch),cr=Math.cos(roll),sr=Math.sin(roll);
+      const layers=profile.map(([height,scale])=>ring.map(([u,v])=>{
+        if (shape==='wheel') return [x+height*w,y-u*h*scale,z+v*d*scale];
+        const ax=u*w*scale,ay=height*h,az=v*d*scale;
+        const py=ay*c-az*s;
+        return [x+ax*cr-py*sr,y+ax*sr+py*cr,z+ay*s+az*c];
       }));
       function face(points) {
         const n=unit(cross(difference(points[1],points[0]),difference(points[2],points[0])));
         for (let i=1;i<points.length-1;i++) {
-          for (const point of [points[0],points[i],points[i+1]]) vertices.push(...point,...n);
+          for (const corner of [points[0],points[i],points[i+1]]) vertices.push(...corner,...n);
         }
       }
       face([...layers[0]].reverse());
@@ -7134,51 +7755,98 @@
         }
       }
     }
-    const enamel=material.enamel,rubber=material.rubber,steel=material.frame,glass=material.visor;
-    const body=(...args)=>part(models,...args);
-    const trim=(...args)=>part(details,...args);
-    body('#f4f7f5',enamel,0,-1.1325,0,3,2.215,9);
-    body('#fafbf5',enamel,0,-.033,0,2.88,.066,8.86);
-    body('#eff2ec',enamel,0,-1.94,-5.54,2.76,1.95,2.08);
-    body('#e0e5e6',enamel,0,-2.42,-6.30,2.67,.69,.71);
-    body('#b2bcc0',steel,0,-2.35,0,2.91,.23,8.9);
-    body('#505d6c',steel,0,-2.82,-.92,2.03,.47,11.17);
-    body('#505d6c',steel,0,-2.80,-6.62,2.81,.28,.26);
-    body('#505d6c',steel,0,-2.97,4.47,2.96,.22,.29);
-    body('#3c586e',glass,0,-1.51,-6.55,2.15,.67,.17,'body',.16);
-    body('#334654',enamel,0,-2.29,-6.671,1.35,.53,.08);
-    for (const side of [-1,1]) {
-      body('#3c586e',glass,side*1.365,-1.54,-5.89,.10,.61,.85);
-      body('#fff0bb',enamel,side*1.04,-2.43,-6.667,.53,.26,.10);
-      body('#bc4c45',enamel,side*1.19,-2.35,4.518,.42,.29,.11);
-      body('#bcc8c7',steel,side*1.465,-1.13,0,.077,.060,8.66);
-      body('#e2e8e5',enamel,side*.728,-1.19,4.495,1.36,1.87,.093);
-      for (const axle of [-5.71,2.64,3.68]) {
-        body('#2e3944',rubber,side*1.195,-3.125,axle,.55,1.13,1.13,'wheel');
-        trim('#a2afb2',steel,side*1.47,-3.125,axle,.15,.62,.62,'wheel');
-        trim('#dbe0df',enamel,side*1.553,-3.125,axle,.045,.28,.28,'wheel');
-      }
-      for (const edge of [-4.38,4.38]) {
-        trim('#abb9be',steel,side*1.434,-1.16,edge,.102,2.15,.17);
-      }
-      for (const dz of [-2.92,-1.46,1.46,2.92]) {
-        trim('#d8e0de',steel,side*1.491,-1.10,dz,.025,1.86,.031);
-      }
-      for (const dz of [-3.83,.12,3.89]) trim('#cd9951',enamel,side*1.497,-2.20,dz,.060,.10,.24);
-      trim('#202d38',steel,side*1.506,-1.46,-6.05,.36,.11,.14);
-      trim('#233544',enamel,side*1.66,-1.41,-6.07,.17,.46,.30);
-      trim('#889da8',glass,side*1.662,-1.41,-5.91,.14,.35,.036);
-      trim('#9badb2',steel,side*1.403,-1.98,-5.39,.057,.09,.27);
-      trim('#aabbbd',steel,side*.63,-1.14,4.55,.067,1.75,.058);
-      trim('#aabbbd',steel,side*.83,-1.59,4.555,.29,.079,.081);
+    function bake() {
+      return [...groups].flatMap(([finish,colors])=>
+        [...colors].map(([color,vertices])=>[mesh(vertices),color,finish]));
     }
-    for (const rib of [-3.1,-1.55,0,1.55,3.1]) trim('#dde6e4',enamel,0,.006,rib,2.52,.015,.038);
-    for (let row=0;row<4;row++) trim('#71858f',steel,0,-2.48+row*.119,-6.716,1.18,.033,.046);
-    trim('#e4e8e5',enamel,0,-1.52,-6.655,.064,.71,.037,'body',.16);
-    trim('#e5ded0',enamel,0,-2.51,4.54,.46,.18,.075);
-    trim('#d1a152',enamel,0,-2.92,4.63,.24,.12,.033);
-    const compile=group=>Object.values(group).map(({vertices,color,finish})=>[mesh(vertices),color,finish]);
-    return {body:compile(models),trim:compile(details)};
+    return {add,bake};
+  }
+  const trafficLiveries=[
+    {cab:'#de603e',trailer:'#ad5344',roof:'#f1bd9e',stripe:'#ffda89'},
+    {cab:'#278d93',trailer:'#3c858e',roof:'#bde0d6',stripe:'#a9eed2'},
+    {cab:'#345d8e',trailer:'#5379a8',roof:'#cedce9',stripe:'#aee5fa'},
+    {cab:'#d69b38',trailer:'#bb893b',roof:'#ead3aa',stripe:'#ffecab'},
+    {cab:'#835f9f',trailer:'#795985',roof:'#dfcce9',stripe:'#f6c2d0'},
+  ];
+  const trafficTruckParts=(()=>{
+    const body=trafficMeshBuilder(),trim=trafficMeshBuilder();
+    const {add:shell}=body,{add:part}=trim;
+    const {enamel,rubber,frame:steel,visor:glass,metalTread:tread}=material;
+    const metal='#a6b6bd',panel='#536575',dark='#293845',glassTint='#375973',lamp='#ffe4ad',brake='#ce554f';
+    // The full cargo roof stays at y=0 and the cab roof at y=-.965.
+    shell('trailer',enamel,0,-1.178,0,3,2.25,9);
+    shell('roof',enamel,0,-.043,0,2.97,.086,8.98,'plate');
+    shell(metal,steel,0,-2.35,0,2.94,.19,8.95);
+    shell(panel,steel,0,-2.77,-.93,2.03,.44,11.1);
+    shell('cab',enamel,0,-1.938,-5.54,2.76,1.946,2.08);
+    shell('cab',enamel,0,-2.41,-6.30,2.66,.68,.71);
+    shell(panel,steel,0,-2.78,-6.61,2.80,.28,.26);
+    shell(panel,steel,0,-2.96,4.47,2.97,.25,.30);
+    shell(glassTint,glass,0,-1.48,-6.542,2.24,.67,.168,'shell',.16);
+    shell(dark,steel,0,-2.26,-6.66,1.43,.54,.13);
+    shell(panel,steel,0,-1.21,4.505,2.82,2.16,.12);
+    shell(metal,steel,0,-2.51,4.55,.58,.20,.066);
+    for (const side of [-1,1]) {
+      shell(glassTint,glass,side*1.326,-1.51,-5.82,.118,.63,.96);
+      shell(lamp,enamel,side*1.045,-2.43,-6.66,.50,.23,.107);
+      shell(brake,enamel,side*1.19,-2.54,4.56,.42,.258,.11);
+      shell('trailer',enamel,side*.694,-1.20,4.522,1.34,1.96,.095);
+      shell('stripe',enamel,side*1.49,-.48,0,.037,.115,8.88,'plate');
+      shell('stripe',enamel,side*1.487,-1.76,0,.037,.225,8.65,'plate');
+      // A stamped guard panel hides the tank and mudguards behind the cargo wheels.
+      shell(panel,steel,side*1.123,-2.816,.31,.36,.565,3.88);
+      shell(metal,steel,side*1.236,-2.79,-4.62,.47,.221,.71);
+      shell(panel,steel,side*1.14,-2.57,3.17,.64,.22,2.35);
+      part(metal,steel,side*1.456,-.155,0,.088,.101,8.96,'plate');
+      part(metal,steel,side*1.456,-2.238,0,.088,.104,8.93,'plate');
+      part('stripe',enamel,side*.99,-.001,0,.042,.009,8.53,'plate');
+      part(panel,tread,side*.41,-.002,0,.083,.009,8.47,'plate');
+      part(dark,steel,side*1.40,-2.05,-5.72,.041,.605,1.22,'plate');
+      part('cab',enamel,side*1.414,-2.055,-5.73,.045,.536,1.14);
+      part(metal,steel,side*1.451,-1.87,-5.31,.058,.083,.237);
+      part(metal,steel,side*1.456,-2.735,-4.62,.103,.071,.67,'plate');
+      part(dark,steel,side*1.478,-1.46,-6.05,.34,.106,.131);
+      part(dark,steel,side*1.639,-1.41,-6.067,.174,.454,.267);
+      part(glassTint,glass,side*1.638,-1.42,-5.93,.138,.364,.029,'plate');
+      part(panel,steel,side*1.33,-1.066,-4.84,.106,.206,.23);
+      part(metal,steel,side*1.331,-1.013,-4.84,.117,.062,.244);
+      for (const axle of [-5.71,2.64,3.68]) {
+        shell(dark,rubber,side*1.194,-3.125,axle,.55,1.13,1.13,'wheel');
+        part(panel,steel,side*1.469,-3.125,axle,.071,.765,.765,'wheel');
+        part(metal,steel,side*1.503,-3.125,axle,.102,.611,.611,'wheel');
+        part(dark,rubber,side*1.551,-3.125,axle,.039,.386,.386,'wheel');
+        part(metal,steel,side*1.575,-3.125,axle,.056,.187,.187,'wheel');
+        for (let i=0;i<6;i++) {
+          const a=i*TAU/6;
+          part(metal,steel,side*1.579,-3.125+Math.cos(a)*.144,axle+Math.sin(a)*.144,.048,.045,.045,'plate');
+        }
+      }
+      for (const end of [-4.37,4.37]) part(metal,steel,side*1.472,-1.18,end,.081,2.03,.137);
+      for (let rib=-4;rib<=4;rib++) {
+        part('trailer',enamel,side*1.501,-1.17,rib*.89,.038,1.98,.074,'plate');
+      }
+      for (const offset of [-3.96,-1.3,1.3,3.96]) {
+        part(lamp,enamel,side*1.498,-2.197,offset,.057,.081,.208,'plate');
+      }
+      part(metal,steel,side*.43,-1.18,4.588,.079,1.78,.074);
+      part(metal,steel,side*.67,-1.62,4.604,.48,.085,.099);
+      part(panel,steel,side*.65,-1.627,4.666,.265,.051,.10);
+      for (const hinge of [-.45,-1.87]) {
+        part(metal,steel,side*1.28,hinge,4.586,.27,.108,.084);
+      }
+      for (const level of [-.24,-2.04]) {
+        part('stripe',enamel,side*.71,level,4.581,1.16,.088,.033,'plate');
+      }
+      part(lamp,enamel,side*1.20,-2.69,4.59,.194,.076,.052,'plate');
+      part(panel,steel,side*.57,-1.69,-6.641,.74,.034,.054,'plate',.16);
+    }
+    for (let row=0;row<6;row++) part(metal,steel,0,-2.477+row*.084,-6.731,1.24,.033,.028,'plate');
+    for (const rib of [-3.24,-1.62,0,1.62,3.24]) {
+      part('stripe',enamel,0,.001,rib,2.56,.013,.068,'plate');
+    }
+    part(metal,steel,0,-1.49,-6.625,.054,.66,.038,'plate',.16);
+    part('stripe',enamel,0,-2.948,4.626,1.15,.081,.045,'plate');
+    return {body:body.bake(),trim:trim.bake()};
   })();
   const trafficModelFrame=new Float32Array(16);
   trafficModelFrame[15]=1;
@@ -7191,13 +7859,16 @@
     const pivot=truckPivotHeight;
     frame[12]=x+frame[4]*pivot; frame[13]=y+(frame[5]-1)*pivot; frame[14]=z+frame[6]*pivot;
     const sx=width/3,sz=deckLength/9;
-    for (const [shape,color,finish] of trafficTruckParts.body) draw(shape,0,0,0,sx,truckWorldScale,sz,color,0,1,0,finish,0,null,frame);
+    const livery=trafficLiveries[truck.id%trafficLiveries.length];
+    for (const [shape,color,finish] of trafficTruckParts.body) {
+      draw(shape,0,0,0,sx,truckWorldScale,sz,livery[color] ?? color,0,1,0,finish,0,null,frame);
+    }
     if (detail) for (const [shape,color,finish] of trafficTruckParts.trim) {
-      draw(shape,0,0,0,sx,truckWorldScale,sz,color,0,1,0,finish,0,null,frame);
+      draw(shape,0,0,0,sx,truckWorldScale,sz,livery[color] ?? color,0,1,0,finish,0,null,frame);
     }
   }
-  const trafficLampPalette=['#ed736c','#f4c76c','#8ee39c'];
-  const trafficLampInactive=['#542f3d','#544644','#254b49'];
+  const trafficLampPalette=['#ff7766','#ffc651','#8fffc1'];
+  const trafficLampInactive=['#59333a','#554338','#315049'];
   function trafficSignalBounds(prop) {
     const side=prop.side ?? (prop.lane<=2 ? -1 : 1),s=truckWorldScale;
     const {w=1.05*s,d=.64*s,bottom=4.92*s,top=6.58*s}=prop;
@@ -7212,31 +7883,82 @@
     return (shape,u,y,v,sx,sy,sz,color,finish=material.plain,roll=0) =>
       draw(shape,x+(c*u-s*v)*scale,y*scale,z+(s*u+c*v)*scale,sx*scale,sy*scale,sz*scale,color,-heading,1,roll,finish);
   }
+  const trafficSignalTrim=(()=>{
+    const assembly=trafficMeshBuilder(),{add:part}=assembly;
+    const steel=material.frame,alloy='#899ba0',dark='#283642';
+    // The hoods and hardware fit in the visible front of the collision housing.
+    for (let i=-1;i<=1;i++) {
+      const y=i*.486;
+      part(alloy,steel,0,y,.115,.59,.44,.115);
+      part(dark,steel,0,y+.210,.218,.625,.075,.199,'shell',.14);
+      for (const side of [-1,1]) part(dark,steel,side*.213,y+.127,.219,.199,.066,.176,'plate',.16);
+    }
+    for (const side of [-1,1]) {
+      part(alloy,steel,side*.408,0,.235,.057,1.40,.071,'plate');
+      for (const y of [-.679,.679]) part(alloy,steel,side*.402,y,.281,.091,.052,.034,'plate');
+    }
+    part(alloy,steel,0,-.697,-.327,.38,.105,.047,'plate');
+    part(alloy,steel,0,.691,-.327,.38,.105,.047,'plate');
+    return assembly.bake();
+  })();
   function drawTrafficSignal(prop,time) {
     const part=trafficRoadsidePainter(prop),s=truckWorldScale,detail=trafficRoadsidePainter(prop,s);
     const [head,mast,arm]=trafficSignalBounds(prop);
     const mode=((time+(prop.phase ?? ((prop.distance ?? 0)*.07)))%9+9)%9;
     const active=mode<3.55 ? 0 : mode<7.85 ? 2 : 1;
-    detail(slab,mast.x/s,.126,0,.59,.25,.53,'#3d4950',material.frame);
-    part(slab,mast.x,mast.y,0,mast.w,mast.h,mast.d,'#74868a',material.frame);
-    part(slab,arm.x,arm.y,0,arm.w,arm.h,arm.d,'#677b80',material.frame);
-    part(slab,0,head.y,0,head.w,head.h,head.d,'#29323b',material.frame);
-    detail(slab,0,head.y/s,.34,head.w/s*.82,head.h/s*.89,.092,'#3e4b50',material.rubber);
+    const steel=material.frame;
+    detail(slab,mast.x/s,.076,0,.70,.151,.65,'#545865',material.powder);
+    detail(slab,mast.x/s,.246,0,.43,.237,.40,'#697b86',steel);
+    part(slab,mast.x,mast.y,0,mast.w,mast.h,mast.d,'#83959f',steel);
+    part(slab,arm.x,arm.y,0,arm.w,arm.h,arm.d,'#73868f',steel);
+    detail(slab,mast.x/s,arm.y/s,0,.321,.339,.333,'#9caeb4',steel);
+    detail(slab,mast.x/s,.97,.125,.189,.376,.048,'#a4afb3',steel);
+    part(slab,0,head.y,0,head.w,head.h,head.d*.66,'#293742',steel);
+    for (const [shape,color,finish] of trafficSignalTrim) {
+      detail(shape,0,head.y/s,0,1,1,1,color,finish);
+    }
     for (let i=0;i<3;i++) {
-      const y=head.y/s+.485-i*.485;
-      detail(slab,0,y+.167,.372,.53,.092,.22,'#2c353b',material.frame);
-      detail(ball,0,y,.405,.36,.36,.13,i===active ? trafficLampPalette[i] : trafficLampInactive[i],material.enamel);
-      if (i===active) detail(ball,-.079,y+.070,.462,.075,.071,.034,'#fff4d9',material.enamel);
+      const y=head.y/s+.486-i*.486;
+      const lit=i===active;
+      detail(ball,0,y,.184,.405,.405,.118,'#26343a',steel);
+      detail(ball,0,y,.232,.324,.324,.152,lit ? trafficLampPalette[i] : trafficLampInactive[i],material.visor);
+      if (lit) {
+        detail(ball,-.067,y+.066,.306,.105,.072,.026,'#fff5d2',material.enamel);
+        detail(slab,0,y-.128,.265,.17,.031,.020,'#fff1cf',material.enamel);
+      }
     }
   }
+  const trafficStreetLamps=[-1,1].map(side=>{
+    const assembly=trafficMeshBuilder(),{add:part}=assembly;
+    const {frame:steel,enamel,powder}=material;
+    const dark='#475765',alloy='#83969f',cap='#a2b2b5',lamp='#ffe3a5';
+    part(dark,powder,0,.092,0,.69,.18,.66);
+    part(cap,steel,0,.28,0,.36,.232,.36);
+    part(alloy,steel,0,3.15,0,.218,6.1,.218);
+    part(cap,steel,0,4.98,0,.27,.24,.27);
+    part(cap,steel,0,6.15,0,.267,.34,.267);
+    part(alloy,steel,-side*.31,6.47,0,.219,1.063,.207,'shell',0,side*.66);
+    part(alloy,steel,-side*.89,6.82,0,.883,.207,.189);
+    part(cap,steel,-side*1.306,6.842,0,.25,.269,.248);
+    part(dark,steel,-side*1.69,6.83,0,.884,.33,.52);
+    part(cap,steel,-side*1.74,6.925,0,.795,.12,.482);
+    part(dark,steel,-side*1.74,6.66,0,.74,.10,.429);
+    part(lamp,enamel,-side*1.74,6.60,0,.64,.058,.358);
+    for (const u of [-.22,0,.22]) {
+      part(cap,steel,-side*1.74+u,6.57,0,.033,.027,.388,'plate');
+    }
+    part(dark,steel,0,1.23,.112,.148,.392,.045);
+    part(cap,steel,.021,1.24,.139,.036,.068,.025,'plate');
+    for (const u of [-.205,.205]) for (const v of [-.217,.217]) {
+      part(cap,steel,u,.196,v,.077,.034,.077,'plate');
+    }
+    return assembly.bake();
+  });
   function drawTrafficLamp(prop) {
-    const part=trafficRoadsidePainter(prop,truckWorldScale),side=prop.side ?? 1;
-    part(slab,0,.13,0,.69,.25,.66,'#39434f',material.frame);
-    part(slab,0,3.23,0,.24,6.42,.24,'#647682',material.frame);
-    part(slab,-side*.27,6.43,0,.19,1.16,.19,'#677b86',material.frame,-side*.46);
-    part(slab,-side*1.10,6.99,0,1.56,.18,.19,'#70818a',material.frame);
-    part(slab,-side*1.91,6.94,0,.95,.30,.55,'#46545e',material.frame);
-    part(slab,-side*1.92,6.79,0,.74,.072,.41,'#ffe4a4',material.enamel);
+    const part=trafficRoadsidePainter(prop,truckWorldScale);
+    for (const [shape,color,finish] of trafficStreetLamps[prop.side===-1 ? 0 : 1]) {
+      part(shape,0,0,0,1,1,1,color,finish);
+    }
   }
   function drawCourseScenery(map,time,inView=()=>true) {
     const {dials=[],shelves=[],chambers=[],spurs=[],pillars=[]}=map.scenery ?? {};
@@ -7257,6 +7979,41 @@
     }
   }
 
+  const startBanner=(()=>{
+    const vertices=[];
+    const cloth=(u,v)=>[u-.5,(v-.5)*(1-.28*u),Math.sin(u*7.6)*(.03+.075*u)];
+    appendSurface(vertices,14,5,cloth);
+    appendSurface(vertices,14,5,cloth,true);
+    return mesh(vertices);
+  })();
+  const crumbleSeams=levelBoxParts([
+    [-.17,.027,-.15,.021,.012,.234,.66],[.038,.027,-.037,.021,.012,.29,-.39],
+    [-.025,.027,.156,.021,.012,.22,.63],[.137,.027,.12,.021,.012,.24,1.10],
+    [-.18,.027,.25,.021,.012,.14,1.01]
+  ]);
+  const iceCrystals=levelBoxParts(Array.from({length:7},(_,i)=>[
+    .30*Math.sin(i*2.4),.033,.29*Math.cos(i*1.9),.010,.011,.16+.06*(i%3),-.58+.21*(i%3)
+  ]));
+  const mudPool=geometryPrism(Array.from({length:32},(_,i)=>{
+    const a=i*TAU/32,r=.46+.032*Math.cos(a*3)+.025*Math.sin(a*7);
+    return [Math.cos(a)*r,Math.sin(a)*r];
+  }),[[.5,.97],[.12,1],[-.5,.86]]);
+  const deckBlinkLights=levelBoxParts([-1,1].flatMap(side=>[-1,0,1].flatMap(i=>[
+    [i*.25,.018,side*.429,.126,.033,.025],[side*.429,.019,i*.25,.026,.033,.126]
+  ])));
+  function drawStartMarkers(draw,p,y) {
+    const {w}=p,z=-3.78;
+    checkers(draw,0,y+.041,-3.9,25,2,.5);
+    for (const side of [-1,1]) {
+      const u=side*w*.427;
+      draw(levelDeckShell,u,y+.074,z,.54,.148,.61,INK,0,1,0,material.frame);
+      draw(roundDeck,u,y+.29,z,.31,.45,.31,'#af8768',0,1,0,material.copper);
+      draw(roundDeck,u,y+1.07,z,.114,1.94,.114,CREAM,0,1,0,material.enamel);
+      draw(ball,u,y+2.08,z,.34,.30,.34,YELLOW,0,1,0,material.enamel);
+      for (const h of [1.48,1.94]) draw(roundDeck,u,y+h,z,.164,.063,.164,'#ab794c',0,1,0,material.copper);
+      draw(startBanner,u-side*.68,y+1.71,z,1.36,.54,1,HOT,side===1 ? Math.PI : 0,1,0,material.fabric);
+    }
+  }
   function drawPlatform(p) {
     if (p===spinnerDeck) { drawSpinnerArena(); return; }
     const palette=coursePaint[p.theme] ?? paint;
@@ -7265,17 +8022,8 @@
     if (p.spin) { drawSpinner(p,top,base,below); return; }
     const draw=platformPainter(p);
     if (!solid(p)) {
-      if (p.radius) {
-        for (let i=0;i<8;i++) {
-          const a=i*TAU/8,r=p.radius*.90;
-          draw(box,Math.cos(a)*r,y-.06,Math.sin(a)*r,.56,.11,.16,palette[p.lane][3],-a,.52);
-        }
-        return;
-      }
-      for (const side of [-1,1]) {
-        draw(box,x+side*w*.42,y-.06,z,.12,.13,d*.65,base,0,.42);
-        draw(box,x,y-.06,z+side*d*.42,w*.65,.13,.12,base,0,.42);
-      }
+      const hint=palette[p.lane][3] ?? base;
+      draw(p.radius ? deckFineRing : deckBlinkLights,0,y-.049,0,w*.968,1,d*.968,hint,0,.52);
       return;
     }
     const shaking=p.breakAt ? (reduced ? 0 : Math.sin(raceTime*75)*.055) : 0;
@@ -7286,63 +8034,71 @@
     else if (p.theme==='magnet') drawMagnetDeck(draw,p,yy,top,base,below);
     else if (p.theme==='fungi') drawMushroomDeck(draw,p,yy,top,base,below);
     else {
-      const deck=p.radius ? roundDeck : slab;
-      draw(deck,x,yy-.58,z,w*.83,.66,d*.83,below,0,1,0,material.frame);
-      draw(deck,x,yy-.37,z,w,.34,d,base,0,1,0,p.theme==='clockwork' ? material.copper : material.enamel);
       const surface=p.kind==='ice' ? '#a6edff' : warning ? '#fff4c1' : p.breakAt ? '#f9ad88' : top;
       const grip=p.kind==='ice' ? material.ice : p.kind==='crumble' ? material.powder : p.theme==='clockwork' ? material.metalTread : material.grip;
-      draw(deck,x,yy-.10,z,w,.20,d,surface,0,1,0,grip);
-      if (p.theme==='clockwork') drawClockMarks(draw,p,yy,surface,below,grip);
-      else for (const side of [-1,1]) {
-        draw(box,x+side*w*.386,yy+.011,z,.095,.018,d*.77,CREAM,0,.66);
-      }
+      if (p.theme==='clockwork') drawClockDeck(draw,p,yy,surface,base,below,grip);
+      else drawLevelDeck(draw,p,yy,surface,base,below,grip);
     }
-    if (p.kind==='start') {
-      checkers(draw,x,yy+.018,z-3.9,25,2,.50);
-      for (const side of [-1,1]) {
-        draw(box,x+side*w*.427,yy+1,z-3.78,.12,2,.12,CREAM);
-        draw(ball,x+side*w*.427,yy+2.05,z-3.78,.31,.31,.31,HOT);
-        draw(slab,x+side*(w*.427-.67),yy+1.7,z-3.78,1.32,.52,.13,HOT,0,1,0,material.fabric);
-      }
-    }
-    if (p.kind==='finish') checkers(draw,0,y+.024,-1.21,16,2,.36);
+    if (p.kind==='start') drawStartMarkers(draw,p,yy);
+    if (p.kind==='finish') checkers(draw,0,y+.046,-1.21,16,2,.36);
     if (p.kind==='moving') {
       for (const side of [-1,1]) {
         const offset=side*(w*.25);
         arrow(draw,x+offset,yy+.021,z,CREAM,.93,p.motion[0] ? -side*Math.PI/2 : (side>0 ? 0 : Math.PI));
-        draw(slab,x+offset,yy-.34,z+d*.488,.50,.15,.09,YELLOW);
+        draw(levelDeckShell,offset,yy-.29,d*.485,.77,.23,.14,INK,0,1,0,material.frame);
+        draw(levelDeckShell,offset,yy-.29,d*.498,.58,.096,.126,'#ffd268',0,1,0,material.enamel);
+        draw(roundDeck,offset,yy-.63,d*.30,.45,.31,.45,base,0,1,0,material.copper);
       }
     } else if (p.kind==='crumble') {
-      for (let j=-2;j<=2;j++) draw(box,x+j*.32,yy+.016,z+Math.sin(j*2)*.22,.078,.025,.59,p.breakAt ? HOT : '#8864a2',j*.54);
+      draw(crumbleSeams,0,yy,0,w,1,d,p.breakAt ? HOT : '#78688c',0,1,0,material.powder);
     } else if (p.kind==='spring') {
       if (p.theme==='fungi') return;
-      draw(slab,x,yy+.023,z,w*.70,.05,d*.70,INK);
-      draw(slab,x,yy+.06,z,w*.64,.075,d*.63,'#a5fa77',0,1,0,material.rubber);
+      draw(levelDeckShell,x,yy+.021,z,w*.74,.045,d*.72,INK,0,1,0,material.frame);
+      draw(levelDeckShell,x,yy+.049,z,w*.696,.045,d*.68,'#e9d276',0,1,0,material.copper);
+      draw(levelDeckShell,x,yy+.070,z,w*.65,.053,d*.643,'#9cea72',0,1,0,material.rubber);
+      for (const side of [-1,1]) {
+        draw(levelDeckShell,side*w*.29,yy+.084,0,.15,.030,d*.51,'#539057',0,1,0,material.metalTread);
+      }
       for (let j=-1;j<=1;j++) arrow(draw,x+j*.68,yy+.105,z,INK,1.13);
     } else if (p.kind==='belt') {
-      draw(slab,0,y+.019,0,w*.78,.046,d*.74,'#2f3963',0,1,0,material.rubber);
+      draw(levelDeckShell,0,y+.018,0,w*.84,.048,d*.80,'#35465f',0,1,0,material.metalTread);
+      draw(levelDeckShell,0,y+.033,0,w*.76,.044,d*.736,'#354368',0,1,0,material.rubber);
       const direction=Math.sign(beltSpeed(p));
       const span=w*.58, moving=raceTime*direction*1.9;
-      for (let i=0;i<5;i++) {
-        const u=((moving+i*span/5)%span+span)%span-span/2;
-        draw(box,u,y+.049,0,.13,.019,d*.58,'#6179ae');
+      for (let i=0;i<6;i++) {
+        const u=((moving+i*span/6)%span+span)%span-span/2;
+        draw(levelDeckShell,u,y+.055,0,.15,.022,d*.59,'#718fb1',0,1,0,material.rubber);
       }
-      for (const side of [-1,1]) arrow(draw,0,y+.058,side*d*.235,YELLOW,.88,-direction*Math.PI/2);
+      for (const side of [-1,1]) {
+        draw(levelDeckShell,side*w*.387,y+.055,0,.105,.052,d*.70,'#dcb065',0,1,0,material.copper);
+        arrow(draw,0,y+.071,side*d*.235,YELLOW,.88,-direction*Math.PI/2);
+      }
     } else if (p.kind==='ice') {
-      draw(slab,0,y+.014,0,w*.71,.035,d*.71,'#bff4ff',0,1,0,material.ice);
-      for (let i=0;i<4;i++) draw(box,(i-1.5)*.64,y+.037,Math.sin(i*1.7)*.72,.055,.015,d*.42,'#effaff',-.53);
+      draw(levelDeckShell,0,y+.016,0,w*.88,.036,d*.84,'#7eb6d7',0,1,0,material.enamel);
+      draw(levelDeckShell,0,y+.024,0,w*.80,.043,d*.78,'#beeefa',0,1,0,material.ice);
+      draw(iceCrystals,0,y+.021,0,w,1,d,'#f0fbff',0,.78);
     } else if (p.kind==='mud') {
-      draw(slab,0,y+.024,0,w*.58,.056,d*.74,'#894c6e',0,1,0,material.mud);
-      for (let i=0;i<5;i++) draw(disk,Math.sin(i*2.3)*w*.145,y+.056,Math.cos(i*1.65)*d*.23,.65+(i%3)*.18,1,.42,'#b8758a');
+      draw(mudPool,0,y+.021,0,w*.85,.052,d*.87,'#794c68',0,1,0,material.mud);
+      draw(mudPool,-w*.021,y+.038,d*.05,w*.57,.031,d*.66,'#a66b7e',.25,1,0,material.mud);
+      for (let i=0;i<5;i++) {
+        const u=Math.sin(i*2.3)*w*.245,v=Math.cos(i*1.65)*d*.23;
+        draw(mudPool,u,y+.024,v,.31+(i%3)*.18,.034,.26,i%2 ? '#bf8591' : '#8e5d75',i*.4,1,0,material.mud);
+      }
     } else if (p.kind==='blink') {
-      for (const side of bumperSides) draw(slab,side*w*.33,y+.022,0,.21,.048,d*.65,warning ? HOT : CREAM);
-      draw(disk,0,y+.04,0,1.33,1,1.33,warning ? HOT : '#7a50c3');
+      const lamp=warning ? HOT : '#d8b0ff';
+      draw(p.radius ? deckFineRing : deckBlinkLights,0,y+.012,0,w*.968,1,d*.968,lamp,0,1,0,material.enamel);
+      draw(roundDeck,0,y+.013,0,1.60,.048,1.60,'#5a4c84',0,1,0,material.metalTread);
+      draw(deckRing,0,y+.039,0,1.49,1,1.49,lamp,0,1,0,material.enamel);
+      draw(disk,0,y+.040,0,.68,1,.68,lamp);
     } else if (p.kind==='lift' && p.tidePhase===undefined) {
       const offset=y-p.y0;
-      draw(slab,0,p.y0-1.29+offset*.28,0,w*.64,.32,d*.66,'#43649a',0,1,0,material.frame);
+      draw(levelDeckShell,0,p.y0-1.25+offset*.28,0,w*.72,.32,d*.72,'#385878',0,1,0,material.frame);
+      draw(levelDeckShell,0,p.y0-1.12+offset*.28,0,w*.60,.13,d*.58,'#8daaba',0,1,0,material.metalTread);
       for (const side of bumperSides) {
-        draw(box,side*w*.28,p.y0-.91+offset*.62,0,.23,Math.max(.23,.68+offset*.72),.24,YELLOW);
-        draw(ball,side*w*.31,y+.11,d*.20,.26,.27,.27,YELLOW);
+        draw(roundDeck,side*w*.265,p.y0-1.01+offset*.36,0,.49,Math.max(.23,.53+offset*.27),.49,'#b77350',0,1,0,material.copper);
+        draw(roundDeck,side*w*.265,p.y0-.81+offset*.60,0,.28,Math.max(.18,.78+offset*.76),.28,'#f3cf86',0,1,0,material.metalTread);
+        draw(levelDeckShell,side*w*.335,y+.025,d*.24,.52,.092,.26,INK,0,1,0,material.frame);
+        draw(levelDeckShell,side*w*.335,y+.072,d*.24,.36,.039,.18,'#ffe287',0,1,0,material.enamel);
       }
       arrow(draw,0,y+.029,0,base,1.17);
     } else if (p.next.length && !trapKinds.has(p.kind) && p.kind!=='start') {
@@ -7356,73 +8112,57 @@
   }
   function drawFixture(p) {
     const draw=platformPainter(p,material.enamel);
-    const {y,w}=p,x=0,z=0;
+    const {y,w}=p;
     if (p.kind==='gate' || p.kind==='finish') arch(draw,p,p.kind==='finish');
     else if (p.kind==='sweep') {
       const o=obstacle(p,raceTime);
-      draw(slab,x,y+.38,z,.67,.76,.67,INK);
-      draw(ball,x,y+.85,z,.53,.48,.53,YELLOW);
-      rail(draw,x,y+o.height,z,o.reach*2,-o.angle);
+      paintFixtureModel(draw,fixtureModels.bearing,0,y,0);
+      rail(draw,0,y+o.height,0,o.reach*2,-o.angle);
     } else if (p.kind==='punch') {
       const o=obstacle(p,raceTime);
-      draw(slab,o.x,y+.052,o.z,2.40,.11,2.16,INK);
-      draw(slab,o.x,y+.115,o.z,2.10,.15,1.96,o.lift>.1 ? HOT : YELLOW);
-      draw(slab,o.x,y+.17+o.lift*.62,o.z,1.51,.26+o.lift*1.24,1.49,HOT);
-      draw(slab,o.x,y+.34+o.lift*1.24,o.z,1.82,.22,1.80,CREAM);
-      draw(slab,o.x,y+.46+o.lift*1.24,o.z,1.14,.05,1.12,HOT);
+      const capY=y+.34+o.lift*1.24;
+      paintFixtureModel(draw,fixtureModels.punchSocket,o.x,y,o.z);
+      draw(slab,o.x,y+.17+o.lift*.62,o.z,1.48,.26+o.lift*1.24,1.46,'#50627d',0,1,0,material.metalTread);
+      if (o.lift>.15) for (const side of [-1,1]) {
+        draw(slab,o.x,y+.23+o.lift*.65,o.z+side*.731,.40,.22+o.lift*.93,.036,'#d9e9dd',0,1,0,material.zipperMetal);
+        draw(slab,o.x+side*.46,y+.24+o.lift*.64,o.z, .13,.20+o.lift*.97,1.48,'#ad774d',0,1,0,material.copper);
+      }
+      for (const side of [-1,1]) draw(slab,o.x,y+.197,o.z+side*.961,1.44,.075,.078,
+        o.lift>.1 ? '#ff7a4c' : '#f8da8a',0,1,0,material.visor);
+      paintFixtureModel(draw,fixtureModels.punchCap,o.x,capY,o.z);
     } else if (p.kind==='shutter') {
       const o=obstacle(p,raceTime);
-      for (const side of [-1,1]) {
-        draw(slab,side*(w*.47),y+.95,o.z,.24,1.9,.32,INK);
-        draw(ball,side*(w*.47),y+2,o.z,.36,.34,.36,YELLOW);
-      }
-      draw(slab,0,y+1.82,o.z,w*.95,.21,.44,'#57658e');
-      draw(slab,o.x,y+.88,o.z,1.88,1.43,.49,'#f59b45');
-      draw(slab,o.x,y+.88,o.z+.254,1.65,1.13,.06,'#ffca51');
-      for (let i=-1;i<=1;i++) draw(box,o.x+i*.45,y+.88,o.z+.293,.18,.69,.025,INK,0,1,-.46);
+      for (const side of [-1,1]) paintFixtureModel(draw,fixtureModels.post,side*w*.466,y,o.z,.42,1.94,.54);
+      paintFixtureModel(draw,fixtureModels.girder,0,y+1.82,o.z,w*.95,.24,.44);
+      draw(slab,o.x,y+1.683,o.z,.96,.205,.32,'#566981',0,1,0,material.frame);
+      paintFixtureModel(draw,fixtureModels.shutter,o.x,y+.88,o.z);
     } else if (p.kind==='pendulum') {
       const o=obstacle(p,raceTime);
       const pivot=3.56;
-      for (const side of [-1,1]) {
-        draw(slab,side*w*.433,y+1.72,o.z,.27,3.44,.36,'#54678e');
-        draw(slab,side*w*.433,y+.10,o.z,.56,.2,.69,INK);
-      }
-      draw(slab,0,y+pivot,o.z,w*.93,.23,.52,'#475c8e');
-      draw(ball,0,y+pivot,o.z,.47,.47,.48,YELLOW);
-      if (p.theme==='fungi') {
-        draw(slab,o.x/2,y+(pivot+o.y)/2,o.z,.29,2.88,.28,'#805d65',0,1,o.angle,material.wood);
-        draw(ball,o.x,y+o.y,o.z,1.57,1.57,1.57,'#926e78',0,1,0,material.wood);
-        draw(ball,o.x-.23,y+o.y+.31,o.z+.41,.38,.28,.31,'#b5b98a');
-      } else {
-        draw(box,o.x/2,y+(pivot+o.y)/2,o.z,.13,2.88,.14,INK,0,1,o.angle);
-        draw(ball,o.x,y+o.y,o.z,1.57,1.57,1.57,'#ef655f');
-        draw(ball,o.x,y+o.y,o.z,1.60,.47,1.60,YELLOW);
-      }
+      for (const side of [-1,1]) paintFixtureModel(draw,fixtureModels.post,side*w*.433,y,o.z,.56,3.45,.69);
+      paintFixtureModel(draw,fixtureModels.girder,0,y+pivot,o.z,w*.93,.23,.52);
+      paintFixtureModel(draw,fixtureModels.pulley,0,y+pivot,o.z);
+      paintFixtureModel(draw,fixtureModels.hangingRod,o.x/2,y+(pivot+o.y)/2,o.z,1,1,1,0,o.angle);
+      paintFixtureModel(draw,p.theme==='fungi' ? fixtureModels.sporeWeight : fixtureModels.hangingWeight,o.x,y+o.y,o.z);
     } else if (p.kind==='bumper') {
-      for (const side of bumperSides) {
-        const u=side*w*.29,v=side*.58;
-        draw(slab,u,y+.091,v,1.58,.18,1.57,INK,0,1,0,material.rubber);
-        draw(ball,u,y+.53,v,1.40,1.03,1.40,'#ff719b');
-        draw(ball,u,y+.73,v,1.31,.31,1.31,YELLOW);
-      }
+      for (const side of bumperSides) paintFixtureModel(draw,fixtureModels.bumper,side*w*.29,y,side*.58);
     } else if (p.kind==='hurdles') {
       for (const side of bumperSides) {
         const u=side*w*.21,v=side*p.d*.18;
-        for (const leg of bumperSides) draw(box,u+leg*w*.194,y+.22,v,.19,.45,.28,INK);
-        draw(slab,u,y+.47,v,w*.455,.17,.23,YELLOW);
-        draw(box,u,y+.48,v+.125,w*.15,.16,.024,HOT);
+        for (const leg of bumperSides) paintFixtureModel(draw,fixtureModels.post,u+leg*w*.194,y,v,.24,.45,.53);
+        paintFixtureModel(draw,fixtureModels.hurdleBeam,u,y+.47,v,w*.455);
       }
     } else if (p.kind==='wind') {
       if (p.theme==='magnet') { drawMagnetField(draw,p,raceTime); return; }
       const side=windSide(p),strength=gust(p,raceTime);
-      const u=-side*w*.42;
-      draw(slab,u,y+.16,0,.74,.32,1.52,INK);
-      draw(slab,u,y+.86,0,.34,1.24,1.64,'#3a719b');
-      draw(ball,u+side*.20,y+.89,0,.32,1.04,1.21,'#243a74');
-      draw(ball,u+side*.38,y+.89,0,.24,.33,.33,YELLOW);
-      for (let i=0;i<5;i++) {
+      const u=-side*w*.42,angle=side*Math.PI/2;
+      paintFixtureModel(draw,fixtureModels.fanMount,u,y+.88,0,1,.985,1,angle);
+      paintFixtureModel(draw,fixtureModels.fanRotor,u,y+.88,0,1,1,1,angle,reduced ? 0 : raceTime*10.4+p.r);
+      if (!reduced) for (let i=0;i<5;i++) {
         const flow=(raceTime*1.75+i*.21)%1;
-        draw(ball,u+side*flow*w*.83,y+.68+Math.sin(i*2.2)*.35,Math.cos(i*1.82)*.70,.36+.48*strength,.12,.17,CREAM,0,.26+strength*.71);
+        const fanSpread=.42+flow*.34,z=Math.cos(i*1.82)*fanSpread;
+        draw(ball,u+side*(.41+flow*w*.76),y+.87+Math.sin(i*2.2)*fanSpread,z,
+          .34+.52*strength,.065,.12,'#eafbf6',0,.18+strength*.68);
       }
     }
   }
@@ -7741,11 +8481,51 @@
     gl.uniform4f(uniform.shadowBounds,0,0,0,0);
     if (sceneOpacity===1) gl.depthMask(true);
   }
+  const cloudSculptures=[0,.84,2.19].map(phase=>{
+    const columns=40,rows=20,stride=columns+1,grid=[],vertices=[];
+    const lobes=[
+      [0,-.061,0,1.10,.19,.47],
+      [-.79,.016,-.065,.40,.205,.285],
+      [-.43,.135,.025,.46,.295,.374],
+      [.08+.10*Math.sin(phase),.183,.035*Math.cos(phase),.44,.336,.411],
+      [.51,.120+.028*Math.sin(phase),-.074,.442,.235,.379],
+      [.86,.032,.05,.34,.196,.30]
+    ].map(([x,y,z,w,h,d])=>[x,y,z,1/(w*w),1/(h*h),1/(d*d)]);
+    // The gradient of the puff density gives a continuous normal at each vertex.
+    for (let row=0;row<=rows;row++) for (let column=0;column<=columns;column++) {
+      const a=column*TAU/columns,b=row*Math.PI/rows;
+      const dx=Math.cos(a)*Math.sin(b),dy=Math.cos(b),dz=Math.sin(a)*Math.sin(b);
+      let near=0,far=1.42;
+      for (let i=0;i<16;i++) {
+        const r=(near+far)/2,x=dx*r,y=.038+dy*r,z=dz*r;
+        let density=0;
+        for (const [cx,cy,cz,ix,iy,iz] of lobes) {
+          const ox=x-cx,oy=y-cy,oz=z-cz;
+          density+=Math.exp(4.7*(1-(ox*ox*ix+oy*oy*iy+oz*oz*iz)));
+        }
+        if (density>1) near=r;
+        else far=r;
+      }
+      const r=(near+far)/2,x=dx*r,y=.038+dy*r,z=dz*r;
+      let nx=0,ny=0,nz=0;
+      for (const [cx,cy,cz,ix,iy,iz] of lobes) {
+        const ox=x-cx,oy=y-cy,oz=z-cz;
+        const weight=Math.exp(4.7*(1-(ox*ox*ix+oy*oy*iy+oz*oz*iz)));
+        nx+=weight*ox*ix;
+        ny+=weight*oy*iy;
+        nz+=weight*oz*iz;
+      }
+      grid.push([x,y,z,...unit([nx,ny,nz])]);
+    }
+    for (let row=0;row<rows;row++) for (let column=0;column<columns;column++) {
+      const a=row*stride+column,b=a+1,c=a+stride,d=c+1;
+      vertices.push(...grid[a],...grid[b],...grid[c],...grid[b],...grid[d],...grid[c]);
+    }
+    return mesh(vertices);
+  });
   function drawCloud({x,y,z,s}) {
-    draw(cloudBall,x,y,z,s*2.18,s*.49,s*1.03,'#deedf5');
-    draw(cloudBall,x+s*.29,y+s*.16,z-s*.10,s*1.19,s*.70,s*.94,WHITE);
-    draw(cloudBall,x-s*.50,y+s*.12,z+s*.06,s*1.14,s*.54,s*.88,'#f6fcff');
-    draw(cloudBall,x+s*.71,y+s*.09,z+s*.14,s*.99,s*.45,s*.69,'#f7fbf6');
+    const shape=cloudSculptures[Math.floor(Math.abs(x*13+z*7))%cloudSculptures.length];
+    draw(shape,x,y,z,s,s,s,WHITE,0,1,0,material.plain,0,null,null,null,finishEffect.cloud);
   }
 
   let width=0,height=0,hudFrame=0;
@@ -7818,6 +8598,31 @@
     [-.46,-.23],[-.24,-.49],[.21,-.42],[.48,-.19],[.42,.21],
     [.21,.47],[-.25,.41],[-.43,.17]
   ],[[.50,.79],[.24,1],[-.19,.86],[-.50,.51]]);
+  const truckViaductPier=(()=>{
+    const assembly=trafficMeshBuilder(),{add:part}=assembly;
+    const {frame:steel,powder,enamel}=material;
+    const concrete='#82919c',shade='#586775',light='#adb7b9',beam='#586d7d';
+    part(concrete,powder,0,-.96,0,21.65,.52,3.28);
+    part(light,powder,0,-1.356,0,17.20,.37,3.08);
+    part(beam,steel,0,-1.688,0,14.26,.44,2.68);
+    part(concrete,powder,0,-6.23,0,10.19,1.0,2.17);
+    part(shade,powder,0,-19.85,0,14.20,1.42,4.49);
+    for (const side of [-1,1]) {
+      const x=side*4.32;
+      part(concrete,powder,x,-10.4,0,2.55,17.7,2.6);
+      part(light,powder,x,-1.97,0,3.24,.45,2.97);
+      part(shade,powder,x,-19.06,0,3.42,1.16,3.70);
+      for (const z of [-1.28,1.28]) {
+        part(light,powder,x,z<0 ? -10.69 : -10.65,z,.20,15.78,.052,'plate');
+        part(beam,steel,x,-2.25,z,.52,.508,.108);
+        part('#ffce83',enamel,x,-2.28,z*1.055,.22,.232,.065);
+      }
+      for (const h of [-4.06,-12.92,-16.24]) {
+        part(shade,powder,x,h,0,2.6,.073,2.63,'plate');
+      }
+    }
+    return assembly.bake();
+  })();
 
   function releaseTruckRoad() {
     for (const chunk of truckRoadChunks.values()) {
@@ -7835,13 +8640,20 @@
     const {laneWidth,roadWidth}=traffic;
     const s=truckWorldScale,half=roadWidth/2,base=half-.16*s;
     const origin=traffic.roadAt(start+truckRoadChunkLength/2);
-    const asphalt=[],fascia=[],edgePaint=[],linePaint=[],tireTracks=[];
+    const asphalt=[],fascia=[],shoulders=[],edgePaint=[],linePaint=[],tireTracks=[],joints=[],railTrim=[];
     const point=(p,offset,y)=>[p.x+p.cos*offset-origin.x,y*s,p.z+p.sin*offset-origin.z];
     function face(vertices,a,b,c,d,normal=[0,1,0]) {
       for (const corner of [a,b,c,a,c,d]) vertices.push(...corner,...normal);
     }
     function ribbon(vertices,near,far,left,right,y) {
       face(vertices,point(near,left,y),point(near,right,y),point(far,right,y),point(far,left,y));
+    }
+    function edgeFace(vertices,near,far,offset,top,bottom,side) {
+      const a=point(near,offset,top),b=point(far,offset,top);
+      const c=point(far,offset,bottom),d=point(near,offset,bottom);
+      const normal=unit([side*(near.cos+far.cos),0,side*(near.sin+far.sin)]);
+      if (side<0) face(vertices,a,b,c,d,normal);
+      else face(vertices,d,c,b,a,normal);
     }
     for (let distance=start;distance<end;distance+=2*s) {
       const near=traffic.roadAt(distance),far=traffic.roadAt(distance+2*s);
@@ -7852,8 +8664,13 @@
         const normal=unit([side*(near.cos+far.cos),-.42,side*(near.sin+far.sin)]);
         if (side<0) face(fascia,a,b,c,d,normal);
         else face(fascia,d,c,b,a,normal);
+        const shoulderEdge=half-.78*s;
+        ribbon(shoulders,near,far,side<0 ? -half : shoulderEdge,side<0 ? -shoulderEdge : half,.006);
         const edge=side*(half-.35*s);
         ribbon(edgePaint,near,far,edge-.085*s,edge+.085*s,.012);
+        const metal=side*(half-.049*s);
+        edgeFace(railTrim,near,far,metal,-.19,-.32,side);
+        ribbon(railTrim,near,far,metal-.021*s,metal+.021*s,-.19);
       }
       face(fascia,point(near,base,-.71),point(near,-base,-.71),
         point(far,-base,-.71),point(far,base,-.71),[0,-1,0]);
@@ -7862,6 +8679,15 @@
           const track=lane*laneWidth+tire*s;
           ribbon(tireTracks,near,far,track-.15*s,track+.15*s,.008);
         }
+      }
+    }
+    const expansion=traffic.roadAt(start+.62*s),beyondExpansion=traffic.roadAt(start+.77*s);
+    ribbon(joints,expansion,beyondExpansion,-half+.10*s,half-.10*s,.021);
+    for (let i=0;i<8;i++) {
+      const at=start+(i*4+2)*s,near=traffic.roadAt(at),far=traffic.roadAt(at+.27*s);
+      const lampEdge=half-.21*s;
+      for (const side of [-1,1]) {
+        ribbon(edgePaint,near,far,side*lampEdge-.055*s,side*lampEdge+.055*s,.027);
       }
     }
     for (let distance=start+.8*s;distance<end;distance+=8*s) {
@@ -7874,7 +8700,7 @@
         ribbon(linePaint,middle,far,boundary-.093*s,boundary+.093*s,.017);
       }
     }
-    return {x:origin.x,z:origin.z,surfaces:[asphalt,fascia,edgePaint,linePaint,tireTracks].map(mesh)};
+    return {x:origin.x,z:origin.z,surfaces:[asphalt,fascia,shoulders,edgePaint,linePaint,tireTracks,joints,railTrim].map(mesh)};
   }
 
   function trafficSignalProps(traffic,distance) {
@@ -7887,8 +8713,9 @@
     for (let slot=Math.floor((distance/s-47)/44);slot<=Math.ceil((distance/s+120)/44);slot++) {
       const p=traffic.roadAt((slot*44+13)*s);
       if (inView(p.x,-12*s,p.z,20*s)) {
-        draw(slab,p.x,-.98*s,p.z,16*s,.93*s,3.6*s,'#74818e',-p.heading,1,0,material.frame);
-        draw(slab,p.x,-10.6*s,p.z,5*s,18.5*s,3.14*s,'#5b6875',-p.heading,1,0,material.enamel);
+        for (const [shape,color,finish] of truckViaductPier) {
+          draw(shape,p.x,0,p.z,s,s,s,color,-p.heading,1,0,finish);
+        }
       }
       for (const side of [-1,1]) {
         const variation=.5+.5*Math.sin(slot*12.17+side*9.36);
@@ -7897,6 +8724,9 @@
         if (!inView(x,-20*s,z,23*s)) continue;
         draw(truckMesa,x,(-21-variation*4)*s,z,(20+11*variation)*s,(21+7*variation)*s,(17+13*variation)*s,
           '#9d8287',slot*.73+side,1,0,material.powder,0,null,null,null,finishEffect.stone);
+        const ledge=(8.2+5.5*variation)*s;
+        draw(truckMesa,x-side*3.2*s,(-14.6-variation*3.1)*s,z+1.8*s,ledge,3.4*s,ledge,
+          '#c39a8b',slot*.73+side,1,0,material.powder,0,null,null,null,finishEffect.stone);
         const ridge=offset+side*11*s;
         draw(truckMesa,p.x+p.cos*ridge,-30*s,p.z+p.sin*ridge,22*s,(24+variation*9)*s,22*s,
           '#826c78',slot*.91,1,0,material.powder,0,null,null,null,finishEffect.stone);
@@ -7929,12 +8759,15 @@
         truckRoadChunks.set(index,chunk);
       }
       if (!inView(chunk.x,-.32*s,chunk.z,24*s)) continue;
-      const [asphalt,fascia,edges,lines,tracks]=chunk.surfaces;
-      draw(asphalt,chunk.x,0,chunk.z,1,1,1,'#464f59',0,1,0,material.powder);
-      draw(fascia,chunk.x,0,chunk.z,1,1,1,'#596776',0,1,0,material.frame);
-      draw(tracks,chunk.x,0,chunk.z,1,1,1,'#434b54',0,1,0,material.powder);
+      const [asphalt,fascia,shoulders,edges,lines,tracks,joints,trim]=chunk.surfaces;
+      draw(asphalt,chunk.x,0,chunk.z,1,1,1,'#414752',0,1,0,material.powder);
+      draw(fascia,chunk.x,0,chunk.z,1,1,1,'#657480',0,1,0,material.frame);
+      draw(shoulders,chunk.x,0,chunk.z,1,1,1,'#59656b',0,1,0,material.metalTread);
+      draw(tracks,chunk.x,0,chunk.z,1,1,1,'#3b4048',0,1,0,material.powder);
       draw(edges,chunk.x,0,chunk.z,1,1,1,'#ffcf75');
       draw(lines,chunk.x,0,chunk.z,1,1,1,'#edf0ea');
+      draw(joints,chunk.x,0,chunk.z,1,1,1,'#383e47',0,1,0,material.rubber);
+      draw(trim,chunk.x,0,chunk.z,1,1,1,'#98a9ae',0,1,0,material.frame);
     }
     for (let slot=Math.floor((distance/s-23)/22);slot<=Math.ceil((distance/s+112)/22);slot++) {
       const p=traffic.roadAt((slot*22+9)*s);
@@ -8100,7 +8933,7 @@
     for (const cloud of level.scenery?.clouds ?? (survivalView || level.theme ? [] : clouds)) {
       const {x,y,z,s}=cloud;
       if (Math.abs(y-focusY)>34 || !inView(x,y,z,s*1.53)) continue;
-      const min=[x-s*1.1,y-s*.25,z-s*.52],max=[x+s*1.22,y+s*.51,z+s*.57];
+      const min=[x-s*1.24,y-s*.27,z-s*.54],max=[x+s*1.24,y+s*.54,z+s*.54];
       const blocking=cloudTargets.some(target=>intersects(cam,target,min,max));
       cloud.opacity ??= [1,1];
       const opacity=cloud.opacity[slot]=mix(cloud.opacity[slot],blocking ? .12 : 1,1-Math.exp(-dt*12));
