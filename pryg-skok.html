@@ -21,6 +21,22 @@
   #world-sky[data-course="tide"] { --sky:radial-gradient(ellipse at 66% 12%,#fff4d3 0,transparent 39%),linear-gradient(#80bdcc,#acd9d5 57%,#d7ede0); }
   #world-sky[data-course="magnet"] { --sky:radial-gradient(ellipse at 70% 20%,#efb18f 0,transparent 47%),linear-gradient(#6d6d86,#bc8c84 59%,#e1bca1); }
   #world-sky[data-course="fungi"] { --sky:radial-gradient(ellipse at 23% 46%,#659689 0,transparent 50%),linear-gradient(#352c54,#564763 52%,#6f7d7a); }
+  #world-sky[data-course="candy"] { --sky:radial-gradient(ellipse at 71% 19%,#fff4c3 0,transparent 40%),linear-gradient(#db95bf,#eeb8ca 49%,#f5d6ba); }
+  #world-sky[data-course="observatory"] {
+    --sky:radial-gradient(circle at 14% 19%,#fff0ca 1px,transparent 2px),
+      radial-gradient(circle at 12% 26%,#d9d8fa 1px,transparent 2px),
+      radial-gradient(circle at 22% 23%,#e0d9f8 1.5px,transparent 2.5px),
+      radial-gradient(circle at 28% 30%,#a4c5ef 1px,transparent 2.5px),
+      radial-gradient(circle at 33% 11%,#fff0ca 1.5px,transparent 2.5px),
+      radial-gradient(circle at 47% 15%,#a4c5ef 1px,transparent 2.5px),
+      radial-gradient(circle at 56% 26%,#e0d9f8 1px,transparent 2px),
+      radial-gradient(circle at 64% 9%,#fff0ca 1px,transparent 2px),
+      radial-gradient(circle at 80% 32%,#a4c5ef 1px,transparent 2.5px),
+      radial-gradient(circle at 88% 22%,#e0d9f8 1.5px,transparent 2.5px),
+      radial-gradient(circle at 91% 30%,#fff0ca 1px,transparent 2px),
+      radial-gradient(circle at 76% 19%,#fbebca 0 2.2%,#d0bbd13b 2.6%,transparent 19%),
+      radial-gradient(ellipse at 20% 42%,#776b9c 0,transparent 57%),linear-gradient(#19233e,#3b4365 57%,#a88baa);
+  }
   #world-sky::before, body.mobile #world-sky.duo::after { content:""; position:absolute; inset:0; background:var(--sky); }
   body.mobile #world-sky.duo::before { top:50%; }
   body.mobile #world-sky.duo::after { bottom:50%; transform:rotate(180deg); }
@@ -1749,7 +1765,19 @@
     plum:['#786881','#514963','#343849','#efd2ef'],
     spring:['#d083a0','#a35679','#d7aa9a','#fff0bf'],
   };
-  const coursePaint={clockwork:clockworkPaint,books:booksPaint,tide:tidePaint,magnet:magnetPaint,fungi:fungiPaint};
+  const observatoryPaint={
+    gold:['#49598d','#323c68','#212742','#ecd49e'],
+    mint:['#356878','#244754','#192c45','#91ddeb'],
+    plum:['#674d8a','#423564','#27243f','#e0bbff'],
+    spring:['#496e82','#2d486b','#222944','#b9ebfa']
+  };
+  const candyPaint={
+    gold:['#f3bf8d','#c27755','#774957','#fff0ba'],
+    mint:['#9ed6c5','#599f9b','#486d85','#fbffc9'],
+    plum:['#d7abe5','#a46bb2','#74526f','#ffe7d0'],
+    spring:['#a9dead','#619889','#4c7d84','#ffebbf']
+  };
+  const coursePaint={clockwork:clockworkPaint,books:booksPaint,tide:tidePaint,magnet:magnetPaint,fungi:fungiPaint,observatory:observatoryPaint,candy:candyPaint};
   let course=[], rows=[], centers=[];
   function appendCourseRow(layout,y,descriptions,[x,z]) {
     const {course,rows,centers,headings}=layout;
@@ -1864,6 +1892,14 @@
   }
 
   const generatorProfiles=[
+    {style:'observatory',name:'Звёздная обсерватория',nameEn:'Star Observatory',headings:[-24,95,169],stride:6.23,rise:1.03,
+      mechanics:['Импульсные лучи, маятники и горка','Pulsing beams, pendulums and a chute'],
+      trunk:['plain','laser','sweep','laser','moving','pendulum','plain','laser','lift','hurdles','laser','ice'],
+      forks:[
+        [['plain','laser','moving','laser','pendulum','lift','plain'],['ice','shutter','laser','plain','laser','punch','plain']],
+        [['plain','laser','lift','moving','laser','hurdles','plain'],['laser','wind','pendulum','laser','blink','moving','plain']],
+        [['plain','laser','hurdles','moving','laser','sweep','plain'],['shutter','laser','moving','punch','ice','laser','plain']],
+      ]},
     {style:'spiral',name:'Три витка',nameEn:'Triple Spiral',headings:[9,129,251],stride:6.26,rise:1.14,
       mechanics:['Лёд, пружины, вращающиеся платформы','Ice, springs, rotating platforms'],
       trunk:['plain','lift','sweep','moving','hurdles','ice','wind','shutter','spring','pendulum','bumper','belt'],
@@ -1912,6 +1948,14 @@
         [['moving','hurdles','spring','plain','sweep','moving','plain'],['bumper','moving','pendulum','hurdles','sweep','mud','pendulum']],
         [['hurdles','moving','spring','plain','spring','moving','plain'],['shutter','pendulum','mud','hurdles','pendulum','moving','sweep']],
       ]},
+    {style:'candy',name:'Карамельная фабрика',nameEn:'Caramel Factory',headings:[-18,81,167],stride:6.21,rise:.98,
+      mechanics:['Сахарные вальцы, конвейеры, горка','Sugar rollers, conveyor belts, slide'],
+      trunk:['shutter','belt','plain','bumper','shutter','lift','belt','hurdles','moving','shutter','spring','sweep'],
+      forks:[
+        [['shutter','belt','hurdles','shutter','moving','bumper','plain'],['moving','sweep','belt','spring','shutter','lift','plain']],
+        [['bumper','shutter','belt','hurdles','shutter','moving','plain'],['belt','sweep','lift','shutter','spring','belt','plain']],
+        [['shutter','bumper','moving','shutter','belt','hurdles','plain'],['belt','shutter','lift','sweep','moving','shutter','plain']],
+      ]},
   ];
   function generatedRoute(profile,next) {
     const route=courseRoute([0,0,0]),mirror=next()<.5 ? -1 : 1;
@@ -1955,6 +1999,11 @@
           kind==='page' ? 'plain' : kind,w,d,kind==='page'];
       }));
       route.fork(to,span,...paths,{exitWidth:12,exitDrop:.60});
+      if (i===0 && (profile.style==='observatory' || profile.style==='candy')) {
+        const x=Math.sin(to*radians),z=-Math.cos(to*radians);
+        route.stretch([[x*6.5,z*6.5,.90,'slide',8,6.2],
+          [x*20,z*20,-7.2,'plain',10.2,7.2]]);
+      }
     }
     const end=heading+mirror*(next()<.5 ? -1 : 1)*mix(28,53,next());
     trunk(end,5+Math.floor(next()*3));
@@ -1990,6 +2039,32 @@
     const clear=(object,w,d,low,high)=>course.every(p=>
       Math.abs(p.x0-object.x)>p.deckRadius+w || Math.abs(p.z0-object.z)>p.deckRadius+d ||
       p.y0>object.y+high+1.3 || p.y0<object.y-low-1.3);
+    if (style==='candy') {
+      const candyVats=[];
+      for (const index of [1,...forks.map(({start,end})=>Math.floor((start+end)/2))]) {
+        const {x,z,heading}=centers[index],y=rows[index][0].y0-3.7;
+        const size=mix(7.9,10.1,next()),side=next()<.5 ? -1 : 1;
+        const offsets=[side*19,-side*19,side*27,-side*27,side*36,-side*36];
+        const vat=offsets.map(offset=>({x:x+Math.cos(heading)*offset,y,z:z+Math.sin(heading)*offset,size,heading}))
+          .find(candidate=>clear(candidate,size*.76,size*.76,size*.7,size*.85));
+        if (vat) candyVats.push(vat);
+      }
+      return {candyVats};
+    }
+    if (style==='observatory') {
+      const telescopes=[];
+      for (const r of [3,...forks.map(({start,end})=>Math.floor((start+end)/2))]) {
+        const {x,z,heading}=centers[r],y=rows[r][0].y0-3.4,size=mix(6.8,9.2,next());
+        const side=next()<.5 ? -1 : 1;
+        const candidates=[17,-17,24,-24,31,-31].map(offset=>({
+          x:x+Math.cos(heading)*offset*side,y,z:z+Math.sin(heading)*offset*side,size,
+          heading:heading+Math.sign(offset)*side*.38
+        }));
+        const telescope=candidates.find(p=>clear(p,size*.64,size*.64,3,size*.72));
+        if (telescope) telescopes.push(telescope);
+      }
+      return {telescopes};
+    }
     if (style==='books') {
       const shelves=[];
       for (const {start,end} of forks) {
@@ -2031,9 +2106,23 @@
     const drift=p=>p.motion ? length(p.motion[0],p.motion[1]) : 0;
     const bob=p=>p.tidePhase!==undefined ? 1.03 : p.kind==='lift' ? .69
       : p.spin ? p.d*.28 : p.page ? p.d*.13 : p.theme==='fungi' && p.kind==='spring' ? .21 : 0;
+    for (const p of map.slides) {
+      const q=p.slideTo,dx=q.x-p.x,dz=q.z-p.z,span=length(dx,dz);
+      const sideX=-dz/span*p.slideWidth*.44,sideZ=dx/span*p.slideWidth*.44;
+      for (let i=1;i<12;i++) {
+        const [x,y,z]=slidePose(p,i/12);
+        for (const deck of map.course) {
+          if (deck===p || deck===q || y<deck.y0-bob(deck)-2.2 || y>deck.y0+bob(deck)+1.2) continue;
+          const margin=.35+drift(deck);
+          if (onTop(deck,x,z,margin) || onTop(deck,x+sideX,z+sideZ,margin) ||
+              onTop(deck,x-sideX,z-sideZ,margin)) return false;
+        }
+      }
+    }
     for (const p of map.course) {
       if (!p.next.length && p.kind!=='finish') return false;
       for (const q of p.next) {
+        if (p.slideTo===q) continue;
         const power=p.kind==='spring' ? SPRING : JUMP;
         const rise=q.y0-p.y0;
         if (rise>power*power/(2*G)-.12) return false;
@@ -2065,6 +2154,11 @@
       const theme=profile.style==='spiral' ? undefined : profile.style;
       const map=linkForks(buildCourse(theme,waypoints),forks);
       Object.assign(map,{name:profile.name,nameEn:profile.nameEn,style:profile.style,seed,forks});
+      map.slides=map.course.filter(p=>p.kind==='slide');
+      for (const p of map.slides) {
+        p.slideTo=p.next[0];
+        p.slideWidth=5.6;
+      }
       for (const p of map.course) {
         if (theme==='magnet' && p.motion) p.motion=[.83,.22,1.18,p.motion[3]];
       }
@@ -2073,6 +2167,19 @@
     }
     const name=displayName(profile);
     throw Error(tr(`Не удалось собрать трассу для стиля «${name}».`,`Could not generate a track for ${name}.`));
+  }
+  function slideDrop(t) {
+    const slope=clamp((t-.15)/.70,0,1);
+    return slope*slope*(3-2*slope);
+  }
+  function slideLip(u,t) {
+    const edge=clamp((Math.abs(u)-.64)/.36,0,1);
+    const fade=clamp(Math.min(t-.15,.85-t)/.12,0,1);
+    return .68*fade*fade*(3-2*fade)*(1-Math.cos(edge*Math.PI*.5));
+  }
+  function slidePose(p,t) {
+    const q=p.slideTo;
+    return [mix(p.x,q.x,t),mix(p.y,q.y,slideDrop(t)),mix(p.z,q.z,t)];
   }
   const arenaColors=['#ffcf62','#83e2ac','#6bcfee','#bb9aee','#ff9aaf'];
   const arenaRadii=[10,10.8,11.6,12.4,13.2];
@@ -2120,7 +2227,9 @@
     level=map;
     $('world-sky').dataset.course=map.theme ?? '';
     if (map.theme==='magnet') gl.uniform3f(uniform.fogTint,.67,.48,.45);
+    else if (map.theme==='observatory') gl.uniform3f(uniform.fogTint,.39,.42,.64);
     else if (map.theme==='fungi') gl.uniform3f(uniform.fogTint,.33,.31,.43);
+    else if (map.theme==='candy') gl.uniform3f(uniform.fogTint,.86,.59,.64);
     else gl.uniform3f(uniform.fogTint,.76,.91,.92);
     course=map.course;
     if (!isSurvival(map)) {
@@ -2293,6 +2402,7 @@
     }
     return hit;
   }
+  const sugarRollerRadius=.62,sugarRollerHalfLength=1.12;
   function obstacle(p,t) {
     if (p.kind==='sweep') return {angle:t*(p.r%2 ? -2.05 : 2.24)+p.r, reach:p.w*.49, height:.66};
     if (p.kind==='punch') {
@@ -2303,7 +2413,13 @@
       const angle=.98*Math.sin(t*2.37+p.r*.69);
       return {x:2.86*Math.sin(angle),z:.12,y:3.56-2.86*Math.cos(angle),angle};
     }
-    if (p.kind==='shutter') return {x:Math.sin(t*2.8+p.r*.51)*(p.w*.29),z:-.24};
+    if (p.kind==='shutter') {
+      if (p.theme==='candy') {
+        const phase=t*2.03+p.r*.71,travel=p.w*.288;
+        return {x:Math.sin(phase)*travel,z:-.22,y:sugarRollerRadius+.12,speed:Math.cos(phase)*travel*2.03,roller:true};
+      }
+      return {x:Math.sin(t*2.8+p.r*.51)*(p.w*.29),z:-.24};
+    }
     return null;
   }
 
@@ -3182,7 +3298,7 @@
     Object.assign(a,{x,z,y,vx:0,vy:0,vz:0,ground,from:ground,target:null,
       stage:0,rank:0,finishTime:0,respawnAt:0,launchY:y,ghost:0,knock:0,buffer:0,impact:0,step:0,face:tile ? Math.atan2(-x,-z) : 0,squash:0,
       arenaYaw:yaw,arenaTarget:null,barHitAt:0,
-      ragdoll:null,movingContacts:new Set(), sausage:{x:0,z:0,dx:0,dz:0,vx:0,vz:0,onGround:true},
+      ragdoll:null,slide:null,movingContacts:new Set(), sausage:{x:0,z:0,dx:0,dz:0,vx:0,vz:0,onGround:true},
       zipper:{sway:0,lift:0,swaySpeed:0,liftSpeed:0},
       lane:a.id%2 ? 'plum' : 'mint',ready:initial ? (a.id%8)*.071+Math.floor((a.id-1)/8)*.104 : raceTime+.36+(a.id%5)*.06,
       speed:a.human ? 9.65 : 8.6+(a.id%7)*.23,
@@ -3281,6 +3397,13 @@
     if (!classicStylePreviews.has(style)) {
       const map=generateCourse(193,undefined,style);
       map.preview=introCourse.preview;
+      if (map.slides.length) {
+        const p=map.slides[0],q=p.slideTo,[x,y,z]=slidePose(p,.52);
+        const distance=length(q.x-p.x,q.z-p.z);
+        const fx=(q.x-p.x)/distance,fz=(q.z-p.z)/distance;
+        const sky=style==='observatory' ? [.20,.22,.37] : [.94,.72,.77];
+        map.preview={eye:[x-17*fx-16*fz,y+17,z-17*fz+16*fx],aim:[x,y,z],sky};
+      }
       classicStylePreviews.set(style,map);
     }
     return classicStylePreviews.get(style);
@@ -3971,6 +4094,72 @@
   function armCrumble(p) {
     if (p.kind==='crumble' && !p.returnAt) { p.breakAt=raceTime+.55; p.returnAt=p.breakAt+2.6; }
   }
+  function enterSlide(a,p) {
+    const q=p.slideTo,dx=q.x-p.x,dz=q.z-p.z,span=length(dx,dz);
+    const fx=dx/span,fz=dz/span;
+    const along=(a.x-p.x)*fx+(a.z-p.z)*fz;
+    const across=-(a.x-p.x)*fz+(a.z-p.z)*fx;
+    const speed=clamp(a.vx*fx+a.vz*fz,5.5,9.5);
+    a.from=p;
+    if (!a.ragdoll) startRagdoll(a,fx*6,fz*6);
+    a.ground=a.ragdoll.support=null;
+    a.ragdoll.supportedFor=0;
+    a.slide={p,q,fx,fz,span,speed,distance:clamp(along,-p.d*.44,p.d*.44),across};
+    if (a.human) toast(a,tr('Скатывайся!','Down the slide!'),1.4);
+  }
+  function advanceSlide(a,dt) {
+    const ride=a.slide,{p,q,fx,fz,span}=ride,d=a.ragdoll;
+    const t=ride.distance/span;
+    const grade=(p.y-q.y)*(slideDrop(t+.005)-slideDrop(t-.005))/(span*.01);
+    ride.speed=clamp(ride.speed+(G*grade-.57*ride.speed)*dt,5.5,14);
+    ride.distance=Math.min(span,ride.distance+ride.speed*dt);
+    const {hip,chest}=d.joints;
+    const [cx,,cz]=slidePose(p,ride.distance/span);
+    const lane=clamp(ride.across,-1.40,1.40);
+    ride.across=mix(ride.across,lane,1-Math.exp(-dt*9));
+    const edge=p.slideWidth*.46;
+    springWaist(d,dt);
+    for (const n of d.points) {
+      n.oldX=n.x; n.oldY=n.y; n.oldZ=n.z;
+      n.vy=Math.max(-TERMINAL_FALL_SPEED,n.vy-G*dt);
+      n.x+=n.vx*dt; n.y+=n.vy*dt; n.z+=n.vz*dt;
+    }
+    const guideX=cx-fz*ride.across-(hip.x+chest.x)*.5;
+    const guideZ=cz+fx*ride.across-(hip.z+chest.z)*.5;
+    for (const n of d.points) { n.x+=guideX; n.z+=guideZ; }
+    for (let i=0;i<5;i++) {
+      solveBodyLinks(d);
+      limitWaist(d);
+      for (const n of d.points) {
+        const dx=n.x-p.x,dz=n.z-p.z;
+        const u=(dx*fx+dz*fz)/span,side=-dx*fz+dz*fx;
+        const border=Math.max(0,Math.abs(side)+n.r-edge);
+        const rail=clamp((u-.07)/.09,0,1)*clamp((.97-u)/.09,0,1);
+        const correction=Math.sign(side)*border*rail;
+        n.x+=fz*correction;
+        n.z-=fx*correction;
+        const lip=slideLip((side-correction)/(p.slideWidth*.5),u);
+        n.y=Math.max(n.y,mix(p.y,q.y,slideDrop(u))+lip+n.r+.004);
+      }
+    }
+    const arrived=ride.distance===span;
+    for (const n of d.points) {
+      n.vx=(n.x-n.oldX)/dt*.994;
+      n.vy=(n.y-n.oldY)/dt*.994;
+      n.vz=(n.z-n.oldZ)/dt*.994;
+      if (arrived) {
+        n.vx=clamp(n.vx-fx*ride.speed,-2,2);
+        n.vz=clamp(n.vz-fz*ride.speed,-2,2);
+        n.vy=clamp(n.vy,-3,.8);
+      }
+    }
+    syncBody(a);
+    if (!arrived) return;
+    a.slide=null;
+    a.ghost=.20;
+    a.stage=q.r; a.from=q; a.target=null; a.launchY=q.y;
+    if (a.human) toast(a,tr('Нажми прыжок, чтобы встать','Press jump to get up'),2.2);
+  }
   function advanceBody(a,dt) {
     const d=a.ragdoll;
     const decks=nearbyDecks(a.x,a.y,a.z,a.x+a.vx*dt,a.y+a.vy*dt,a.z+a.vz*dt);
@@ -4005,6 +4194,7 @@
       ? Math.min(ragdollGetUpDelay,d.supportedFor+dt) : 0;
     if (a.ground) {
       a.stage=a.ground.r; a.from=a.ground;
+      if (a.ground.slideTo) { enterSlide(a,a.ground); return; }
       armCrumble(a.ground);
       if (!previous) d.botJumpAt=raceTime+.26;
       if (a.ground.r===lastRow) finish(a);
@@ -4128,12 +4318,15 @@
   }
 
   function raceBotLandingIsClear(p,t,x,z) {
+    if (p.kind==='laser') return !laserIsActive(p,t) || !laserInPath(p,...local(p,x,z),.38);
     const o=obstacle(p,t);
     if (!o) return true;
     const [u,v]=local(p,x,z);
     if (p.kind==='sweep') return Math.abs(-u*Math.sin(o.angle)+v*Math.cos(o.angle))>.61;
     if (p.kind==='punch') return o.lift<.3 || length(u-o.x,v-o.z)>1.28;
-    if (p.kind==='shutter') return Math.abs(u-o.x)>1.18;
+    if (p.kind==='shutter') return o.roller
+      ? Math.abs(u-o.x)>sugarRollerRadius+.41 || Math.abs(v-o.z)>sugarRollerHalfLength+.34
+      : Math.abs(u-o.x)>1.18;
     return o.y>1.2 || length(u-o.x,v-o.z)>1.06;
   }
 
@@ -4215,12 +4408,17 @@
   }
 
   const movingTrapKinds=new Set(['sweep','punch','pendulum','shutter']);
-  const trapKinds=new Set([...movingTrapKinds,'bumper','hurdles','wind']);
+  const trapKinds=new Set([...movingTrapKinds,'bumper','hurdles','wind','laser']);
   let hazards=course.filter(p=>trapKinds.has(p.kind));
   const bumperSides=[-1,1];
   const gust=(p,t)=>Math.max(0,Math.sin(t*2.58+p.r*.72));
   const windSide=p=>p.r%2 ? 1 : -1;
   const magnetPulse=(p,t)=>Math.sin(t*2.0+p.r*.92);
+  const laserPeriod=3.75,laserY=.74;
+  const laserPhase=(p,t)=>(t+p.r*.39)%laserPeriod;
+  const laserIsActive=(p,t)=>laserPhase(p,t)>=.85 && laserPhase(p,t)<2.07;
+  const laserOffset=p=>p.d*.10;
+  const laserInPath=(p,x,z,r)=>Math.abs(x)<=p.w*.42+r && Math.abs(z-laserOffset(p))<.095+r;
   const beltSpeed=p => p.r%3===1 ? 2.15 : -2.15;
   function standingPoint(a,shape) {
     const [x,y,z,r]=shape,c=Math.cos(a.face),s=Math.sin(a.face);
@@ -4259,6 +4457,14 @@
           boxContact(dx,y-.17-o.lift*.62,dz,.755,.13+o.lift*.62,.745,n.r),
           boxContact(dx,y-.34-o.lift*1.24,dz,.91,.145,.90,n.r));
         u=dist>.08 ? dx/dist : 1; v=dist>.08 ? dz/dist : 0; power=9.1; vertical=4.15;
+      } else if (o.roller) {
+        const ox=x-o.x,oz=z-o.z;
+        const radial=length(ox,y-o.y)-sugarRollerRadius,axial=Math.abs(oz)-sugarRollerHalfLength;
+        const outside=length(Math.max(0,radial),Math.max(0,axial));
+        depth=n.r-outside-Math.min(0,Math.max(radial,axial));
+        u=Math.abs(o.speed)>.20 ? Math.sign(o.speed) : Math.sign(ox)||1;
+        v=(Math.sign(oz)||1)*.32;
+        power=5.8+Math.abs(o.speed)*.64; vertical=2.5;
       } else {
         depth=boxContact(x-o.x,y-.88,z-o.z,.94,.715,.31,n.r);
         u=x>o.x ? .48 : -.48; v=z>=o.z ? .88 : -.88; power=7.6; vertical=3.1;
@@ -4285,7 +4491,13 @@
     spark(n.x,n.y,n.z,HOT,5,2.8);
   }
   function fixedFixtureContact(a,p,x,z,dy,n) {
-    if (p.kind==='bumper' && dy<.78) {
+    if (p.kind==='laser') {
+      const r=n?.r ?? .24;
+      if (!laserIsActive(p,raceTime) || !laserInPath(p,x,z,r) ||
+          (n ? Math.abs(dy+r-laserY)>r+.09 : dy>laserY+.09)) return false;
+      hitObstacle(a,p,0,z>=laserOffset(p) ? 1 : -1,5.8,2.15,n);
+      return true;
+    } else if (p.kind==='bumper' && dy<.78) {
       for (const side of bumperSides) {
         const u=x-side*p.w*.29,v=z-side*.58,d=length(u,v);
         if (d<.93) { hitObstacle(a,p,d>.02 ? u/d : -side,d>.02 ? v/d : 0,9.2,3.2,n); return true; }
@@ -4400,6 +4612,7 @@
     a.squash=Math.max(0,a.squash-dt*4.7);
     a.buffer=Math.max(0,a.buffer-dt);
     if (a.rank) return;
+    if (a.slide) { advanceSlide(a,dt); return; }
     if (a.ragdoll) advanceBody(a,dt);
     else advanceRunner(a,dt);
     if (!a.rank) checkObstacles(a,dt);
@@ -4459,6 +4672,7 @@
   }
   function landRunner(a,p,height) {
     a.ground=p; a.y=height; a.stage=p.r; a.target=null;
+    if (p.slideTo) { enterSlide(a,p); return; }
     armCrumble(p);
     if (p.theme==='fungi' && p.kind==='spring' && raceTime-(p.pressedAt ?? -1)>=.29) p.pressedAt=raceTime;
     if (a.launchY-height>=ragdollLandingDrop) {
@@ -4630,10 +4844,10 @@
     const diameter=.93;
     for (let i=0;i<actors.length;i++) {
       const a=actors[i];
-      if (a.ghost>0 || a.rank || a.respawnAt) continue;
+      if (a.slide || a.ghost>0 || a.rank || a.respawnAt) continue;
       for (let j=i+1;j<actors.length;j++) {
         const b=actors[j];
-        if (b.ghost>0 || b.rank || b.respawnAt) continue;
+        if (b.slide || b.ghost>0 || b.rank || b.respawnAt) continue;
         if (a.ragdoll || b.ragdoll) {
           if (a.ragdoll) collideBody(a,b);
           else collideBody(b,a);
@@ -6018,8 +6232,264 @@
       }
     }
   }
+  const observatoryBrass='#dca95c',observatoryIvory='#ecd49e',observatoryGlass='#91ddeb';
+  const observatoryDeckTrim=bakeCourseModel(part=>{
+    for (const side of [-1,1]) {
+      part('#202943',material.frame,side*.459,-.55,0,.102,.29,.78);
+      part(observatoryBrass,material.copper,side*.434,-.264,0,.045,.105,.88);
+      part('accent',material.enamel,side*.421,.017,0,.013,.020,.733);
+      for (const end of [-1,1]) {
+        part('#33416a',material.frame,side*.454,-.18,end*.371,.084,.26,.135);
+        part(observatoryBrass,material.copper,side*.433,-.095,end*.368,.070,.119,.042);
+        part('accent',material.visor,side*.386,.042,end*.35,.041,.048,.049,{ring:sceneryHex});
+      }
+      for (let i=-2;i<=2;i++) {
+        part('#233751',material.metalTread,side*.491,-.432,i*.096,.025,.16,.039);
+        part(observatoryIvory,material.copper,side*.423,.025,i*.156,.029,.018,.024);
+      }
+      part(observatoryBrass,material.copper,0,-.216,side*.482,.75,.054,.028);
+      for (let i=-2;i<=2;i++) part('accent',material.visor,i*.13,-.387,side*.496,.086,.043,.024);
+    }
+  });
+  const observatoryStarChart=bakeCourseModel(part=>{
+    const points=[[-.24,.18],[-.18,-.027],[-.02,-.078],[.095,.09],[.24,.116],[.262,-.105],[.15,-.17],[-.19,-.21]];
+    for (const [from,to] of [[0,1],[1,2],[2,3],[3,4],[4,5],[5,6],[6,2],[1,7]]) {
+      const [x,z]=points[from],[u,v]=points[to];
+      part(observatoryBrass,material.enamel,(x+u)*.5,.018,(z+v)*.5,.010,.014,length(u-x,v-z),
+        {yaw:Math.atan2(u-x,v-z)});
+    }
+    for (const [i,[x,z]] of points.entries()) {
+      const r=i===2 ? .052 : .029;
+      part('#253652',material.frame,x,.017,z,r*1.44,.024,r*1.44,{ring:sceneryHex});
+      part('accent',material.visor,x,.032,z,r,.021,r,{ring:sceneryHex});
+    }
+  });
+  function drawObservatoryDeck(draw,p,y,top,base,below,grip) {
+    const {w,d}=p,accent=observatoryPaint[p.lane][3];
+    draw(levelDeckShell,0,y-.64,0,w*.84,.54,d*.84,below,0,1,0,material.frame);
+    draw(levelDeckShell,0,y-.36,0,w,.38,d,base,0,1,0,material.metalTread);
+    draw(levelDeckShell,0,y-.10,0,w,.20,d,top,0,1,0,grip);
+    paintCourseModel(draw,observatoryDeckTrim,y,w,d,accent);
+    if (!trapKinds.has(p.kind) && p.kind!=='start' && p.kind!=='finish') {
+      paintCourseModel(draw,observatoryStarChart,y,w,d,accent);
+    }
+  }
+  const observatoryTelescopeBase=bakeCourseModel(part=>{
+    part('#283153',material.frame,0,-.06,0,.99,.25,.99,{ring:sceneryCircle});
+    part('#46537b',material.metalTread,0,.043,0,1,.11,1,{ring:sceneryCircle});
+    part(observatoryBrass,material.copper,0,.080,0,.88,.038,.88,{ring:sceneryCircle});
+    part('#313857',material.frame,0,.12,0,.78,.12,.78,{ring:sceneryCircle});
+    part('#363958',material.metalTread,0,.292,0,.24,.36,.24,{ring:sceneryHex});
+    part(observatoryIvory,material.copper,0,.356,0,.30,.10,.30,{ring:sceneryCircle});
+    for (let i=0;i<16;i++) {
+      const a=i*TAU/16,u=Math.cos(a),v=Math.sin(a);
+      part(i%2 ? observatoryBrass : observatoryGlass,material.enamel,u*.430,.073,v*.430,.077,.040,.034,{yaw:-a});
+      if (i%4===0) part('#454c78',material.metalTread,u*.30,.209,v*.30,.21,.21,.105,{yaw:-a,roll:.56});
+    }
+    for (const side of [-1,1]) {
+      part('#2b3350',material.frame,side*.148,.402,0,.088,.31,.153,{roll:-side*.13});
+      part(observatoryBrass,material.copper,side*.180,.478,0,.084,.14,.15,{ring:sceneryHex});
+      part(observatoryGlass,material.visor,side*.206,.479,.049,.043,.059,.057,{ring:sceneryHex});
+    }
+  });
+  function observatoryDishSurface(reverse) {
+    const vertices=[];
+    appendSurface(vertices,40,12,(u,v)=>{
+      const a=u*TAU,r=.5*v,curve=.185*v*v;
+      return [Math.cos(a)*r,curve-(reverse ? .020 : 0),Math.sin(a)*r];
+    },reverse);
+    return mesh(vertices);
+  }
+  const observatoryDish=observatoryDishSurface(false),observatoryDishBack=observatoryDishSurface(true);
+  const observatoryDishTrim=bakeCourseModel(part=>{
+    for (let i=0;i<36;i++) {
+      const a=i*TAU/36,u=Math.cos(a),v=Math.sin(a);
+      part(observatoryIvory,material.copper,u*.486,.175,v*.486,.029,.028,.089,{yaw:-a});
+      if (i%3===0) {
+        part('#bad7ef',material.enamel,u*.275,.067,v*.275,.243,.009,.012,{yaw:-a,roll:.22});
+        part('#4e597e',material.frame,u*.462,.176,v*.462,.020,.031,.025,{ring:sceneryHex});
+      }
+    }
+    for (let i=0;i<3;i++) {
+      const a=i*TAU/3+.23,u=Math.cos(a),v=Math.sin(a);
+      part(observatoryBrass,material.copper,u*.151,.274,v*.151,.357,.024,.015,{yaw:-a,roll:-.59});
+      part('#343e5f',material.metalTread,u*.310,.105,v*.310,.067,.041,.044,{yaw:-a});
+    }
+    part('#343d67',material.copper,0,.337,0,.115,.15,.115,{ring:sceneryHex});
+    part(observatoryGlass,material.visor,0,.396,0,.174,.044,.174,{ring:sceneryCircle});
+    part(observatoryIvory,material.enamel,0,.423,0,.072,.045,.072,{ring:sceneryHex});
+  });
+  function drawObservatoryTelescope({x,y,z,size,heading},time) {
+    for (const [shape,color,finish] of observatoryTelescopeBase) {
+      draw(shape,x,y,z,size,size,size,color,-heading,1,0,finish);
+    }
+    const pitch=.64+.12*Math.sin(time*.34+heading),azimuth=-heading+.27*Math.sin(time*.22+heading);
+    const h=y+size*.527,dishSize=size*.88;
+    draw(observatoryDishBack,x,h,z,dishSize,dishSize,dishSize,'#5d6493',azimuth,1,0,material.metalTread,pitch);
+    draw(observatoryDish,x,h,z,dishSize,dishSize,dishSize,'#c2b2ed',azimuth,1,0,material.enamel,pitch);
+    for (const [shape,color,finish] of observatoryDishTrim) {
+      draw(shape,x,h,z,dishSize,dishSize,dishSize,color,azimuth,1,0,finish,pitch);
+    }
+  }
+  const observatoryLaserPylon=bakeCourseModel(part=>{
+    part('#212844',material.metalTread,0,.075,0,.68,.15,.72);
+    part(observatoryBrass,material.copper,0,.153,0,.562,.09,.59);
+    part('#435076',material.frame,0,.465,0,.40,.64,.43);
+    part('#655990',material.enamel,0,.730,0,.52,.31,.50);
+    part(observatoryIvory,material.copper,0,.895,0,.45,.064,.44);
+    for (const side of [-1,1]) {
+      part('#272941',material.frame,side*.266,.723,0,.032,.18,.27);
+      part(observatoryBrass,material.copper,0,.494,side*.218,.17,.31,.053);
+      part(observatoryGlass,material.visor,0,.495,side*.249,.072,.21,.026);
+      part('#273351',material.frame,0,.161,side*.273,.23,.10,.106);
+    }
+    for (const side of [-1,1]) for (const end of [-1,1]) {
+      part('#cdd5df',material.copper,side*.231,.177,end*.236,.082,.057,.082,{ring:sceneryHex});
+    }
+  });
+  function drawObservatoryLaser(draw,p,y) {
+    const z=laserOffset(p),phase=laserPhase(p,raceTime),active=laserIsActive(p,raceTime);
+    const warning=phase>=.44&&phase<.85;
+    const led=active ? '#ff658a' : warning ? '#ffbf62' : observatoryGlass;
+    for (const side of [-1,1]) {
+      const x=side*p.w*.42;
+      for (const [shape,color,finish] of observatoryLaserPylon) draw(shape,x,y,z,1,1,1,color,0,1,0,finish);
+      draw(roundDeck,x,y+.956,z,.285,.070,.285,led,0,1,0,material.visor);
+      draw(ball,x-side*.275,y+laserY,z,.098,.185,.185,led,0,1,0,material.visor);
+    }
+    draw(slab,0,y+.017,z,p.w*.79,.032,.15,'#493450',0,1,0,material.copper);
+    if (active || warning) draw(slab,0,y+.044,z,p.w*.78,.027,.073,led,0,1,0,material.enamel);
+    if (active) {
+      draw(slab,0,y+laserY,z,p.w*.83,.127,.127,'#ff497b',0,.65,0,material.visor);
+      draw(slab,0,y+laserY,z,p.w*.83,.051,.138,'#fff2dc',0,1,0,material.visor);
+    }
+  }
+  const candyDeckTrim=bakeCourseModel(part=>{
+    const bronze='#bd875f',cream='#fff0c9',shadow='#815166';
+    for (const side of [-1,1]) {
+      part(bronze,material.copper,side*.438,-.36,0,.051,.2,.75);
+      part('accent',material.enamel,side*.422,.009,0,.015,.019,.69);
+      part(shadow,material.frame,side*.358,-.59,0,.110,.27,.76);
+      for (const end of [-1,1]) {
+        part(shadow,material.frame,side*.373,-.375,end*.396,.124,.23,.125);
+        part(cream,material.copper,side*.417,-.298,end*.416,.051,.125,.065,{ring:sceneryHex});
+      }
+      for (let mark=-4;mark<=4;mark++) {
+        const z=mark*.076;
+        part(mark%2 ? cream : '#f3a28f',material.enamel,side*.448,.01,z,.065,.021,.017,{yaw:.53});
+        part(bronze,material.copper,side*.461,-.37,z,.032,.12,.015);
+      }
+    }
+    for (const end of [-1,1]) for (const side of [-1,1]) {
+      part(shadow,material.frame,side*.247,-.448,end*.466,.125,.14,.044);
+      part(cream,material.copper,side*.247,-.416,end*.482,.083,.032,.017);
+    }
+  });
+  function drawCandyDeck(draw,p,y) {
+    const {w,d,lane,kind}=p;
+    const [top,base,below,accent]=candyPaint[kind==='spring' ? 'spring' : lane];
+    draw(levelDeckShell,0,y-.63,0,w*.86,.54,d*.86,below,0,1,0,material.frame);
+    draw(levelDeckShell,0,y-.397,0,w*.98,.32,d*.98,base,0,1,0,material.enamel);
+    draw(levelDeckShell,0,y-.224,0,w,.081,d,accent,0,1,0,material.enamel);
+    draw(levelDeckShell,0,y-.100,0,w,.200,d,top,0,1,0,material.grip);
+    paintCourseModel(draw,candyDeckTrim,y,w,d,accent);
+  }
+
+  const candyVatShape=bakeCourseModel(part=>{
+    const bronze='#cf895a',steel='#84607b',chocolate='#684255',glaze='#ee9e90',ivory='#ffe3ac';
+    const drum={ring:sceneryCircle};
+    part(chocolate,material.frame,0,-.426,0,.71,.201,.71,drum);
+    part(steel,material.frame,0,-.235,0,.88,.280,.88,drum);
+    part(glaze,material.enamel,0,.058,0,.95,.56,.95,drum);
+    part(bronze,material.copper,0,-.266,0,.94,.105,.94,drum);
+    part(bronze,material.copper,0,.309,0,1.025,.111,1.025,drum);
+    part(chocolate,material.frame,0,.354,0,.94,.072,.94,drum);
+    part('#d8736a',material.enamel,0,.379,0,.851,.047,.851,drum);
+    part(ivory,material.enamel,0,.408,0,.673,.026,.673,drum);
+    for (let i=0;i<16;i++) {
+      const a=i*TAU/16,u=Math.cos(a),v=Math.sin(a);
+      part(ivory,material.enamel,u*.492,.338,v*.492,.051,.041,.051,{ring:sceneryHex});
+      part(steel,material.frame,u*.473,-.070,v*.473,.060,.26,.035,{yaw:-a+Math.PI/2});
+      if (i%4===0) {
+        part(steel,material.frame,u*.37,-.489,v*.37,.143,.238,.143,{yaw:-a});
+        part(bronze,material.copper,u*.39,-.567,v*.39,.143,.067,.143);
+      }
+    }
+    for (const side of [-1,1]) {
+      part(bronze,material.copper,side*.509,.143,0,.152,.126,.138,drum);
+      part(bronze,material.copper,side*.577,.346,0,.130,.452,.130,drum);
+      part(steel,material.frame,side*.577,.552,0,.179,.074,.178,drum);
+      part(ivory,material.copper,side*.577,.607,0,.128,.070,.128,drum);
+      part(steel,material.frame,side*.237,-.004,.457,.126,.207,.058);
+      part('#cdf1dc',material.visor,side*.237,.017,.491,.084,.112,.023);
+    }
+  });
+  const candyMixer=bakeCourseModel(part=>{
+    for (const i of [0,1,2,3]) {
+      const angle=i*TAU/4,b=angle+.25;
+      part('#ffada6',material.enamel,Math.cos(b)*.165,.015,Math.sin(b)*.165,.284,.044,.046,{yaw:-angle});
+      part('#dc7a72',material.enamel,Math.cos(b)*.305,.012,Math.sin(b)*.305,.079,.040,.076,{yaw:-angle});
+    }
+    part('#b77554',material.copper,0,.081,0,.136,.164,.136,{ring:sceneryCircle});
+    part('#ffe4a3',material.enamel,0,.166,0,.124,.050,.124,{ring:sceneryHex});
+  });
+  function drawCandyVat({x,y,z,size,heading},time) {
+    for (const [shape,color,finish] of candyVatShape) draw(shape,x,y,z,size,size,size,color,-heading,1,0,finish);
+    for (const [shape,color,finish] of candyMixer) {
+      draw(shape,x,y+size*.427,z,size,size,size,color,-heading+(reduced ? 0 : time*.55),1,0,finish);
+    }
+  }
+
+  function candyAxialMesh(profile) {
+    return geometryPrism(sceneryCircle,profile,data=>{
+      for (let i=0;i<data.length;i+=6) {
+        const [y,z,ny,nz]=[data[i+1],data[i+2],data[i+4],data[i+5]];
+        data[i+1]=-z; data[i+2]=y; data[i+4]=-nz; data[i+5]=ny;
+      }
+      return mesh(data);
+    });
+  }
+  const candyRollerShell=candyAxialMesh([[.5,.78],[.46,.93],[.39,1],[-.39,1],[-.46,.93],[-.5,.78]]);
+  const candyRollerRing=candyAxialMesh([[.5,.93],[.23,1],[-.23,1],[-.5,.93]]);
+  const candyRollerStripes=(()=>{
+    const vertices=[];
+    for (let strip=0;strip<7;strip++) {
+      appendSurface(vertices,4,28,(u,v)=>{
+        const a=TAU*(strip/7+.48*v)+.34*u;
+        return [.505*Math.cos(a),.505*Math.sin(a),mix(-.389,.389,v)];
+      });
+    }
+    return mesh(vertices);
+  })();
+  function drawSugarRoller(draw,p,o) {
+    const {y,w}=p,r=sugarRollerRadius,d=sugarRollerHalfLength*2;
+    const roll=-o.x/r;
+    for (const end of [-1,1]) {
+      const v=o.z+end*(sugarRollerHalfLength+.22);
+      draw(levelDeckShell,0,y+.064,v,w*.88,.128,.54,'#845869',0,1,0,material.frame);
+      draw(levelDeckShell,0,y+.148,v,w*.81,.064,.168,'#ead6a2',0,1,0,material.copper);
+      for (const side of [-1,1]) {
+        draw(levelDeckShell,side*w*.403,y+.164,v,.36,.341,.57,'#b97c70',0,1,0,material.enamel);
+        draw(ball,side*w*.403,y+.342,v,.194,.127,.232,side*o.speed>.16 ? '#fff0a5' : '#e7a0aa',0,1,0,material.visor);
+      }
+      draw(levelDeckShell,o.x,y+.314,v,.44,.453,.41,'#a78c9a',0,1,0,material.metalTread);
+      draw(candyRollerRing,o.x,y+o.y,v,.25,.25,.46,'#d0a58c',0,1,roll,material.copper);
+      draw(candyRollerRing,o.x,y+o.y,o.z+end*d*.446,r*1.78,r*1.78,.14,'#fff0c9',0,1,roll,material.enamel);
+      draw(candyRollerRing,o.x,y+o.y,o.z+end*d*.498,r*1.12,r*1.12,.13,'#b86675',0,1,roll,material.enamel);
+    }
+    draw(candyRollerShell,o.x,y+o.y,o.z,r*2,r*2,d,'#fff1c9',0,1,roll,material.enamel);
+    draw(candyRollerStripes,o.x,y+o.y,o.z,r*2,r*2,d,'#dc6883',0,1,roll,material.enamel);
+  }
   function drawCourseScenery(map,time,inView=()=>true) {
-    const {dials=[],shelves=[],chambers=[],spurs=[],pillars=[]}=map.scenery ?? {};
+    for (const vat of map.scenery?.candyVats ?? []) {
+      if (inView(vat.x,vat.y,vat.z,vat.size*.96)) drawCandyVat(vat,time);
+    }
+    const {dials=[],shelves=[],chambers=[],spurs=[],pillars=[],telescopes=[]}=map.scenery ?? {};
+    for (const telescope of telescopes) {
+      if (inView(telescope.x,telescope.y+telescope.size*.2,telescope.z,telescope.size*.88)) {
+        drawObservatoryTelescope(telescope,reduced ? 0 : time);
+      }
+    }
     for (const dial of dials) {
       if (inView(dial.x,dial.y,dial.z,dial.size*.5)) drawClockworkDial(dial,reduced ? 0 : time);
     }
@@ -6072,6 +6542,128 @@
       draw(startBanner,u-side*.68,y+1.71,z,1.36,.54,1,HOT,side===1 ? Math.PI : 0,1,0,material.fabric);
     }
   }
+  const slideModelSize={width:5.6,run:20,drop:7.2};
+  const courseSlideMeshes=new Map();
+
+  function slideModelPoint(u,t,offset=0) {
+    const {width,run,drop}=slideModelSize;
+    return [u*width*.5,-drop*slideDrop(t)-.018+slideLip(u,t)+offset,-run*t];
+  }
+
+  function bakeCourseSlide(candy) {
+    const batches=[];
+    const shell=candy ? '#8d4d52' : '#28355a';
+    const floor=candy ? '#ffe8bf' : '#bfc9ef';
+    const side=candy ? '#e38b6f' : '#526689';
+    const metal=candy ? '#bf794c' : '#cc975b';
+    const shadow=candy ? '#523847' : '#24304f';
+    const gloss=candy ? '#e26985' : '#a992da';
+    const light=candy ? '#fff5dd' : '#a7efff';
+    const paint=candy ? '#ca587c' : '#5368a4';
+    function surface(color,finish,k,l,sample,reverse=false) {
+      let batch=batches.find(item=>item.color===color && item.finish===finish);
+      if (!batch) batches.push(batch={color,finish,vertices:[]});
+      appendSurface(batch.vertices,k,l,sample,reverse);
+    }
+    function tube(color,finish,from,to,radius,sides=10) {
+      const direction=unit(difference(to,from));
+      const right=unit(cross(direction,Math.abs(direction[1])>.91 ? [0,0,1] : [0,1,0]));
+      const up=cross(direction,right);
+      surface(color,finish,sides,5,(u,v)=>{
+        const theta=u*TAU, c=Math.cos(theta),s=Math.sin(theta);
+        const cap=Math.min(1,Math.sin(v*Math.PI)*3.2);
+        return from.map((value,i)=>mix(value,to[i],v)+(right[i]*c+up[i]*s)*radius*cap);
+      });
+    }
+    function sideRail(color,finish,sign,start,end,u,height,radius,cap=false) {
+      surface(color,finish,12,Math.max(4,Math.ceil((end-start)*50)),(a,v)=>{
+        const t=mix(start,end,v),angle=a*TAU;
+        const [x,y,z]=slideModelPoint(u*sign,t,height);
+        const round=cap ? Math.min(1,Math.sin(v*Math.PI)*3.2) : 1;
+        return [x+Math.cos(angle)*radius*round,y+Math.sin(angle)*radius*round,z];
+      },true);
+    }
+    surface(floor,material.enamel,30,54,(u,t)=>slideModelPoint(2*u-1,t));
+    surface(shell,material.powder,16,36,(u,t)=>{
+      const x=2*u-1;
+      return slideModelPoint(x,t,-.21-.24*(1-x*x));
+    },true);
+    for (const sign of [-1,1]) {
+      surface(side,material.enamel,8,44,(u,t)=>{
+        const point=slideModelPoint(sign,t,-.21*u);
+        point[0]+=sign*.082*Math.sin(Math.PI*u);
+        return point;
+      },sign<0);
+      sideRail(metal,material.copper,sign,.04,.96,.96,-.13,.088,true);
+      sideRail(shadow,material.frame,sign,.064,.936,.67,-.69,.135,true);
+      sideRail(candy ? '#fff3d8' : gloss,material.enamel,sign,.145,.855,.999,.01,.144,true);
+      if (candy) {
+        for (let i=0;i<12;i++) {
+          const t=.151+i*.060;
+          sideRail(gloss,material.enamel,sign,t,t+.033,.999,.01,.151,true);
+        }
+      } else {
+        sideRail(light,material.enamel,sign,.19,.81,.975,.15,.029,true);
+      }
+      for (const t of [.155,.28,.42,.56,.70,.845]) {
+        const upper=slideModelPoint(sign,t,-.29),inner=slideModelPoint(sign*.65,t,-.67);
+        const lower=slideModelPoint(sign*.64,t-.057,-.77);
+        const brace=slideModelPoint(sign*.68,t+.059,-.78);
+        tube(metal,material.copper,upper,inner,.113);
+        tube(side,material.frame,upper,lower,.100);
+        tube(shadow,material.frame,upper,brace,.105);
+        tube(shadow,material.frame,slideModelPoint(sign*.8,t,-.68),
+          slideModelPoint(-sign*.06,t,-.68),.099);
+        const bolt=slideModelPoint(sign*1.046,t,-.08);
+        tube(metal,material.copper,[bolt[0]-.10,bolt[1],bolt[2]],[bolt[0]+.10,bolt[1],bolt[2]],.184,12);
+        tube(light,material.enamel,[bolt[0]+sign*.04,bolt[1],bolt[2]],
+          [bolt[0]+sign*.13,bolt[1],bolt[2]],.105,12);
+      }
+    }
+    for (const t of [.183,.30,.417,.534,.651,.768]) {
+      surface(side,material.copper,16,2,(u,v)=>slideModelPoint(mix(-.89,.89,u),t+.0013*v,.018));
+    }
+    if (candy) {
+      for (const t of [.212,.307,.402,.497,.592,.687,.782]) {
+        surface(gloss,material.enamel,18,5,(u,v)=>{
+          const x=mix(-.83,.83,u);
+          return slideModelPoint(x,t+.032*x+.012*Math.cos(Math.PI*x)+v*.041,.024);
+        });
+        surface(paint,material.enamel,18,3,(u,v)=>{
+          const x=mix(-.80,.80,u);
+          return slideModelPoint(x,t+.032*x+.012*Math.cos(Math.PI*x)+v*.009,.031);
+        });
+      }
+    } else {
+      for (const sign of [-1,1]) {
+        surface(paint,material.enamel,2,32,(u,v)=>slideModelPoint(sign*.51+(u-.5)*.048,mix(.18,.82,v),.024));
+        surface(light,material.enamel,2,32,(u,v)=>slideModelPoint(sign*.47+(u-.5)*.018,mix(.20,.80,v),.024));
+      }
+      for (const t of [.23,.361,.492,.623,.754]) {
+        surface(paint,material.enamel,12,4,(u,v)=>{
+          const x=mix(-.32,.32,u);
+          return slideModelPoint(x,t+(1-Math.abs(2*u-1))*.024+v*.018,.024);
+        });
+        surface(light,material.enamel,12,4,(u,v)=>{
+          const x=mix(-.29,.29,u);
+          return slideModelPoint(x,t+(1-Math.abs(2*u-1))*.024+v*.003,.031);
+        });
+      }
+    }
+    return batches.map(({vertices,color,finish})=>[mesh(vertices),color,finish]);
+  }
+
+  function drawCourseSlide(p) {
+    const [x,y,z]=slidePose(p,0),end=slidePose(p,1);
+    const dx=end[0]-x,dz=end[2]-z;
+    const yaw=Math.atan2(-dx,-dz),candy=p.theme==='candy';
+    if (!courseSlideMeshes.has(candy)) courseSlideMeshes.set(candy,bakeCourseSlide(candy));
+    for (const [shape,color,finish] of courseSlideMeshes.get(candy)) {
+      draw(shape,x,y,z,p.slideWidth/slideModelSize.width,(y-end[1])/slideModelSize.drop,
+        Math.hypot(dx,dz)/slideModelSize.run,color,yaw,1,0,finish);
+    }
+  }
+
   function drawPlatform(p) {
     if (p===spinnerDeck) { drawSpinnerArena(); return; }
     const palette=coursePaint[p.theme] ?? paint;
@@ -6091,10 +6683,12 @@
     else if (p.theme==='tide') drawTideDeck(draw,p,yy,top,base,below);
     else if (p.theme==='magnet') drawMagnetDeck(draw,p,yy,top,base,below);
     else if (p.theme==='fungi') drawMushroomDeck(draw,p,yy,top,base,below);
+    else if (p.theme==='candy') drawCandyDeck(draw,p,yy);
     else {
       const surface=p.kind==='ice' ? '#a6edff' : warning ? '#fff4c1' : p.breakAt ? '#f9ad88' : top;
       const grip=p.kind==='ice' ? material.ice : p.kind==='crumble' ? material.powder : p.theme==='clockwork' ? material.metalTread : material.grip;
       if (p.theme==='clockwork') drawClockDeck(draw,p,yy,surface,base,below,grip);
+      else if (p.theme==='observatory') drawObservatoryDeck(draw,p,yy,surface,base,below,grip);
       else drawLevelDeck(draw,p,yy,surface,base,below,grip);
     }
     if (p.kind==='start') drawStartMarkers(draw,p,yy);
@@ -6172,6 +6766,7 @@
     const draw=platformPainter(p,material.enamel);
     const {y,w}=p;
     if (p.kind==='gate' || p.kind==='finish') arch(draw,p,p.kind==='finish');
+    else if (p.kind==='laser') drawObservatoryLaser(draw,p,y);
     else if (p.kind==='sweep') {
       const o=obstacle(p,raceTime);
       paintFixtureModel(draw,fixtureModels.bearing,0,y,0);
@@ -6190,6 +6785,7 @@
       paintFixtureModel(draw,fixtureModels.punchCap,o.x,capY,o.z);
     } else if (p.kind==='shutter') {
       const o=obstacle(p,raceTime);
+      if (o.roller) { drawSugarRoller(draw,p,o); return; }
       for (const side of [-1,1]) paintFixtureModel(draw,fixtureModels.post,side*w*.466,y,o.z,.42,1.94,.54);
       paintFixtureModel(draw,fixtureModels.girder,0,y+1.82,o.z,w*.95,.24,.44);
       draw(slab,o.x,y+1.683,o.z,.96,.205,.32,'#566981',0,1,0,material.frame);
@@ -6472,6 +7068,17 @@
   }
   function fixtureBounds(p) {
     const o=obstacle(p,raceTime);
+    if (o?.roller) {
+      const r=sugarRollerRadius,d=sugarRollerHalfLength;
+      return [[o.x-r,0,o.z-d-.21,o.x+r,o.y+r,o.z+d+.21]];
+    }
+    if (p.kind==='laser') {
+      const z=laserOffset(p);
+      return [-1,1].map(side=>{
+        const x=side*p.w*.42;
+        return [x-.35,0,z-.36,x+.35,1.01,z+.36];
+      });
+    }
     if (p.kind==='sweep') return [[-o.reach,.43,-o.reach,o.reach,.94,o.reach]];
     if (p.kind==='punch') return [[o.x-1.02,0,o.z-1.02,o.x+1.02,.54+o.lift*1.24,o.z+1.02]];
     if (p.kind==='shutter') return [[o.x-.94,0,o.z-.30,o.x+.94,1.61,o.z+.30],[-p.w*.48,1.68,o.z-.25,p.w*.48,2.13,o.z+.25]];
@@ -6658,6 +7265,7 @@
         drawPlatform(p);
         if (hasFixture(p)) drawFixture(p);
       }
+      for (const p of map.slides ?? []) drawCourseSlide(p);
       if (map===spinnerArena) drawSpinnerBar(1.2);
       else for (const cloud of map.scenery?.clouds ?? []) drawCloud(cloud);
       thumbnail.getContext('2d').drawImage(canvas,0,height-size,size,size,0,0,thumbnail.width,thumbnail.height);
@@ -6731,7 +7339,7 @@
     const intro=mode==='intro';
     const fallingSpeed=runnerView.ground ? 0 : Math.max(0,-runnerView.vy);
     const belowLaunch=runnerView.launchY-runnerView.y;
-    const dropTarget=clamp((belowLaunch-.18)/1.35,0,1)*clamp((fallingSpeed-2)/7,0,1);
+    const dropTarget=runnerView.slide ? 0 : clamp((belowLaunch-.18)/1.35,0,1)*clamp((fallingSpeed-2)/7,0,1);
     const rate=dropTarget>camera.drop ? 9.5 : 6.8;
     const drop=camera.drop=mix(camera.drop,dropTarget,1-Math.exp(-dt*rate));
     const focusY=runnerView.y-drop*Math.min(5,fallingSpeed*.13);
@@ -6742,6 +7350,12 @@
     const ahead=mix(5.8,3.45,drop),lookHeight=mix(narrow ? 1.4 : 1.58,-7.0,drop);
     let eyeTarget=intro ? (narrow ? [29,35,48] : [23,25,31]) : [runnerView.x-forwardX*back-forwardZ*side,focusY+eyeHeight,runnerView.z-forwardZ*back+forwardX*side];
     let lookTarget=intro ? (narrow ? [9,10,-22] : [-5.7,11.0,-20]) : [runnerView.x+forwardX*ahead,focusY+lookHeight,runnerView.z+forwardZ*ahead];
+    if (runnerView.slide) {
+      const {fx,fz}=runnerView.slide,{x,y,z}=runnerView;
+      const back=narrow ? 12 : 10,side=narrow ? 8 : 7;
+      eyeTarget=[x-fx*back-fz*side,y+9.7,z-fz*back+fx*side];
+      lookTarget=[x+fx*2.4,y+.55,z+fz*2.4];
+    }
     if (survivalView) {
       const yaw=level===spinnerArena
         ? runnerView.camera?.yaw ?? Math.atan2(-runnerView.x,runnerView.z)
@@ -6805,6 +7419,10 @@
         if (p.fixtureOpacity[slot]<.995) transparent.push({p,opacity:p.fixtureOpacity[slot],paint:drawFixture});
         else drawFixture(p);
       }
+    }
+    for (const p of level.slides ?? []) {
+      const [x,y,z]=slidePose(p,.5);
+      if (inView(x,y,z,13)) drawCourseSlide(p);
     }
     if (level===spinnerArena) drawSpinnerBar(raceTime);
     const inkScale=intro ? 1 : 2;
