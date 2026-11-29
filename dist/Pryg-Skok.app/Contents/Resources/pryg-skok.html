@@ -28,14 +28,21 @@
   button:focus-visible,input:focus-visible,select:focus-visible,[tabindex]:focus-visible { outline:2px solid var(--ui-emphasis); outline-offset:3px; }
   [hidden] { display:none !important; }
   #world { position:absolute; width:100%; height:100%; display:block; }
-  #world-sky { position:absolute; inset:0; pointer-events:none; --sky:radial-gradient(ellipse at 78% 12%,#fff3c9 0,transparent 39%),linear-gradient(#95dce9,#c8f0ef 51%,#eff9e4); }
-  #world-sky[data-course="clockwork"] { --sky:radial-gradient(ellipse at 82% 20%,#ffe4b8 0,transparent 36%),linear-gradient(#73a4b9,#afd2d2 56%,#ebd7ba); }
-  #world-sky[data-course="books"] { --sky:radial-gradient(ellipse at 30% 32%,#f8e5c5 0,transparent 59%),linear-gradient(#af8798,#d4ab95 70%,#f3dbb6); }
-  #world-sky[data-course="tide"] { --sky:radial-gradient(ellipse at 66% 12%,#fff4d3 0,transparent 39%),linear-gradient(#80bdcc,#acd9d5 57%,#d7ede0); }
-  #world-sky[data-course="magnet"] { --sky:radial-gradient(ellipse at 70% 20%,#efb18f 0,transparent 47%),linear-gradient(#6d6d86,#bc8c84 59%,#e1bca1); }
-  #world-sky[data-course="fungi"] { --sky:radial-gradient(ellipse at 23% 46%,#659689 0,transparent 50%),linear-gradient(#352c54,#564763 52%,#6f7d7a); }
-  #world-sky[data-course="candy"] { --sky:radial-gradient(ellipse at 71% 19%,#fff4c3 0,transparent 40%),linear-gradient(#db95bf,#eeb8ca 49%,#f5d6ba); }
-  #world-sky[data-course="observatory"] {
+  #world-sky { position:absolute; inset:0; pointer-events:none; }
+  .course-sky { --sky:radial-gradient(ellipse at 78% 12%,#fff3c9 0,transparent 39%),linear-gradient(#95dce9,#c8f0ef 51%,#eff9e4); }
+  .course-sky[data-course="clockwork"] { --sky:radial-gradient(ellipse at 82% 20%,#ffe4b8 0,transparent 36%),linear-gradient(#73a4b9,#afd2d2 56%,#ebd7ba); }
+  .course-sky[data-course="books"] { --sky:radial-gradient(ellipse at 30% 32%,#f8e5c5 0,transparent 59%),linear-gradient(#af8798,#d4ab95 70%,#f3dbb6); }
+  .course-sky[data-course="tide"] { --sky:radial-gradient(ellipse at 66% 12%,#fff4d3 0,transparent 39%),linear-gradient(#80bdcc,#acd9d5 57%,#d7ede0); }
+  .course-sky[data-course="magnet"] { --sky:radial-gradient(ellipse at 70% 20%,#efb18f 0,transparent 47%),linear-gradient(#6d6d86,#bc8c84 59%,#e1bca1); }
+  .course-sky[data-course="fungi"] { --sky:radial-gradient(ellipse at 23% 46%,#659689 0,transparent 50%),linear-gradient(#352c54,#564763 52%,#6f7d7a); }
+  .course-sky[data-course="candy"] { --sky:radial-gradient(ellipse at 71% 19%,#fff4c3 0,transparent 40%),linear-gradient(#db95bf,#eeb8ca 49%,#f5d6ba); }
+  .course-sky[data-course="orbit"] {
+    --sky:radial-gradient(circle at 83% 16%,#fff4cf 0 1.9%,#ffefb242 2.1%,transparent 12%),radial-gradient(ellipse at 18% 19%,#bddab0 0,transparent 52%),linear-gradient(#457d86,#8eccc0 53%,#e7f0cb);
+  }
+  .course-sky[data-course="storm"] {
+    --sky:radial-gradient(ellipse at 73% 15%,#d4dfff94 0,transparent 33%),radial-gradient(ellipse at 14% 76%,#fdaf8170 0,transparent 49%),linear-gradient(#283552,#545d82 50%,#b293a2);
+  }
+  .course-sky[data-course="observatory"] {
     --sky:radial-gradient(circle at 14% 19%,#fff0ca 1px,transparent 2px),
       radial-gradient(circle at 12% 26%,#d9d8fa 1px,transparent 2px),
       radial-gradient(circle at 22% 23%,#e0d9f8 1.5px,transparent 2.5px),
@@ -130,7 +137,7 @@
   .level-card:hover,.level-card:focus-visible { border-color:var(--sun); background:var(--ui-hover); }
   .level-card:focus-visible { outline-offset:-2px; }
   .level-card canvas,.level-question { display:block; width:100%; height:auto; aspect-ratio:1.6; }
-  .level-card canvas { object-fit:cover; background:#64828b; }
+  .level-card canvas { object-fit:cover; background:var(--sky); }
   .level-caption { display:grid; align-content:center; gap:5px; padding:10px 12px; border-top:1px solid var(--line); font-size:clamp(13px,1.95vw,18px); line-height:1.15; font-weight:850; }
   .style-list .level-caption { align-content:start; font-size:clamp(13px,1.7vw,16px); }
   .level-caption small { color:var(--muted); font-size:clamp(11px,1.3vw,13px); line-height:1.32; font-weight:650; }
@@ -276,7 +283,7 @@
 </style>
 </head>
 <body>
-<div id="world-sky" aria-hidden="true"></div>
+<div id="world-sky" class="course-sky" aria-hidden="true"></div>
 <canvas id="world" aria-label="Трёхмерное игровое поле" data-i18n-aria-label="3D game view"></canvas>
 <canvas id="menu-transition" aria-hidden="true" hidden></canvas>
 <div id="hud" hidden></div>
@@ -311,7 +318,7 @@
     <div id="level-list" class="level-list"></div>
   </section>
 </div>
-<template id="level-card"><button class="level-card" type="button"><canvas width="360" height="360" aria-hidden="true"></canvas><span class="level-caption"><span></span><small hidden></small></span></button></template>
+<template id="level-card"><button class="level-card" type="button"><canvas class="course-sky" width="360" height="360" aria-hidden="true"></canvas><span class="level-caption"><span></span><small hidden></small></span></button></template>
 <div id="skin-screen" class="skin-screen" hidden>
   <section class="skin-shell" role="dialog" aria-modal="true" aria-labelledby="skin-title">
     <div id="skin-preview" class="skin-stage" aria-hidden="true"><span id="skin-preview-name">Игрок 1</span></div>
@@ -2041,33 +2048,38 @@
     return map;
   }
 
+  const classicStyleOrder=['spiral','clockwork','books','tide','fungi','magnet','orbit','storm','candy','observatory'];
   const generatorProfiles=[
     {style:'observatory',name:'Звёздная обсерватория',nameEn:'Star Observatory',headings:[-24,95,169],stride:6.23,rise:1.03,
       mechanics:['Импульсные лучи, маятники и горка','Pulsing beams, pendulums and a chute'],
+      deckRoom:-.24,trapRate:1.15,opening:['plain','laser','plain','moving','laser'],
       trunk:['plain','laser','sweep','laser','moving','pendulum','plain','laser','lift','hurdles','laser','ice'],
       forks:[
         [['plain','laser','moving','laser','pendulum','lift','plain'],['ice','shutter','laser','plain','laser','punch','plain']],
         [['plain','laser','lift','moving','laser','hurdles','plain'],['laser','wind','pendulum','laser','blink','moving','plain']],
         [['plain','laser','hurdles','moving','laser','sweep','plain'],['shutter','laser','moving','punch','ice','laser','plain']],
       ]},
-    {style:'spiral',name:'Три витка',nameEn:'Triple Spiral',headings:[9,129,251],stride:6.26,rise:1.14,
+    {style:'spiral',name:'Три витка',nameEn:'Triple Spiral',headings:[9,129,251],stride:5.96,rise:.82,
       mechanics:['Лёд, пружины, вращающиеся платформы','Ice, springs, rotating platforms'],
-      trunk:['plain','lift','sweep','moving','hurdles','ice','wind','shutter','spring','pendulum','bumper','belt'],
+      deckRoom:1.06,trapRate:.72,opening:['plain','ice','plain','spring','plain','lift'],
+      trunk:['plain','lift','plain','ice','plain','spring','plain','spinner','plain','moving'],
       forks:[
-        [['plain','moving','sweep','spring','lift','hurdles','plain'],['ice','shutter','moving','crumble','punch','belt','plain']],
-        [['plain','ice','spinner','bumper','lift','hurdles','plain'],['plain','wind','sweep','blink','pendulum','moving','ice']],
-        [['plain','hurdles','moving','spring','shutter','lift','plain'],['ice','punch','belt','crumble','spinner','wind','plain']],
+        [['plain','ice','plain','spring','plain','lift','plain'],['plain','spring','plain','lift','plain','ice','plain']],
+        [['plain','ice','plain','spinner','plain','lift','plain'],['plain','moving','plain','spring','plain','ice','plain']],
+        [['plain','moving','plain','spring','plain','spinner','plain'],['plain','ice','plain','spinner','plain','spring','plain']],
       ]},
     {style:'clockwork',name:'Часовая станция',nameEn:'Clockwork Station',headings:[-19,108,-15],stride:6.12,rise:.97,
       mechanics:['Маятники, заслонки, подъёмники','Pendulums, sliding gates, elevators'],
-      trunk:['plain','sweep','moving','pendulum','lift','shutter','belt','sweep','hurdles','punch'],
+      deckRoom:.68,trapRate:.82,opening:['plain','pendulum','plain','shutter','plain','lift'],
+      trunk:['plain','pendulum','plain','lift','shutter','plain','sweep','plain','hurdles','plain'],
       forks:[
-        [['plain','moving','sweep','hurdles','lift','shutter','plain'],['plain','pendulum','blink','belt','punch','moving','plain']],
-        [['plain','sweep','lift','moving','pendulum','ice','plain'],['plain','hurdles','shutter','crumble','belt','sweep','plain']],
-        [['plain','moving','pendulum','spring','lift','punch','plain'],['plain','belt','blink','sweep','shutter','moving','plain']],
+        [['plain','lift','plain','shutter','plain','pendulum','plain'],['plain','pendulum','plain','moving','plain','shutter','plain']],
+        [['plain','sweep','plain','lift','pendulum','plain','plain'],['plain','hurdles','plain','shutter','plain','sweep','plain']],
+        [['plain','moving','pendulum','plain','lift','punch','plain'],['plain','shutter','plain','sweep','plain','moving','plain']],
       ]},
     {style:'books',name:'Переплётная башня',nameEn:'Bookbinder’s Tower',headings:[12,133,14],stride:6.22,rise:1.10,
       mechanics:['Качающиеся страницы, бамперы','Tilting pages, bumpers'],
+      deckRoom:.43,trapRate:.89,opening:['plain','page','plain','bumper','page','plain'],
       trunk:['plain','hurdles','page','moving','bumper','page','plain','shutter','page','pendulum','plain','hurdles'],
       forks:[
         [['page','hurdles','page','moving','page','sweep','plain'],['plain','moving','punch','hurdles','bumper','shutter','page']],
@@ -2076,6 +2088,7 @@
       ]},
     {style:'tide',name:'Приливные шлюзы',nameEn:'Tidal Locks',headings:[0,82,161],stride:6.38,rise:.93,
       mechanics:['Приливные платформы, ветер, лёд','Tidal platforms, wind, ice'],
+      deckRoom:.26,trapRate:.94,opening:['plain','lift','plain','wind','ice','plain'],
       trunk:['plain','hurdles','lift','wind','ice','plain','shutter','moving','lift','sweep','plain','hurdles'],
       forks:[
         [['lift','lift','sweep','lift','lift','hurdles','plain'],['plain','wind','hurdles','ice','shutter','moving','plain']],
@@ -2084,6 +2097,7 @@
       ]},
     {style:'magnet',name:'Магнитный каньон',nameEn:'Magnetic Canyon',headings:[0,90,180],stride:6.39,rise:1.10,
       mechanics:['Магнитные импульсы, движущиеся платформы','Magnetic pulses, moving platforms'],
+      deckRoom:.04,trapRate:1.01,opening:['plain','wind','plain','moving','plain','wind'],
       trunk:['plain','wind','moving','hurdles','wind','lift','punch','moving','belt','sweep','plain'],
       forks:[
         [['wind','wind','hurdles','wind','shutter','wind','plain'],['moving','moving','bumper','moving','sweep','moving','plain']],
@@ -2092,7 +2106,8 @@
       ]},
     {style:'fungi',name:'Грибные катакомбы',nameEn:'Mushroom Catacombs',headings:[-24,91,172],stride:6.17,rise:.99,
       mechanics:['Грибы-трамплины, грязь, маятники','Bouncy mushrooms, mud, pendulums'],
-      trunk:['plain','hurdles','spring','plain','pendulum','plain','moving','crumble','shutter','plain','pendulum'],
+      deckRoom:.15,trapRate:.98,opening:['plain','mud','plain','spring','plain','pendulum'],
+      trunk:['mud','hurdles','spring','plain','pendulum','mud','moving','crumble','shutter','plain','pendulum'],
       forks:[
         [['plain','moving','spring','plain','bumper','plain','sweep'],['hurdles','pendulum','moving','mud','pendulum','shutter','plain']],
         [['moving','hurdles','spring','plain','sweep','moving','plain'],['bumper','moving','pendulum','hurdles','sweep','mud','pendulum']],
@@ -2100,6 +2115,7 @@
       ]},
     {style:'candy',name:'Карамельная фабрика',nameEn:'Caramel Factory',headings:[-18,81,167],stride:6.21,rise:.98,
       mechanics:['Сахарные вальцы, конвейеры, горка','Sugar rollers, conveyor belts, slide'],
+      deckRoom:-.13,trapRate:1.10,opening:['plain','shutter','plain','belt','plain','shutter'],
       trunk:['shutter','belt','plain','bumper','shutter','lift','belt','hurdles','moving','shutter','spring','sweep'],
       forks:[
         [['shutter','belt','hurdles','shutter','moving','bumper','plain'],['moving','sweep','belt','spring','shutter','lift','plain']],
@@ -2107,24 +2123,30 @@
         [['shutter','bumper','moving','shutter','belt','hurdles','plain'],['belt','shutter','lift','sweep','moving','shutter','plain']],
       ]},
   ];
+  const specialCourses=new Map();
+  function registerSpecialCourse(config) {
+    specialCourses.set(config.style,config);
+    generatorProfiles.push(config);
+  }
   function generatedRoute(profile,next) {
     const route=courseRoute([0,0,0]),mirror=next()<.5 ? -1 : 1;
     const spanOffsets=[.107,.229,.372,.517,.663,.806,.902];
     const branchOffsets=[10.45,14.45,17.05,18.25,17.65,15.18,10.48];
     const jitter=amount=>(next()-.5)*amount*2;
     let heading=0,trunkIndex=Math.floor(next()*profile.trunk.length);
+    const roomAt=section=>profile.deckRoom+mix(.26,-.10,section/3);
     const radians=Math.PI/180;
     const nominalHeading=degrees=>mirror*(degrees+jitter(7));
-    function trunk(to,count) {
+    function trunk(to,count,section) {
       const turn=angleTo(heading*radians,to*radians)/radians;
       const steps=[];
       for (let i=0;i<count;i++) {
         const yaw=(heading+turn*(i+.50)/count+jitter(2.5))*radians, gap=profile.stride+jitter(.25);
-        const kind=profile.trunk[trunkIndex++%profile.trunk.length];
+        const kind=section===0 ? profile.opening[i] : profile.trunk[trunkIndex++%profile.trunk.length];
         const rise=profile.rise+jitter(.19);
-        const w=mix(6.05,7.15,next());
+        const room=roomAt(section),w=mix(6.05,7.15,next())+room;
         steps.push([Math.sin(yaw)*gap,-Math.cos(yaw)*gap,rise,kind==='page' ? 'plain' : kind,w,
-          profile.style==='clockwork' && ['plain','lift','sweep','moving'].includes(kind) ? w : mix(5.18,5.68,next()),{page:kind==='page'}]);
+          profile.style==='clockwork' && ['plain','lift','sweep','moving'].includes(kind) ? w : mix(5.18,5.68,next())+room*.60,{page:kind==='page'}]);
       }
       route.stretch(steps);
       heading=to;
@@ -2132,20 +2154,24 @@
     route.stretch([[0,-8.2,.86,'plain',8.8,5.65]]);
     for (const [i,original] of profile.forks.entries()) {
       const to=nominalHeading(profile.headings[i]);
-      trunk(to,i===0 ? 4+Math.floor(next()*3) : 7+Math.floor(next()*4));
+      trunk(to,i===0 ? profile.opening.length : 7+Math.floor(next()*4),i);
       route.stretch([[Math.sin(to*radians)*6.25,-Math.cos(to*radians)*6.25,profile.rise,'gate',14.8,6.15]]);
       const span=mix(44.2,46,next());
       const lanes=next()<.5 ? original : [...original].reverse();
       const paths=lanes.map((lane,side)=>lane.map((surface,index)=>{
         // Keep the final approach to the common arch clear of launch hazards.
         const kind=index===lane.length-1 && trapKinds.has(surface) ? 'plain' : surface;
-        const w=kind==='hurdles' || kind==='shutter' || kind==='pendulum' ? mix(6.0,6.45,next()) : mix(5.45,5.96,next());
+        const easierBookWing=profile.style==='books' && lane===original[0];
+        const room=roomAt(i+1)+(easierBookWing ? .30 : 0);
+        const w=(kind==='hurdles' || kind==='shutter' || kind==='pendulum' ? mix(6.0,6.45,next()) : mix(5.45,5.96,next()))+room;
         const d=profile.style==='clockwork' && ['plain','lift','sweep','moving','spring'].includes(kind)
-          || profile.style==='fungi' && kind==='spring' ? w : mix(5.13,5.50,next());
-        const rise=(index+1)*1.08+jitter(.15)+(profile.style==='fungi' && lane[index-1]==='spring' ? 2.54 : 0);
+          || profile.style==='fungi' && kind==='spring' ? w : mix(5.13,5.50,next())+room*.60;
+        const springRise=profile.style==='fungi' && lane[index-1]==='spring' ? mix(1.60,2.54,i/2) : 0;
+        const rise=(index+1)*1.08+jitter(.15)+springRise;
         const forward=spanOffsets[index]+(profile.style==='magnet' && index===0 ? -.024
           : profile.style==='magnet' && index===6 ? .024 : 0);
-        return [(side ? 1 : -1)*(branchOffsets[index]+jitter(.29)),span*forward+jitter(.18),rise,
+        const detour=easierBookWing ? Math.sin(index*Math.PI/(lane.length-1))*.95 : 0;
+        return [(side ? 1 : -1)*(branchOffsets[index]+Math.max(0,room)*.55+detour+jitter(.29)),span*forward+jitter(.18),rise,
           kind==='page' ? 'plain' : kind,w,d,kind==='page'];
       }));
       route.fork(to,span,...paths,{exitWidth:12,exitDrop:.60});
@@ -2156,7 +2182,7 @@
       }
     }
     const end=heading+mirror*(next()<.5 ? -1 : 1)*mix(28,53,next());
-    trunk(end,5+Math.floor(next()*3));
+    trunk(end,5+Math.floor(next()*3),3);
     route.stretch([[Math.sin(end*radians)*6.45,-Math.cos(end*radians)*6.45,.99,'finish',12.4,6.5]]);
     return route;
   }
@@ -2168,7 +2194,10 @@
       const path=platforms.filter(p=>p.lane===lane);
       const phase=index*TAU/3+next()*.4;
       path.forEach((p,i)=>{
-        if (p.kind==='lift') p.tidePhase=phase+i*.32;
+        if (p.kind==='lift') {
+          p.tidePhase=phase+i*.32;
+          p.tideAmplitude=mix(.69,1.03,index/2);
+        }
       });
       return [path.slice(0,3),path.slice(3)].map((part,i)=>{
         const a=part[0],b=part.at(-1);
@@ -2254,8 +2283,8 @@
 
   function generatedRouteIsValid(map,forks) {
     const drift=p=>p.motion ? length(p.motion[0],p.motion[1]) : 0;
-    const bob=p=>p.tidePhase!==undefined ? 1.03 : p.kind==='lift' ? .69
-      : p.spin ? p.d*.28 : p.page ? p.d*.13 : p.theme==='fungi' && p.kind==='spring' ? .21 : 0;
+    const bob=p=>p.tideAmplitude ?? (p.kind==='lift' ? .69
+      : p.spin ? p.d*.28 : p.page ? p.d*.13 : p.theme==='fungi' && p.kind==='spring' ? .21 : 0);
     for (const p of map.slides) {
       const q=p.slideTo,dx=q.x-p.x,dz=q.z-p.z,span=length(dx,dz);
       const sideX=-dz/span*p.slideWidth*.44,sideZ=dx/span*p.slideWidth*.44;
@@ -2299,6 +2328,12 @@
     const next=()=>((state=(Math.imul(state,1664525)+1013904223)>>>0)/4294967296);
     const choices=generatorProfiles.filter(profile=>profile.style!==previousStyle);
     const profile=generatorProfiles.find(p=>p.style===requestedStyle) ?? choices[Math.floor(next()*choices.length)];
+    if (profile.build) {
+      state=seed;
+      const map=profile.build(seed,next);
+      return Object.assign(map,{name:profile.name,nameEn:profile.nameEn,style:profile.style,theme:profile.style,seed,
+        forks:map.forks ?? [],slides:map.slides ?? []});
+    }
     for (let attempt=0;attempt<12;attempt++) {
       const {waypoints,forks}=generatedRoute(profile,next);
       const theme=profile.style==='spiral' ? undefined : profile.style;
@@ -2312,7 +2347,11 @@
         p.slideAxis={x:dx/run,z:dz/run,run};
       }
       for (const p of map.course) {
-        if (theme==='magnet' && p.motion) p.motion=[.83,.22,1.18,p.motion[3]];
+        const stage=p.r/(map.rows.length-1);
+        p.trapRate=profile.trapRate*mix(.84,1.10,stage);
+        if (p.spin) p.spin*=p.trapRate;
+        if (p.kind==='laser') p.laserEnd=mix(2.04,2.65,stage);
+        if (theme==='magnet' && p.motion) p.motion=[mix(.57,.87,stage),.22,1.18,p.motion[3]];
       }
       map.scenery=generatedScenery(map,forks,next);
       if (generatedRouteIsValid(map,forks)) return map;
@@ -2385,7 +2424,9 @@
   }
   function setCourseAtmosphere(map) {
     $('world-sky').dataset.course=map.theme ?? '';
-    if (map.theme==='magnet') gl.uniform3f(uniform.fogTint,.67,.48,.45);
+    const fog=specialCourses.get(map.theme)?.fog;
+    if (fog) gl.uniform3fv(uniform.fogTint,fog);
+    else if (map.theme==='magnet') gl.uniform3f(uniform.fogTint,.67,.48,.45);
     else if (map.theme==='observatory') gl.uniform3f(uniform.fogTint,.39,.42,.64);
     else if (map.theme==='fungi') gl.uniform3f(uniform.fogTint,.33,.31,.43);
     else if (map.theme==='candy') gl.uniform3f(uniform.fogTint,.86,.59,.64);
@@ -2398,7 +2439,7 @@
     if (!isSurvival(map)) {
       ({rows,centers}=map);
       lastRow=rows.length-1;
-      hazards=course.filter(p=>trapKinds.has(p.kind));
+      hazards=course.filter(p=>trapKinds.has(p.kind) || p.stormVent!==undefined);
     }
   }
 
@@ -2407,6 +2448,7 @@
     return [p.c*dx+p.s*dz,-p.s*dx+p.c*dz];
   }
   function positionAt(p,t) {
+    if (p.routeMotion) return specialCourses.get(p.theme).position(p,t);
     if (!p.motion) return [p.x0,p.z0];
     const [x,z,rate,offset] = p.motion;
     const a=x*Math.sin(t*rate+offset), b=z*Math.sin(t*rate+offset+.9);
@@ -2422,7 +2464,7 @@
   function heightAt(p,t) {
     const compression=(t-(p.pressedAt ?? -1))/.29;
     if (compression>0 && compression<1) return p.y0-.21*Math.sin(compression*Math.PI);
-    if (p.tidePhase!==undefined) return tideHeight(p.y0,p.tidePhase,t,1.03);
+    if (p.tidePhase!==undefined) return tideHeight(p.y0,p.tidePhase,t,p.tideAmplitude);
     return p.y0+(p.kind==='lift' ? .69*Math.sin(t*1.57+p.r*.7) : 0);
   }
   function setDeckTilt(p,t) {
@@ -2431,7 +2473,7 @@
       p.c=Math.cos(p.heading);
       p.s=Math.sin(p.heading);
     }
-    const amplitude=p.page ? .26 : .58, rate=p.page ? 1.66 : 1.23;
+    const amplitude=p.page ? .26 : .58, rate=(p.page ? 1.66 : 1.23)*(p.trapRate ?? 1);
     const phase=t*rate+p.r*(p.page ? 1.1 : .64);
     p.tilt=amplitude*Math.sin(phase);
     p.tiltRate=amplitude*rate*Math.cos(phase);
@@ -2455,12 +2497,13 @@
   }
   function updateCourse(dt) {
     for (const p of course) {
-      if (p.motion || p.spin || p.page || p.kind==='lift' || p.theme==='fungi' && p.kind==='spring') {
+      const moving=p.motion || p.routeMotion;
+      if (moving || p.spin || p.page || p.kind==='lift' || p.theme==='fungi' && p.kind==='spring') {
         p.previousPose ||= {};
         Object.assign(p.previousPose,{x:p.x,y:p.y,z:p.z,c:p.c,s:p.s,spin:p.spin,tiltCos:p.tiltCos,tiltSin:p.tiltSin});
       }
       if (p.spin || p.page) setDeckTilt(p,raceTime);
-      if (p.motion) {
+      if (moving) {
         const [x,z]=positionAt(p,raceTime);
         p.dx=(x-p.x)/dt; p.dz=(z-p.z)/dt;
         p.x=x; p.z=z;
@@ -2567,21 +2610,22 @@
   }
   const sugarRollerRadius=.62,sugarRollerHalfLength=1.12;
   function obstacle(p,t) {
-    if (p.kind==='sweep') return {angle:t*(p.r%2 ? -2.05 : 2.24)+p.r, reach:p.w*.49, height:.66};
+    const rate=p.trapRate ?? 1, clock=t*rate;
+    if (p.kind==='sweep') return {angle:clock*(p.r%2 ? -2.05 : 2.24)+p.r, reach:p.w*.49, height:.66};
     if (p.kind==='punch') {
-      const phase=(t+p.r*.23)%2.45;
-      return {x:.83*Math.sin(t*1.11+p.r),z:.2,lift:clamp((phase-.66)*6,0,1)*clamp((2.02-phase)*5,0,1)};
+      const phase=(clock+p.r*.23)%2.45;
+      return {x:.83*Math.sin(clock*1.11+p.r),z:.2,lift:clamp((phase-.66)*6,0,1)*clamp((2.02-phase)*5,0,1)};
     }
     if (p.kind==='pendulum') {
-      const angle=.98*Math.sin(t*2.37+p.r*.69);
-      return {x:2.86*Math.sin(angle),z:.12,y:3.56-2.86*Math.cos(angle),angle};
+      const phase=clock*2.37+p.r*.69,angle=.98*Math.sin(phase);
+      return {x:2.86*Math.sin(angle),z:.12,y:3.56-2.86*Math.cos(angle),angle,direction:Math.sign(Math.cos(phase))||1};
     }
     if (p.kind==='shutter') {
       if (p.theme==='candy') {
-        const phase=t*2.03+p.r*.71,travel=p.w*.288;
-        return {x:Math.sin(phase)*travel,z:-.22,y:sugarRollerRadius+.12,speed:Math.cos(phase)*travel*2.03,roller:true};
+        const phase=clock*2.03+p.r*.71,travel=p.w*.288;
+        return {x:Math.sin(phase)*travel,z:-.22,y:sugarRollerRadius+.12,speed:Math.cos(phase)*travel*2.03*rate,roller:true};
       }
-      return {x:Math.sin(t*2.8+p.r*.51)*(p.w*.29),z:-.24};
+      return {x:Math.sin(clock*2.8+p.r*.51)*(p.w*.29),z:-.24};
     }
     return null;
   }
@@ -3901,7 +3945,7 @@
   };
   function updateMusic() {
     if (!music) return;
-    const track=mode==='intro' ? 'menu' : isSurvival(level) ? 'arena' : classicMusic[level.style] ?? 'sky';
+    const track=mode==='intro' ? 'menu' : isSurvival(level) ? 'arena' : specialCourses.get(level.style)?.music ?? classicMusic[level.style] ?? 'sky';
     music.setTrack(muted || mode==='finished' ? null : track);
   }
   function updateSoundControls() {
@@ -4034,6 +4078,7 @@
         preview.replaceWith(question);
       } else {
         const previewMap=choosingStyle ? classicStylePreview(entry.style) : entry===classic ? introCourse : entry;
+        preview.dataset.course=previewMap.theme ?? '';
         const cached=levelPreviews.get(previewMap);
         if (cached) preview.getContext('2d').drawImage(cached,0,0);
         else pendingPreviews.set(preview,previewMap);
@@ -4052,13 +4097,12 @@
     if (style===introCourse.style) return introCourse;
     if (!classicStylePreviews.has(style)) {
       const map=generateCourse(193,undefined,style);
-      map.preview=introCourse.preview;
+      map.preview ??=introCourse.preview;
       if (map.slides.length) {
         const p=map.slides[0],q=p.slideTo,[x,y,z]=slidePose(p,.52);
         const distance=length(q.x-p.x,q.z-p.z);
         const fx=(q.x-p.x)/distance,fz=(q.z-p.z)/distance;
-        const sky=style==='observatory' ? [.20,.22,.37] : [.94,.72,.77];
-        map.preview={eye:[x-17*fx-16*fz,y+17,z-17*fz+16*fx],aim:[x,y,z],sky};
+        map.preview={eye:[x-17*fx-16*fz,y+17,z-17*fz+16*fx],aim:[x,y,z]};
       }
       classicStylePreviews.set(style,map);
     }
@@ -4930,6 +4974,8 @@
     }
   }
   function pickRoute(a,p) {
+    const route=specialCourses.get(p.theme)?.pick?.(a,p);
+    if (route) return route;
     if (p.next.length===3) {
       const available=p.next.filter(solid);
       return available.length ? available[(a.id+p.r)%available.length] : p.next[0];
@@ -5024,6 +5070,7 @@
   function botControl(a,dt) {
     if (a.rank || raceTime<a.ready) { drive(a,0,0,dt); return; }
     const ai=a.raceAI,rushing=ai.style==='rusher';
+    const specialBot=specialCourses.get(level.theme)?.bot;
     if (a.ground) {
       const p=a.ground;
       if (p.slideTo) {
@@ -5035,6 +5082,7 @@
       }
       if (!a.target || a.target.r<=p.r) a.target=pickRoute(a,p);
       const q=a.target;
+      if (specialBot?.(a,dt,p,q)) return;
       if (!q) { drive(a,0,0,dt); return; }
       const disappears=q.kind==='blink' || q.kind==='crumble';
       const visible=!disappears || solid(q);
@@ -5064,6 +5112,13 @@
       if (wantsJump) {
         ai.landingError=random()<(rushing ? .24 : .17)
           ? (random()<.5 ? -1 : 1)*q.w*mix(.40,.65,random()) : 0;
+        if (ai.landingError) {
+          // Vary the aim inside the landing area, especially on narrow or moving decks.
+          const [qx,qz]=positionAt(q,arrival);
+          const offset=(px-qx)*q.c+(pz-qz)*q.s;
+          const limit=q.w*(p.theme==='storm' ? .38 : .40);
+          ai.landingError=clamp(ai.landingError,-limit-offset,limit-offset);
+        }
         a.vx=mix(a.vx,clamp((dx+q.c*ai.landingError)/flight,-a.speed,a.speed),.82);
         a.vz=mix(a.vz,clamp((dz+q.s*ai.landingError)/flight,-a.speed,a.speed),.82);
         jump(a,power);
@@ -5071,6 +5126,7 @@
       return;
     }
     const q=a.target;
+    if (specialBot?.(a,dt,null,q)) return;
     if (!q || !a.jumped) return;
     const remaining=(a.vy+Math.sqrt(Math.max(0,a.vy*a.vy+2*G*(a.y-q.y))))/G;
     const [x,z]=botLanding(a,q,raceTime+Math.max(0,remaining));
@@ -5104,13 +5160,16 @@
   const bumperSides=[-1,1];
   const gust=(p,t)=>Math.max(0,Math.sin(t*2.58+p.r*.72));
   const windSide=p=>p.r%2 ? 1 : -1;
-  const magnetPulse=(p,t)=>Math.sin(t*2.0+p.r*.92);
+  const magnetPulse=(p,t)=>Math.sin(t*2.0*(p.trapRate ?? 1)+p.r*.92);
   const laserPeriod=3.75,laserY=.74;
   const laserPhase=(p,t)=>(t+p.r*.39)%laserPeriod;
-  const laserIsActive=(p,t)=>laserPhase(p,t)>=.85 && laserPhase(p,t)<2.07;
+  const laserIsActive=(p,t)=>{
+    const phase=laserPhase(p,t);
+    return phase>=.85 && phase<p.laserEnd;
+  };
   const laserOffset=p=>p.d*.10;
   const laserInPath=(p,x,z,r)=>Math.abs(x)<=p.w*.42+r && Math.abs(z-laserOffset(p))<.095+r;
-  const beltSpeed=p => p.r%3===1 ? 2.15 : -2.15;
+  const beltSpeed=p => (p.r%3===1 ? 2.15 : -2.15)*(p.trapRate ?? 1);
   function standingPoint(a,shape) {
     const [x,y,z,r]=shape,c=Math.cos(a.face),s=Math.sin(a.face);
     return {x:a.x+x*c+z*s,y:a.y+y,z:a.z-x*s+z*c,r};
@@ -5140,7 +5199,7 @@
         const armHeight=3.56-o.y;
         const along=clamp((dy*armHeight-dx*o.x)/(2.86*2.86),0,1);
         depth=n.r+Math.max(.80-length(dx,dy,dz),.095-length(dx+along*o.x,dy-along*armHeight,dz));
-        u=(Math.sign(Math.cos(raceTime*2.37+p.r*.69))||1)*.94;
+        u=o.direction*.94;
         v=dz>=0 ? .34 : -.34; power=8.5; vertical=3.6;
       } else if (punch) {
         const dx=x-o.x,dz=z-o.z,dist=length(dx,dz);
@@ -5181,12 +5240,29 @@
     bodyKick(a,n,x*power,vertical,z*power);
     spark(n.x,n.y,n.z,HOT,5,2.8);
   }
+  function launchTrapHit(a,p,side,power,vertical,n) {
+    if (n) {
+      hitObstacle(a,p,0,side,power,vertical,n);
+      return;
+    }
+    const x=-p.s*side,z=p.c*side;
+    knock(a,x,z,power,vertical);
+    startRagdoll(a,x*3.6,z*3.6);
+    a.ragdoll.hits.set(p,raceTime+.44);
+  }
   function fixedFixtureContact(a,p,x,z,dy,n) {
-    if (p.kind==='laser') {
+    if (p.stormVent!==undefined) {
+      const across=z-stormVentPosition(p),r=n?.r ?? .22;
+      if (!stormVentActive(p,stormVent(p,raceTime)) || dy>1.02 ||
+          Math.abs(x)>p.w*.31+r || Math.abs(across)>.32+r) return false;
+      const side=Math.abs(across)>.08 ? Math.sign(across) : Math.sign(p.s*a.vx-p.c*a.vz)||1;
+      launchTrapHit(a,p,side,8.4,6.2,n);
+      return true;
+    } else if (p.kind==='laser') {
       const r=n?.r ?? .24;
       if (!laserIsActive(p,raceTime) || !laserInPath(p,x,z,r) ||
           (n ? Math.abs(dy+r-laserY)>r+.09 : dy>laserY+.09)) return false;
-      hitObstacle(a,p,0,z>=laserOffset(p) ? 1 : -1,5.8,2.15,n);
+      launchTrapHit(a,p,z>=laserOffset(p) ? 1 : -1,9.4,3.7,n);
       return true;
     } else if (p.kind==='bumper' && dy<.78) {
       for (const side of bumperSides) {
@@ -5306,6 +5382,7 @@
     if (a.ragdoll) advanceBody(a,dt);
     else advanceRunner(a,dt);
     if (!a.rank) checkObstacles(a,dt);
+    if (!a.rank) specialCourses.get(level.theme)?.afterActor?.(a,dt);
     if (!a.rank && !a.ground && level.scenery?.chambers) {
       const chamber=level.scenery.chambers.find(p=>a.y<tideHeight(p.y,p.phase,raceTime,.21)-.22 && onTop(p,a.x,a.z));
       if (chamber) {
@@ -5970,9 +6047,11 @@
       countdown-=dt;
       if (countdown<=0) {
         mode='running';
+        const hint=specialCourses.get(level.theme)?.hint;
         for (const a of humans) {
           a.ui.count.hidden=true;
-          toast(a,tr('Вперёд!','Go!'),.78);
+          if (hint) toast(a,tr(...hint),3.2);
+          else toast(a,tr('Вперёд!','Go!'),.78);
         }
         tone([[440,660,.18,0,'triangle']],.075);
       } else for (const a of humans) a.ui.count.textContent=Math.ceil(countdown);
@@ -7038,8 +7117,8 @@
       part('#cdd5df',material.copper,side*.231,.177,end*.236,.082,.057,.082,{ring:sceneryHex});
     }
   });
-  function drawObservatoryLaser(draw,p,y) {
-    const z=laserOffset(p),phase=laserPhase(p,raceTime),active=laserIsActive(p,raceTime);
+  function drawObservatoryLaser(draw,p,y,time) {
+    const z=laserOffset(p),phase=laserPhase(p,time),active=laserIsActive(p,time);
     const warning=phase>=.44&&phase<.85;
     const led=active ? '#ff658a' : warning ? '#ffbf62' : observatoryGlass;
     for (const side of [-1,1]) {
@@ -7172,6 +7251,7 @@
     draw(candyRollerStripes,o.x,y+o.y,o.z,r*2,r*2,d,'#dc6883',0,1,roll,material.enamel);
   }
   function drawCourseScenery(map,time,inView=()=>true) {
+    specialCourses.get(map.theme)?.scenery?.(map,time,inView);
     for (const vat of map.scenery?.candyVats ?? []) {
       if (inView(vat.x,vat.y,vat.z,vat.size*.96)) drawCandyVat(vat,time);
     }
@@ -7355,22 +7435,24 @@
     }
   }
 
-  function drawPlatform(p) {
+  function drawPlatform(p,time=raceTime) {
     if (p===spinnerDeck) { drawSpinnerArena(); return; }
     const palette=coursePaint[p.theme] ?? paint;
-    const [top,base,below]=palette[p.kind==='spring' ? 'spring' : p.lane];
+    const [top,base,below]=palette[p.kind==='spring' ? 'spring' : p.lane] ?? palette.gold;
     const {y,w,d}=p,x=0,z=0;
     if (p.spin) { drawSpinner(p,top,base,below); return; }
     const draw=platformPainter(p);
     if (!solid(p)) {
-      const hint=palette[p.lane][3] ?? base;
+      const hint=palette[p.lane]?.[3] ?? base;
       draw(p.radius ? deckFineRing : deckBlinkLights,0,y-.049,0,w*.968,1,d*.968,hint,0,.52);
       return;
     }
     const shaking=p.breakAt ? (reduced ? 0 : Math.sin(raceTime*75)*.055) : 0;
     const yy=y+shaking;
     const warning=p.kind==='blink' && blinkPhase(p,raceTime)>3.24;
-    if (p.theme==='books') drawBookDeck(draw,p,yy);
+    const specialDeck=specialCourses.get(p.theme)?.deck;
+    if (specialDeck) specialDeck(p,draw,yy,time);
+    else if (p.theme==='books') drawBookDeck(draw,p,yy);
     else if (p.theme==='tide') drawTideDeck(draw,p,yy,top,base,below);
     else if (p.theme==='magnet') drawMagnetDeck(draw,p,yy,top,base,below);
     else if (p.theme==='fungi') drawMushroomDeck(draw,p,yy,top,base,below);
@@ -7444,20 +7526,23 @@
         draw(levelDeckShell,side*w*.335,y+.072,d*.24,.36,.039,.18,'#ffe287',0,1,0,material.enamel);
       }
       arrow(draw,0,y+.029,0,base,1.17);
-    } else if (p.next.length && !trapKinds.has(p.kind) && p.kind!=='start') {
+    } else if (p.next.length && !trapKinds.has(p.kind) && p.kind!=='start' && p.routeArrows!==false) {
       for (const [i,q] of p.next.entries()) {
         const offset=p.next.length===3 ? (i-1)*1.68 : p.next.length===2 ? (q.lane==='mint' ? -1.18 : 1.18) : 0;
         const turn=p.heading-Math.atan2(q.x0-p.x0,p.z0-q.z0);
-        const color=p.theme ? palette[q.lane][3] : p.next.length===2 ? palette[q.lane][1] : base;
+        const lane=palette[q.lane] ?? palette.gold;
+        const color=p.theme ? lane[3] ?? lane[1] : p.next.length===2 ? lane[1] : base;
         arrow(draw,offset,yy+(p.theme ? .048 : .029),p.kind==='gate' ? .7 : 0,color,1.29,turn);
       }
     }
   }
-  function drawFixture(p) {
+  function drawFixture(p,time=raceTime) {
     const draw=platformPainter(p,material.enamel);
     const {y,w}=p;
-    if (p.kind==='gate' || p.kind==='finish') arch(draw,p,p.kind==='finish');
-    else if (p.kind==='laser') drawObservatoryLaser(draw,p,y);
+    const specialFixture=p.routeFixture && specialCourses.get(p.theme)?.fixture;
+    if (specialFixture) specialFixture(p,draw,time);
+    else if (p.kind==='gate' || p.kind==='finish') arch(draw,p,p.kind==='finish');
+    else if (p.kind==='laser') drawObservatoryLaser(draw,p,y,time);
     else if (p.kind==='sweep') {
       const o=obstacle(p,raceTime);
       paintFixtureModel(draw,fixtureModels.bearing,0,y,0);
@@ -7819,7 +7904,7 @@
     }
     return [];
   }
-  const hasFixture=p => trapKinds.has(p.kind)||p.kind==='gate'||p.kind==='finish';
+  const hasFixture=p => p.routeFixture || trapKinds.has(p.kind)||p.kind==='gate'||p.kind==='finish';
   function fadePlatform(p,cam,slot,targets,dt) {
     const [camX,camZ]=local(p,cam[0],cam[2]);
     const start=[camX,cam[1]-p.y,camZ];
@@ -7965,47 +8050,54 @@
     setRunnerOutline(w,h,ratio);
     runner(avatar,eye);
   }
+  function updatePreviewPlatforms(map,time) {
+    if (!specialCourses.get(map.theme)?.position) return;
+    for (const p of map.course) {
+      if (p.routeMotion) [p.x,p.z]=positionAt(p,time);
+    }
+  }
   function renderLevelPreviews() {
+    gl.clearColor(0,0,0,0);
     gl.uniform1f(uniform.fogStrength,.04);
     for (const [thumbnail,map] of pendingPreviews) {
+      const time=map.preview?.time ?? 1.2;
       const size=Math.min(thumbnail.width,width,height);
       const eye=map.preview?.eye ?? (map===arena ? [69,51,84] : map===spinnerArena ? [45,45,53] : [81,69,94]);
       const aim=map.preview?.aim ?? (map===arena ? [0,10,0] : map===spinnerArena ? [0,.5,0] : [17,39,-31]);
       const lens=perspective(.72,1,.12,map.preview?.far ?? 230);
       gl.viewport(0,0,size,size);
       gl.scissor(0,0,size,size);
-      gl.clearColor(...(map.preview?.sky ?? [.72,.88,.91]),1);
       gl.clear(sceneBuffers);
       multiply(lens,view(eye,aim),skinVP);
       setSceneProjection(skinVP,size,lens[5]);
       gl.uniform3fv(uniform.eye,eye);
-      if (map.theme) drawCourseScenery(map,1.2);
+      updatePreviewPlatforms(map,time);
+      if (map.theme) drawCourseScenery(map,time);
       if (map===arena) for (const p of map.course) drawArenaTile(p);
       else for (const p of map.course) {
-        drawPlatform(p);
-        if (hasFixture(p)) drawFixture(p);
+        drawPlatform(p,time);
+        if (hasFixture(p)) drawFixture(p,time);
       }
       for (const p of map.slides ?? []) drawCourseSlide(p);
-      if (map===spinnerArena) drawSpinnerBar(1.2);
+      if (map===spinnerArena) drawSpinnerBar(time);
       else for (const cloud of map.scenery?.clouds ?? []) drawCloud(cloud);
       thumbnail.getContext('2d').drawImage(canvas,0,height-size,size,size,0,0,thumbnail.width,thumbnail.height);
       levelPreviews.set(map,thumbnail);
     }
     pendingPreviews.clear();
     gl.uniform1f(uniform.fogStrength,.88);
-    gl.clearColor(0,0,0,0);
   }
 
   const menuSceneDuration=10, menuFadeDuration=1.25;
-  const menuStyles=['spiral',...generatorProfiles.filter(profile=>profile.style!=='spiral').map(profile=>profile.style)];
   const menuMotion=matchMedia('(prefers-reduced-motion: reduce)');
   const menuTransition=$('menu-transition'),menuVP=new Float32Array(16);
   let menuStyleIndex=0,menuScene=null,menuFadeElapsed=0;
 
   function createMenuScene(map) {
-    const fork=map.forks[0],middle=Math.floor((fork.start+fork.end)/2);
+    const fork=map.forks[0];
+    const middle=fork ? Math.floor((fork.start+fork.end)/2) : Math.floor(map.rows.length/2);
     const slide=map.slides[0];
-    const row=slide?.r ?? middle;
+    const row=slide?.r ?? map.previewRow ?? middle;
     const heading=map.centers[row].heading;
     const anchor=slide ? slidePose(slide,.48) : [map.centers[row].x,map.rows[row][0].y+.4,map.centers[row].z];
     const stands=slide ? [slide,slide.slideTo] : [map.rows[row-1][0],map.rows[row].at(-1)];
@@ -8050,6 +8142,7 @@
     if (moving) menuScene.elapsed+=dt;
     else if (menuMotion.matches) clearMenuTransition();
     const time=menuScene.elapsed,progress=clamp(time/menuSceneDuration,0,1);
+    updatePreviewPlatforms(map,time);
     const angle=yaw-1.0+progress*.27;
     const radius=portrait ? 45 : 38;
     const [x,y,z]=anchor;
@@ -8076,8 +8169,8 @@
     }
     for (const p of map.course) {
       if (!inView(p.x,p.y+1,p.z,p.deckRadius+2)) continue;
-      drawPlatform(p);
-      if (hasFixture(p)) drawFixture(p);
+      drawPlatform(p,time);
+      if (hasFixture(p)) drawFixture(p,time);
     }
     for (const p of map.slides) {
       if (inView(...slidePose(p,.5),13)) drawCourseSlide(p);
@@ -8417,6 +8510,918 @@
     if (point) element.style.transform=`translate(${point.x}px,${point.y}px) translate(-50%,-100%)`;
   }
 
+  const orbitColors={
+    shell:'#234853',dark:'#192f43',ivory:'#fff3cd',brass:'#d5a969',copper:'#a86b59',
+    mint:'#a5f4c7',leaf:'#56ad8d',pine:'#387667',plum:'#bd91cf',lilac:'#edd6fc',
+    ferry:'#f5a86f',orange:'#c4654b',warning:'#ffc471',glass:'#82d8bd'
+  };
+
+  function orbitPoint(hub,angle,radius=hub.radius) {
+    const along=-Math.cos(angle)*radius,side=Math.sin(angle)*radius*hub.width;
+    return [hub.x+hub.fx*along+hub.rx*side,hub.z+hub.fz*along+hub.rz*side];
+  }
+  function orbitFerryProgress({period,dwell,offset},time) {
+    const cycle=((time+offset)%period+period)%period,leg=period*.5-dwell;
+    const outbound=cycle<period*.5;
+    const t=clamp((cycle-(outbound ? 0 : period*.5)-dwell)/leg,0,1);
+    const ease=.5-.5*Math.cos(t*Math.PI);
+    return outbound ? ease : 1-ease;
+  }
+  function orbitFerryPoint(ferry,progress) {
+    return orbitPoint(ferry.hub,mix(ferry.board,ferry.leave,progress),ferry.radius);
+  }
+  function orbitBerth(hub,radius,angle,direction,distance) {
+    const [x,z]=orbitPoint(hub,angle);
+    let near=.25,far=.85;
+    for (let i=0;i<12;i++) {
+      const delta=(near+far)*.5;
+      const [px,pz]=orbitPoint(hub,angle+direction*delta,radius);
+      if (Math.hypot(px-x,pz-z)<distance) near=delta;
+      else far=delta;
+    }
+    return angle+direction*(near+far)*.5;
+  }
+
+  function orbitBuild(seed,next) {
+    const jitter=n=>(next()-.5)*2*n;
+    const waypoints=[[0,0,0,[[0,17,10,'gold','start']]]],hubs=[];
+    function panel(x,z,y,w,lane,kind='plain',d=w) {
+      return [0,w,d,lane,kind,null,{point:[x,z,y]}];
+    }
+    function single(x,z,y,w,kind='plain',d=w) {
+      const index=waypoints.length;
+      waypoints.push([x,z,y,[panel(x,z,y,w,'gold',kind,d)]]);
+      return index;
+    }
+
+    single(0,-8.15,.44,8.15,'plain',5.75);
+    let entrance=single(0,-15.50,1.06,7.55),heading=0;
+    const hubCount=3+Math.floor(next()*2), firstDirection=next()<.5 ? -1 : 1;
+    for (let h=0;h<hubCount;h++) {
+      const stage=h/(hubCount-1);
+      const [x,z,y]=waypoints[entrance];
+      const fx=Math.sin(heading),fz=-Math.cos(heading),rx=Math.cos(heading),rz=Math.sin(heading);
+      const radius=mix(12.3,14.9,next()),direction=firstDirection*(h%2 ? -1 : 1);
+      const end=direction*mix(2.52,3.05,next());
+      const hub={x:x+fx*radius,z:z+fz*radius,y,fx,fz,rx,rz,radius,width:mix(.91,1.12,next()),
+        direction,end,entry:entrance,phase:next()*TAU};
+      const [endX,endZ]=orbitPoint(hub,end);
+      const arc=end-direction*TAU;
+      const count=Math.round(radius*Math.abs(arc)/6.7)-1;
+      const outerIn=orbitBerth(hub,radius,0,-direction,7.14);
+      const outerOut=orbitBerth(hub,radius,arc,direction,7.12);
+      const ferryRadius=radius-mix(.40,.74,next());
+      const dockGap=mix(7.68,7.94,stage);
+      const ferry={hub,radius:ferryRadius,board:orbitBerth(hub,ferryRadius,0,direction,dockGap+jitter(.12)),
+        leave:orbitBerth(hub,ferryRadius,end,-direction,dockGap+jitter(.12)),period:mix(12.4,14.6,next()),dwell:mix(2.15,1.28,stage),
+        offset:h===0 ? 9.8 : next()*11.2,y:y+.34};
+      const [ferryX,ferryZ]=orbitFerryPoint(ferry,orbitFerryProgress(ferry,0));
+      hub.ferry=ferry;
+      const outerDecks=[];
+      for (let i=1;i<=count;i++) {
+        const t=i/(count+1),u=(i-1)/(count-1),edge=Math.sin(u*Math.PI);
+        const theta=mix(outerIn,outerOut,u)+edge*jitter(.020);
+        const [px,pz]=orbitPoint(hub,theta,radius*(1+edge*jitter(.026)));
+        const py=y+t*.73+jitter(.115),w=mix(5.12,5.53,next())+mix(.20,-.15,stage);
+        const sweep=i===3 || (stage>=.5 && i===count-1 && i>4) || (stage===1 && count>=8 && i===5);
+        const kind=sweep ? 'sweep' : 'plain';
+        outerDecks.push({px,pz,py,w,kind});
+      }
+      for (const [i,{px,pz,py,w,kind}] of outerDecks.entries()) {
+        const diameter=[outerDecks[i-1],outerDecks[i+1]].reduce((size,p)=>p
+          ? Math.min(size,Math.hypot(px-p.px,pz-p.pz)-.24) : size,w);
+        const decks=[panel(px,pz,py,diameter,'mint',kind)];
+        if (i===0) decks.push(panel(ferryX,ferryZ,ferry.y,6.08,'plum'));
+        waypoints.push([px,pz,py,decks]);
+      }
+      const exit=single(endX,endZ,y+.73,7.55);
+      hub.exit=exit;
+      hubs.push(hub);
+
+      // New rings grow outward from the far docking pad. Small changes of
+      // heading carry the chain sideways while keeping earlier rings clear.
+      const distance=Math.hypot(endX-hub.x,endZ-hub.z);
+      const ox=(endX-hub.x)/distance,oz=(endZ-hub.z)/distance;
+      const turn=clamp(Math.atan2(ox,-oz)+jitter(.38),-.84,.84);
+      const outX=Math.sin(turn),outZ=-Math.cos(turn);
+      single(endX+ox*7.5,endZ+oz*7.5,y+1.18,mix(6.35,6.85,next()));
+      const [bx,bz]=waypoints.at(-1);
+      const last=h===hubCount-1;
+      entrance=single(bx+outX*(last ? 7.95 : 7.45),bz+outZ*(last ? 7.95 : 7.45),y+1.68,
+        last ? 11.8 : 7.55,last ? 'finish' : 'plain',last ? 6.95 : 7.55);
+      heading=turn;
+    }
+
+    const map=buildCourse('orbit',waypoints);
+    for (const p of map.course) {
+      if (p.kind==='start' || p.kind==='finish' || p.w!==p.d) continue;
+      p.radius=p.deckRadius=p.w*.5;
+      p.deckSlabs=[{radius:p.radius,hx:p.radius,hz:p.radius,bottom:-.54,top:0},
+        {radius:p.radius*.83,hx:p.radius*.83,hz:p.radius*.83,bottom:-.91,top:-.54}];
+      if (p.kind==='sweep') p.routeFixture=true;
+    }
+    for (const hub of hubs) {
+      const start=map.rows[hub.entry][0],end=map.rows[hub.exit][0];
+      const [outer,ferry]=map.rows[hub.entry+1];
+      start.orbitDock={ferry:hub.ferry,end:false};
+      end.orbitDock={ferry:hub.ferry,end:true};
+      start.next=[outer,ferry];
+      start.routeArrows=false;
+      ferry.orbitFerry=hub.ferry;
+      ferry.routeMotion=true;
+      ferry.routeArrows=false;
+      ferry.next=[end];
+      for (let r=hub.entry+1;r<hub.exit;r++) map.rows[r][0].next=[map.rows[r+1][0]];
+    }
+    for (const p of map.course) {
+      if (!p.next.length) continue;
+      const q=p.next[0];
+      const point=p.orbitDock && !p.orbitDock.end ? [p.orbitDock.ferry.hub.x,p.orbitDock.ferry.hub.z] : [q.x0,q.z0];
+      const azimuth=Math.atan2(point[0]-p.x0,p.z0-point[1]);
+      p.routeHeading=p.orbitFerry ? Math.atan2(q.x0-p.orbitFerry.hub.x,p.orbitFerry.hub.z-q.z0) : azimuth;
+      if (p.radius) {
+        p.heading=p.routeHeading;
+        p.c=Math.cos(p.heading);
+        p.s=Math.sin(p.heading);
+      }
+    }
+    const subject=hubs[0],a=subject.y+.85;
+    map.scenery={orbitHubs:hubs};
+    map.previewRow=subject.entry+2;
+    map.preview={eye:[subject.x+subject.direction*21,a+25,subject.z+23],
+      aim:[subject.x,a,subject.z],far:140};
+    return map;
+  }
+
+  function orbitChoose(a,p) {
+    if (!p.orbitDock || p.orbitDock.end) return;
+    return p.next[(a.id%3===0 || a.id%7===2) ? 1 : 0];
+  }
+  function orbitControl(a,dt,p,q) {
+    if (!p || !q || !p.orbitFerry && !q.orbitFerry) return false;
+    const boarding=Boolean(q.orbitFerry),ferry=p.orbitFerry ?? q.orbitFerry;
+    const flight=flightSeconds(q.y-a.y,JUMP);
+    const [x,z]=positionAt(q,raceTime+flight);
+    const dx=x-a.x,dz=z-a.z,range=Math.hypot(dx,dz);
+    const phase=orbitFerryProgress(ferry,raceTime+(boarding ? flight : 0));
+    const ready=boarding ? phase<.16 : phase>.83;
+    if (ready && range<a.speed*flight*.91) {
+      a.raceAI.landingError=0;
+      a.vx=dx/flight;
+      a.vz=dz/flight;
+      jump(a);
+      return true;
+    }
+    const [u,v]=boarding ? orbitFerryPoint(ferry,0) : [q.x,q.z];
+    const ux=u-p.x,uz=v-p.z,d=Math.hypot(ux,uz)||1;
+    const limit=p.radius*(boarding ? .48 : .26);
+    const tx=p.x+ux/d*limit-a.x,tz=p.z+uz/d*limit-a.z;
+    const speed=Math.min(4.7,Math.hypot(tx,tz)*5.1),direction=Math.hypot(tx,tz)||1;
+    drive(a,tx/direction*speed,tz/direction*speed,dt);
+    return true;
+  }
+
+  const orbitDeckTrim=bakeCourseModel(part=>{
+    const {shell,dark,brass,ivory,glass,pine}=orbitColors;
+    for (let i=0;i<12;i++) {
+      const angle=i*TAU/12,u=Math.cos(angle),v=Math.sin(angle);
+      part(dark,material.frame,u*.474,-.312,v*.474,.060,.30,.105,{yaw:-angle});
+      part(brass,material.copper,u*.495,-.303,v*.495,.028,.135,.078,{yaw:-angle});
+      part(glass,material.visor,u*.511,-.289,v*.511,.009,.073,.056,{yaw:-angle});
+      part(ivory,material.copper,u*.429,.008,v*.429,.026,.026,.026,{ring:sceneryHex});
+      if (i%3) continue;
+      part(shell,material.frame,u*.357,-.655,v*.357,.104,.48,.154,{yaw:-angle,roll:-.25});
+      part(pine,material.metalTread,u*.427,-.745,v*.427,.095,.225,.097,{yaw:-angle});
+    }
+  });
+  const orbitPetalRing=bakeCourseModel(part=>{
+    for (let i=0;i<8;i++) {
+      const angle=i*TAU/8,u=Math.cos(angle),v=Math.sin(angle);
+      part('accent',material.enamel,u*.176,.014,v*.176,.152,.027,.071,
+        {yaw:-angle,ring:sceneryHex});
+      part(orbitColors.ivory,material.enamel,u*.188,.029,v*.188,.059,.009,.008,{yaw:-angle});
+    }
+    part(orbitColors.dark,material.grip,0,.012,0,.158,.021,.158,{ring:sceneryCircle});
+    part(orbitColors.brass,material.copper,0,.025,0,.076,.021,.076,{ring:sceneryHex});
+  });
+  const orbitFerryTrim=bakeCourseModel(part=>{
+    const {ferry,ivory,orange,shell,brass,glass,dark}=orbitColors;
+    part(shell,material.frame,0,-1.20,0,.61,.63,.61,{ring:sceneryCircle});
+    part(brass,material.copper,0,-1.47,0,.58,.16,.58,{ring:sceneryCircle});
+    part(glass,material.visor,0,-1.54,0,.48,.12,.48,{ring:sceneryCircle});
+    for (let i=0;i<8;i++) {
+      const angle=i*TAU/8,u=Math.cos(angle),v=Math.sin(angle);
+      part(orange,material.enamel,u*.449,-.46,v*.449,.11,.445,.176,{yaw:-angle,roll:-.29});
+      part(ivory,material.copper,u*.505,-.38,v*.505,.039,.218,.145,{yaw:-angle});
+      part(dark,material.rubber,u*.527,-.374,v*.527,.025,.131,.095,{yaw:-angle});
+      part(ferry,material.visor,u*.542,-.358,v*.542,.019,.049,.075,{yaw:-angle});
+      part(orbitColors.pine,material.frame,u*.365,-.955,v*.365,.085,.31,.118,{yaw:-angle,roll:-.2});
+    }
+  });
+  const orbitSignalTrim=bakeCourseModel(part=>{
+    for (let i=0;i<3;i++) {
+      const x=(i-1)*.55;
+      part(orbitColors.dark,material.grip,x,0,0,.43,.08,.42,{ring:sceneryHex});
+      part(orbitColors.brass,material.copper,x,.043,0,.37,.056,.36,{ring:sceneryHex});
+    }
+  });
+
+  function orbitDeck(p,draw,y,time) {
+    const {w,d}=p,{shell,dark,ivory,brass,mint,leaf,pine,lilac,ferry,orange,warning}=orbitColors;
+    const hull=p.radius ? roundDeck : levelDeckShell;
+    const boat=p.orbitFerry;
+    const top=boat ? orange : p.lane==='mint' ? pine : '#426f70';
+    const accent=boat ? ferry : p.lane==='mint' ? mint : lilac;
+    draw(hull,0,y-.644,0,w*.83,.63,d*.83,dark,0,1,0,material.frame);
+    draw(hull,0,y-.396,0,w*.985,.36,d*.985,boat ? orange : shell,0,1,0,material.enamel);
+    draw(hull,0,y-.25,0,w,.09,d,brass,0,1,0,material.copper);
+    draw(hull,0,y-.164,0,w*.992,.107,d*.992,boat ? ivory : leaf,0,1,0,material.enamel);
+    draw(hull,0,y-.062,0,w,.124,d,top,0,1,0,material.grip);
+    if (p.radius) {
+      paintCourseModel(draw,boat ? orbitFerryTrim : orbitDeckTrim,y,w,d,accent);
+      if (!p.orbitDock && p.kind!=='sweep') paintCourseModel(draw,orbitPetalRing,y,w,d,accent);
+      draw(deckFineRing,0,y+.010,0,w*.921,1,d*.921,accent,0,1,0,material.enamel);
+      if (boat) {
+        const t=orbitFerryProgress(boat,time),docked=t<.09 || t>.91;
+        draw(deckRing,0,y+.013,0,w*.91,1,d*.91,docked ? mint : warning,0,1,0,material.enamel);
+        const exit=p.next[0],side=Math.atan2(exit.x-p.x,p.z-exit.z)-p.heading;
+        arrow(draw,Math.sin(side)*1.03,y+.050,-Math.cos(side)*1.03,t>.83 ? mint : warning,1.16,-side);
+      }
+    }
+    if (p.orbitDock) {
+      const {ferry:route,end}=p.orbitDock,progress=orbitFerryProgress(route,time);
+      const d=orbitFerryPoint(route,Number(end)),angle=Math.atan2(d[0]-p.x,p.z-d[1]);
+      const side=angle-p.heading,c=Math.sin(side),s=-Math.cos(side);
+      const green=end ? progress>=.83 : progress<.16;
+      const signal=green ? mint : warning;
+      for (const [shape,color,finish] of orbitSignalTrim) {
+        draw(shape,c*p.radius*.63,y+.041,s*p.radius*.63,1,1,1,color,-side,1,0,finish);
+      }
+      for (let i=-1;i<=1;i++) {
+        draw(roundDeck,c*p.radius*.63-s*i*.55,y+.107,s*p.radius*.63+c*i*.55,.252,.07,.252,
+          signal,0,1,0,material.visor);
+      }
+      arrow(draw,c*p.radius*.31,y+.039,s*p.radius*.31,signal,1.10,-side);
+      if (!end) {
+        const outer=p.next[0],turn=Math.atan2(outer.x-p.x,p.z-outer.z)-p.heading;
+        arrow(draw,Math.sin(turn)*1.15,y+.039,-Math.cos(turn)*1.15,ivory,1.25,-turn);
+      }
+    }
+  }
+
+  const orbitFlowerFoot=bakeCourseModel(part=>{
+    const {dark,brass,pine,leaf,glass}=orbitColors;
+    part(dark,material.rubber,0,.10,0,1.49,.20,1.49,{ring:sceneryCircle});
+    part(pine,material.enamel,0,.201,0,1.37,.168,1.37,{ring:sceneryCircle});
+    part(brass,material.copper,0,.321,0,1.20,.113,1.20,{ring:sceneryCircle});
+    part(glass,material.visor,0,.417,0,.73,.260,.73,{ring:sceneryCircle});
+    part(leaf,material.enamel,0,.613,0,.64,.182,.64,{ring:sceneryCircle});
+    for (let i=0;i<8;i++) {
+      const a=i*TAU/8,x=Math.cos(a),z=Math.sin(a);
+      part(brass,material.copper,x*.558,.338,z*.558,.135,.052,.135,{ring:sceneryHex});
+      part(dark,material.frame,x*.659,.10,z*.659,.160,.115,.183,{yaw:-a});
+    }
+  });
+  const orbitFlowerBlade=bakeCourseModel(part=>{
+    const {brass,pine,leaf,mint,warning,orange,ferry,dark}=orbitColors;
+    part(pine,material.frame,0,-.015,0,1,.23,.399);
+    part(leaf,material.enamel,0,.044,0,.962,.185,.365);
+    part(brass,material.copper,0,.139,0,.848,.048,.074);
+    part(mint,material.visor,0,.166,0,.715,.023,.031);
+    for (const side of [-1,1]) {
+      part(orange,material.rubber,side*.425,0,0,.149,.307,.473,{ring:sceneryCircle,yaw:.24*side});
+      part(ferry,material.enamel,side*.435,.068,0,.139,.182,.447,{ring:sceneryCircle,yaw:.24*side});
+      part(warning,material.enamel,side*.385,.126,0,.143,.026,.321,{yaw:.21*side});
+      for (let j=0;j<3;j++) {
+        const x=side*(.124+j*.068);
+        part(mint,material.enamel,x,.117,.087,.064,.054,.025,{yaw:side*.52});
+        part(mint,material.enamel,x,.117,-.087,.064,.054,.025,{yaw:-side*.52});
+      }
+      part(dark,material.frame,side*.457,.067,0,.029,.065,.167);
+    }
+  });
+  const orbitFlowerCrown=bakeCourseModel(part=>{
+    const {ivory,brass,ferry,orange,warning}=orbitColors;
+    part(brass,material.copper,0,.09,0,.68,.13,.68,{ring:sceneryCircle});
+    part(orange,material.enamel,0,.16,0,.54,.13,.54,{ring:sceneryCircle});
+    for (let i=0;i<6;i++) {
+      const a=TAU*i/6,x=Math.cos(a),z=Math.sin(a);
+      part(ferry,material.enamel,x*.276,.23,z*.276,.38,.116,.241,{ring:sceneryCircle,yaw:-a,roll:.39});
+      part(ivory,material.enamel,x*.328,.26,z*.328,.138,.066,.082,{ring:sceneryCircle,yaw:-a,roll:.30});
+    }
+    part(warning,material.visor,0,.278,0,.267,.138,.267,{ring:sceneryCircle});
+  });
+  function orbitFixture(p,draw,time) {
+    const {angle,reach,height}=obstacle(p,time);
+    paintCourseModel(draw,orbitFlowerFoot,p.y);
+    for (const [shape,color,finish] of orbitFlowerBlade) {
+      draw(shape,0,p.y+height,0,reach*2,1,1,color,-angle,1,0,finish);
+    }
+    for (const [shape,color,finish] of orbitFlowerCrown) {
+      draw(shape,0,p.y+height,0,1,1,1,color,-angle,1,0,finish);
+    }
+  }
+
+  const orbitTerrariumBase=bakeCourseModel(part=>{
+    const {shell,dark,brass,ivory,glass,pine,leaf,plum}=orbitColors;
+    const ring=sceneryCircle;
+    part(dark,material.frame,0,-.31,0,.69,.36,.69,{ring,profile:[[.5,1],[.13,.89],[-.29,.69],[-.5,.47]]});
+    part(shell,material.enamel,0,-.148,0,.91,.25,.91,{ring,profile:[[.5,1],[.20,.958],[-.23,.86],[-.5,.64]]});
+    part(brass,material.copper,0,-.088,0,.99,.090,.99,{ring});
+    part(ivory,material.enamel,0,-.039,0,1,.071,1,{ring});
+    part(leaf,material.grip,0,-.015,0,.918,.051,.918,{ring});
+    part(pine,material.grip,0,.008,0,.714,.045,.712,{ring});
+    part(glass,material.visor,0,-.516,0,.37,.091,.37,{ring});
+    for (let i=0;i<12;i++) {
+      const a=i*TAU/12,x=Math.cos(a),z=Math.sin(a);
+      part(brass,material.copper,x*.45,-.16,z*.45,.076,.205,.095,{yaw:-a,roll:.15});
+      part(dark,material.frame,x*.484,-.093,z*.484,.037,.077,.082,{yaw:-a});
+      part(glass,material.visor,x*.501,-.087,z*.501,.013,.029,.062,{yaw:-a});
+      part(i%3 ? pine : plum,material.enamel,x*.377,.023,z*.377,.074,.075,.066,{yaw:-a,ring:sceneryHex});
+    }
+  });
+  const orbitTerrariumLeaves=bakeCourseModel(part=>{
+    const {pine,leaf,mint,brass,ferry,plum,warning,ivory}=orbitColors;
+    for (let tuft=0;tuft<7;tuft++) {
+      const angle=tuft*TAU/7+.32;
+      const reach=tuft ? .267+(tuft%2)*.048 : 0;
+      const x=Math.cos(angle)*reach,z=Math.sin(angle)*reach;
+      const height=.19+(tuft%3)*.06,blade=tuft ? .108 : .162;
+      part(pine,material.enamel,x,height*.45,z,.032,height,.031,{ring:sceneryHex,roll:.08});
+      for (let i=0;i<6;i++) {
+        const a=angle+i*TAU/6,u=Math.cos(a),v=Math.sin(a);
+        const r=blade*(.77+i%2*.21);
+        part(i%2 ? mint : leaf,material.enamel,x+u*r*.66,height*(.49+i*.073),z+v*r*.66,
+          r*1.39,.034,.082,{ring:sceneryHex,yaw:-a,roll:.45});
+        part(pine,material.enamel,x+u*r*.886,height*(.59+i*.073),z+v*r*.886,
+          r*.63,.019,.012,{yaw:-a,roll:.36});
+      }
+      if (tuft%2===0) {
+        for (let i=0;i<5;i++) {
+          const a=TAU*i/5,u=Math.cos(a),v=Math.sin(a);
+          part(tuft===0 ? ferry : plum,material.enamel,x+u*.046,height,z+v*.046,.080,.042,.059,
+            {ring:sceneryCircle,yaw:-a,roll:.26});
+          part(ivory,material.enamel,x+u*.066,height+.017,z+v*.066,.030,.018,.023,{ring:sceneryHex,yaw:-a});
+        }
+        part(tuft ? brass : warning,material.visor,x,height+.029,z,.062,.037,.062,{ring:sceneryHex});
+      }
+    }
+  });
+  const orbitTerrariumRibs=(()=>{
+    const vertices=[];
+    for (let i=0;i<8;i++) {
+      const yaw=i*TAU/8,u=Math.cos(yaw),v=Math.sin(yaw);
+      appendSurface(vertices,7,16,(phase,t)=>{
+        const a=t*Math.PI*.5,ring=phase*TAU;
+        const radius=.484*Math.cos(a),height=.486*Math.sin(a);
+        const radial=.014*Math.sin(ring),crosswise=.011*Math.cos(ring);
+        return [(radius+radial*Math.cos(a))*u-crosswise*v,height+radial*Math.sin(a),
+          (radius+radial*Math.cos(a))*v+crosswise*u];
+      });
+    }
+    return mesh(vertices);
+  })();
+  const orbitGlassCanopy=(()=>{
+    const vertices=[];
+    appendSurface(vertices,40,14,(u,v)=>{
+      const a=u*TAU,b=v*Math.PI*.5,r=.484*Math.sin(b);
+      return [r*Math.cos(a),.486*Math.cos(b),r*Math.sin(a)];
+    });
+    return mesh(vertices);
+  })();
+  const orbitRingDashes=bakeCourseModel(part=>{
+    const {brass,glass,pine}=orbitColors;
+    for (let i=0;i<48;i++) {
+      const a=TAU*i/48,u=Math.cos(a),v=Math.sin(a),major=i%6===0;
+      part(major ? brass : pine,material.copper,u*.5,0,v*.5,major ? .012 : .006,major ? .17 : .09,
+        major ? .037 : .027,{yaw:-a});
+      if (major) part(glass,material.visor,u*.5,.103,v*.5,.017,.095,.024,{yaw:-a,ring:sceneryHex});
+    }
+  });
+  const orbitStar=geometryPrism(sceneryHex,[[.5,.3],[.22,.61],[0,1],[-.22,.61],[-.5,.3]]);
+  function orbitScenery(map,time,inView) {
+    const {brass,ivory,glass,mint,plum,pine,warning}=orbitColors;
+    for (const hub of map.scenery.orbitHubs) {
+      const {x,z,y,radius,phase}=hub;
+      if (!inView(x,y,z,radius*1.42)) continue;
+      const size=radius*.93,base=y-1.7,yaw=Math.atan2(-hub.rz,hub.rx);
+      for (const [shape,color,finish] of orbitRingDashes) {
+        draw(shape,x,y-1.49,z,radius*2*hub.width,1,radius*2,color,yaw,1,0,finish);
+      }
+      for (const [shape,color,finish] of orbitTerrariumBase) {
+        draw(shape,x,base,z,size,size,size,color,.52*phase,1,0,finish);
+      }
+      for (const [shape,color,finish] of orbitTerrariumLeaves) {
+        draw(shape,x,base,z,size,size,size,color,.52*phase,1,0,finish);
+      }
+      draw(orbitTerrariumRibs,x,base,z,size,size,size,ivory,.52*phase,.92,0,material.copper);
+      draw(ball,x,base+size*.483,z,size*.074,size*.073,size*.074,brass,0,1,0,material.copper);
+      draw(ball,x,base+size*.523,z,size*.045,size*.055,size*.045,mint,phase,1,0,material.visor);
+      if (!dynamicShadowPass) {
+        const blend=gl.isEnabled(gl.BLEND);
+        gl.enable(gl.BLEND);
+        gl.depthMask(false);
+        draw(orbitGlassCanopy,x,base,z,size,size,size,glass,.52*phase,.18,0,material.visor);
+        gl.depthMask(true);
+        if (!blend) gl.disable(gl.BLEND);
+      }
+
+      const travel=orbitFerryProgress(hub.ferry,time),atDock=travel<.08 || travel>.92;
+      for (let i=0;i<9;i++) {
+        const u=i/8,[px,pz]=orbitFerryPoint(hub.ferry,u);
+        const bright=Math.abs(travel-u)<.14;
+        const color=bright ? (atDock ? mint : warning) : pine;
+        draw(orbitStar,px,y-.94,pz,bright ? .35 : .245,bright ? .182 : .145,bright ? .35 : .245,
+          color,time*.63+i*.42,1,0,material.visor);
+      }
+      if (!reduced && !dynamicShadowPass) {
+        for (let i=0;i<5;i++) {
+          const a=phase+TAU*i/5+time*.28;
+          const [px,pz]=orbitPoint(hub,a,radius*.65);
+          const py=base+1.26+Math.sin(time*.9+i*2.5)*1.4;
+          draw(orbitStar,px,py,pz,.18,.31,.18,i%2 ? mint : plum,a,1,.24,material.visor);
+        }
+      }
+    }
+  }
+
+  registerSpecialCourse({
+    style:'orbit',name:'Орбитальные сады',nameEn:'Orbital Gardens',
+    mechanics:['Орбитальные паромы и цветы-вертушки','Orbital ferries and spinning flowers'],
+    hint:['Зелёные огни зовут на паром. Снаружи есть путь по островкам.',
+      'Green lights mark the ferry jump. The outer islands offer another route.'],
+    music:'story',fog:[.31,.51,.51],build:orbitBuild,deck:orbitDeck,fixture:orbitFixture,
+    scenery:orbitScenery,pick:orbitChoose,bot:orbitControl,
+    position(p,time) { return orbitFerryPoint(p.orbitFerry,orbitFerryProgress(p.orbitFerry,time)); }
+  });
+
+
+  const stormSteel='#35435d',stormDark='#252c44',stormCopper='#bd7651',stormBrass='#e6ab65';
+  const stormCeramic='#c2d6d1',stormTurquoise='#93ebfa',stormCloud='#5f6485';
+  const stormLaunchPower=23.4,stormChargePeriod=3.65,stormVentPeriod=2.95;
+  const stormLaunchFlights=new WeakMap(),stormLastPads=new WeakMap();
+  coursePaint.storm={
+    gold:['#56637d',stormSteel,stormDark,'#c5dce1'],
+    mint:['#52618b',stormSteel,stormDark,stormTurquoise],
+    plum:['#59757b','#98684f',stormDark,'#ffd086'],
+  };
+
+  function buildStormCourse(seed,next) {
+    const radius=mix(21.4,23.8,next()),direction=next()<.5 ? -1 : 1;
+    const centerX=direction*radius;
+    const points=[],edges=[],launches=[],vents=[];
+    let angle=0,height=0;
+    const deck=(a,r,y,w,d,lane='gold',kind='plain')=>({
+      x:direction*(radius-r*Math.cos(a)),z:-r*Math.sin(a),y,w,d,lane,kind,next:[]
+    });
+    const add=(...platforms)=>{
+      points.push(platforms);
+      return platforms[0];
+    };
+    const connect=(from,...to)=>{ from.next=to; edges.push(from); };
+    let previous=add(deck(0,radius,0,17,10,'gold','start'));
+    const segments=4+Math.floor(next()*2);
+    for (let sector=0;sector<segments;sector++) {
+      const stage=sector/(segments-1);
+      const stairs=2+Math.floor(next()*3);
+      for (let step=0;step<stairs;step++) {
+        angle+=mix(5.8,6.8,next())/radius+(sector===0 && step===0 ? .045 : 0);
+        height+=mix(.75,1.04,next());
+        const fork=step===stairs-1;
+        const q=add(deck(angle,radius,height,fork ? 10.8 : mix(6.2,6.9,next())-stage*.42,fork ? 6 : 5.7-stage*.28));
+        if (!fork && sector>=2 && step===1) vents.push({deck:q,stage});
+        connect(previous,q);
+        previous=q;
+      }
+      const sweep=mix(.96,1.12,next()),rise=mix(5.35,6.20,next());
+      const bypassCount=4+(sweep>.99 && next()<.58 ? 1 : 0);
+      const flare=mix(4.6,6.6,next());
+      const bypass=[];
+      const pad=deck(angle+sweep*.245,radius-mix(3.35,3.88,next()),height+.93,6.6,6.35,'mint');
+      for (let i=1;i<=bypassCount;i++) {
+        const t=i/(bypassCount+1);
+        const r=radius+flare*Math.sin(Math.PI*t);
+        const y=height+rise*t;
+        const step=deck(angle+sweep*t,r,y,5.90-stage*.56,5.62-stage*.48,'plum');
+        bypass.push(step);
+        if (i===1) add(pad,step);
+        else add(step);
+      }
+      if (sector>0) vents.push({deck:bypass[1],stage});
+      if (stage>=.75) vents.push({deck:bypass.at(-1),stage});
+      angle+=sweep;
+      height+=rise;
+      const landing=add(deck(angle,radius,height,8.40-stage*.74,6.45-stage*.58));
+      connect(previous,pad,bypass[0]);
+      connect(pad,landing);
+      launches.push({pad,landing,phase:.85+sector*1.37+next()*.46});
+      bypass.forEach((step,i)=>connect(step,bypass[i+1] ?? landing));
+      previous=landing;
+    }
+    for (let i=0;i<4;i++) {
+      angle+=mix(5.69,6.51,next())/radius;
+      height+=.85;
+      const end=i===3;
+      const q=add(deck(angle,radius,height,end ? 12.4 : 6.6,end ? 6.5 : 5.6,'gold',end ? 'finish' : 'plain'));
+      connect(previous,q);
+      previous=q;
+    }
+
+    const map=buildCourse('storm',points.map(row=>{
+      const [{x,y,z}]=row;
+      return [x,z,y,row.map(p=>[0,p.w,p.d,p.lane,p.kind,null,{point:[p.x,p.z,p.y]}])];
+    }));
+    const decks=new Map();
+    points.forEach((row,r)=>row.forEach((p,i)=>decks.set(p,map.rows[r][i])));
+    for (const p of edges) {
+      const platform=decks.get(p),q=p.next[0];
+      platform.next=p.next.map(target=>decks.get(target));
+      platform.routeHeading=platform.kind==='start' ? 0 : Math.atan2(q.x-p.x,p.z-q.z);
+      platform.heading=platform.next.length>1 ? Math.atan2(q.x+p.next[1].x-2*p.x,2*p.z-q.z-p.next[1].z)
+        : platform.routeHeading;
+      if (platform.kind==='start') platform.heading=0;
+      platform.c=Math.cos(platform.heading);
+      platform.s=Math.sin(platform.heading);
+      map.centers[platform.r].heading=platform.heading;
+    }
+    for (const {pad,landing,phase} of launches) {
+      const p=decks.get(pad),q=decks.get(landing);
+      p.stormLaunch={target:q,phase,radius:2.23};
+      p.routeFixture=true;
+      q.stormReceiver=true;
+    }
+    for (const {deck,stage} of vents) {
+      const p=decks.get(deck);
+      p.stormVent=next()*stormVentPeriod;
+      p.stormVentEnd=mix(2.58,2.70,stage);
+      p.routeFixture=true;
+    }
+    const crown=height+9.7;
+    const outposts=Array.from({length:7},(_,i)=>{
+      const a=i*TAU/7+next()*.39,r=mix(43,64,next());
+      return {x:centerX+Math.cos(a)*r,z:Math.sin(a)*r,y:mix(-18,-8,next()),size:mix(.62,1.15,next()),yaw:a};
+    });
+    const darkClouds=Array.from({length:10},(_,i)=>{
+      const a=i*TAU/10+next()*.4,r=mix(29,58,next());
+      return {x:centerX+Math.cos(a)*r,z:Math.sin(a)*r,y:mix(-18,-8,next()),size:mix(7,14,next()),yaw:a};
+    });
+    map.scenery={centerX,crown,outposts,darkClouds};
+    const pad=decks.get(launches.at(-1).pad);
+    const padRadius=Math.hypot(pad.x-centerX,pad.z),u=(pad.x-centerX)/padRadius,v=pad.z/padRadius;
+    map.previewRow=pad.r;
+    map.preview={eye:[pad.x+u*28-v*29,pad.y+32,pad.z+v*28+u*29],
+      aim:[mix(pad.x,centerX,.45),pad.y+11,pad.z*.55],far:148,
+      time:stormChargePeriod*4+3.19-pad.stormLaunch.phase};
+    return map;
+  }
+
+  function stormCharge(p,t) { return (t+p.stormLaunch.phase)%stormChargePeriod; }
+  function stormVent(p,t) { return (t+p.stormVent)%stormVentPeriod; }
+  function stormVentPosition(p) { return -p.d*.18; }
+  function stormChargeActive(phase) { return phase>=2.88 && phase<3.43; }
+  function stormVentActive(p,phase) { return phase>=2.11 && phase<p.stormVentEnd; }
+  function stormFlightSpeed(distance,seconds) { return clamp(distance/Math.max(.13,seconds),0,13.6); }
+
+  function stormAirControl(a,flight) {
+    const {target,offX,offZ}=flight;
+    const remaining=(a.vy+Math.sqrt(Math.max(0,a.vy*a.vy+2*G*(a.y-target.y))))/G;
+    let dx=target.x+offX-a.x,dz=target.z+offZ-a.z;
+    if (a.human) {
+      const x=Number(held(a,'right'))-Number(held(a,'left'))+(a.touch?.x ?? 0);
+      const z=Number(held(a,'down'))-Number(held(a,'up'))+(a.touch?.z ?? 0);
+      const c=Math.cos(a.camera.yaw),s=Math.sin(a.camera.yaw);
+      dx+=(c*x-s*z)*1.05;
+      dz+=(s*x+c*z)*1.05;
+    }
+    const distance=Math.hypot(dx,dz);
+    const speed=stormFlightSpeed(distance,remaining),scale=speed/(distance || 1);
+    a.vx=dx*scale;
+    a.vz=dz*scale;
+  }
+  function stormTakeOff(a,p) {
+    const {target}=p.stormLaunch;
+    const across=a.human ? 0 : a.offset*.84;
+    const flight={source:p,target,offX:target.c*across,offZ:target.s*across,
+      expires:raceTime+2.35,started:raceTime};
+    stormLaunchFlights.set(a,flight);
+    a.target=target;
+    jump(a,stormLaunchPower);
+    stormAirControl(a,flight);
+    // The lip can launch a crowd in the same pulse without riders jostling in mid-air.
+    a.ghost=Math.max(a.ghost,1.52);
+    spark(a.x,a.y+.20,a.z,stormTurquoise,a.human ? 14 : 5,2.75);
+    if (a.human) toast(a,tr('Разряд подбросил на верхний ярус!','The pulse launches you to the upper tier!'),1.25);
+  }
+  function stormAfterActor(a) {
+    const flying=stormLaunchFlights.get(a);
+    if (flying) {
+      if (!a.ground && !a.ragdoll && a.from===flying.source && a.jumped &&
+          raceTime>=flying.started && raceTime<flying.expires) {
+        stormAirControl(a,flying);
+        return;
+      }
+      stormLaunchFlights.delete(a);
+    }
+    if (a.ragdoll || a.respawnAt || a.rank) return;
+    const p=a.ground;
+    if (!p?.stormLaunch) stormLastPads.delete(a);
+    if (p?.stormLaunch) {
+      if (a.human && stormLastPads.get(a)!==p) {
+        stormLastPads.set(a,p);
+        toast(a,tr('Встань в кольцо и дождись разряда','Stand in the ring and wait for the pulse'),2.3);
+      }
+      if (stormChargeActive(stormCharge(p,raceTime)) && Math.hypot(a.x-p.x,a.z-p.z)<p.stormLaunch.radius) {
+        stormTakeOff(a,p);
+      }
+    }
+  }
+  function stormBot(a,dt,p) {
+    if (!p) {
+      const flight=stormLaunchFlights.get(a);
+      return Boolean(flight && a.from===flight.source && a.jumped && raceTime>=flight.started && raceTime<flight.expires);
+    }
+    if (!p.stormLaunch) return false;
+    const x=p.x+p.c*a.offset*.93-a.x,z=p.z+p.s*a.offset*.93-a.z;
+    const scale=Math.min(3.25,Math.hypot(x,z)*3.8)/(Math.hypot(x,z)||1);
+    drive(a,x*scale,z*scale,dt);
+    return true;
+  }
+
+  const stormDeckTruss=bakeCourseModel(part=>{
+    for (const side of [-1,1]) {
+      part(stormDark,material.frame,side*.446,-.38,0,.085,.385,.91);
+      part(stormCopper,material.copper,side*.459,-.132,0,.027,.093,.87);
+      part('accent',material.visor,side*.419,.007,0,.018,.018,.67);
+      for (const end of [-1,1]) {
+        part(stormSteel,material.frame,side*.365,-.748,end*.25,.075,.32,.28);
+        part(stormCopper,material.copper,side*.365,-.812,end*.28,.092,.086,.211);
+        part(stormBrass,material.copper,side*.451,-.104,end*.38,.061,.095,.066,{ring:sceneryHex});
+        part('accent',material.enamel,side*.383,.016,end*.398,.060,.024,.022,{yaw:side*end*.46});
+        for (let i=0;i<5;i++) {
+          part(stormDark,material.frame,side*.468,-.326,end*(.105+i*.047),.047,.076,.025);
+          part(stormCeramic,material.metalTread,side*.482,-.321,end*(.105+i*.047),.019,.024,.012);
+        }
+      }
+      for (let i=1;i<=4;i++) {
+        const z=(i-2.5)*.168;
+        part(stormBrass,material.copper,side*.392,.021,z,.025,.022,.022,{ring:sceneryHex});
+      }
+    }
+    for (const end of [-1,1]) {
+      part(stormSteel,material.metalTread,0,-.279,end*.478,.68,.15,.025);
+      for (const side of [-1,1]) {
+        part(stormDark,material.rubber,side*.338,-.245,end*.472,.108,.240,.091);
+        part(stormCeramic,material.enamel,side*.338,-.245,end*.521,.069,.072,.022);
+      }
+    }
+  });
+  const stormMarkings=levelBoxParts([-1,1].flatMap(side=>Array.from({length:6},(_,i)=>[
+    side*(.26+i*.023),.017,side*.438,.016,.014,.042,side*.51
+  ])));
+  const stormInsulator=bakeCourseModel(part=>{
+    const round={ring:sceneryCircle};
+    part(stormDark,material.frame,0,.093,0,1.14,.19,1.07);
+    part(stormSteel,material.metalTread,0,.223,0,.96,.185,.90);
+    part(stormCopper,material.copper,0,.337,0,.80,.17,.73,round);
+    part(stormDark,material.frame,0,.814,0,.29,1.055,.28,round);
+    for (let i=0;i<6;i++) {
+      const r=i<3 ? .55-i*.029 : .49+(i-3)*.021;
+      part(stormCeramic,material.enamel,0,.45+i*.119,0,r,.073,r,round);
+      part(stormSteel,material.frame,0,.477+i*.119,0,r*.89,.035,r*.89,round);
+    }
+    part(stormBrass,material.copper,0,1.178,0,.61,.193,.61,round);
+    part(stormCopper,material.copper,0,1.30,0,.43,.092,.43,{ring:sceneryHex});
+    for (let i=0;i<4;i++) {
+      const a=i*TAU/4+Math.PI/4;
+      part(stormBrass,material.copper,.415*Math.cos(a),.184,.401*Math.sin(a),.155,.067,.155,{ring:sceneryHex});
+      part(stormSteel,material.frame,.286*Math.cos(a),.504,.286*Math.sin(a),.123,.37,.123,{yaw:-a,roll:-.21});
+    }
+  });
+  const stormChargeDisk=bakeCourseModel(part=>{
+    const round={ring:sceneryCircle};
+    part(stormDark,material.frame,0,.021,0,4.73,.045,4.73,round);
+    part(stormCopper,material.copper,0,.044,0,4.59,.047,4.59,round);
+    part(stormSteel,material.metalTread,0,.067,0,4.29,.059,4.29,round);
+    part('#465980',material.grip,0,.097,0,3.98,.047,3.98,round);
+    for (let i=0;i<16;i++) {
+      const a=i*TAU/16,u=Math.cos(a),v=Math.sin(a);
+      part(stormBrass,material.copper,u*2.24,.080,v*2.24,.165,.037,.115,{yaw:-a,ring:sceneryHex});
+      part(stormCeramic,material.enamel,u*1.776,.124,v*1.776,i%2 ? .188 : .284,.027,.093,{yaw:-a});
+    }
+  });
+  const stormVentGrille=bakeCourseModel(part=>{
+    part(stormDark,material.frame,0,.055,0,1,.11,1);
+    part(stormCopper,material.copper,0,.092,0,.968,.084,.935);
+    part('#463748',material.frame,0,.127,0,.914,.052,.89);
+    for (let i=-5;i<=5;i++) {
+      part(stormDark,material.metalTread,i*.077,.148,0,.043,.031,.79);
+      part(stormBrass,material.copper,i*.077+.012,.161,0,.014,.026,.754);
+    }
+    for (const side of [-1,1]) for (const end of [-1,1]) {
+      part(stormBrass,material.copper,side*.443,.161,end*.34,.053,.039,.120,{ring:sceneryHex});
+    }
+  });
+
+  function drawStormDeck(p,paint,y) {
+    const {w,d}=p;
+    const copper=p.lane==='plum',receiver=p.stormReceiver;
+    const top=p.stormLaunch ? '#52618b' : copper ? '#59757b' : receiver ? '#596a94' : '#56637d';
+    const accent=copper ? '#ffd086' : receiver || p.stormLaunch ? stormTurquoise : '#b7d4dd';
+    drawLevelDeck(paint,p,y,top,copper ? '#98684f' : stormSteel,stormDark,material.metalTread);
+    paintCourseModel(paint,stormDeckTruss,y,w,d,accent);
+    paint(stormMarkings,0,y,0,w,1,d,accent,0,.88,0,material.enamel);
+    if (receiver) {
+      paint(deckRing,0,y+.043,0,4.39,1,4.39,'#485781',0,1,0,material.frame);
+      paint(deckFineRing,0,y+.048,0,4.41,1,4.41,stormTurquoise,0,.89,0,material.enamel);
+    }
+  }
+
+  function drawStormModel(paint,model,x,y,z,w,h,d,yaw=0) {
+    for (const [shape,color,finish] of model) paint(shape,x,y,z,w,h,d,color,yaw,1,0,finish);
+  }
+  function drawStormBolt(paint,from,to,span,color,alpha) {
+    const dx=to[0]-from[0],dy=to[1]-from[1],dz=to[2]-from[2],run=Math.hypot(dx,dz);
+    const yaw=Math.atan2(-dz,dx),roll=-Math.atan2(run,dy);
+    paint(levelDeckShell,(from[0]+to[0])/2,(from[1]+to[1])/2,(from[2]+to[2])/2,
+      span,Math.hypot(run,dy)+span*.5,span,color,yaw,alpha,roll,material.enamel);
+  }
+  function drawStormFixture(p,paint,time) {
+    const {y,w,d}=p;
+    if (p.stormLaunch) {
+      const phase=stormCharge(p,time),active=stormChargeActive(phase),charging=phase>=2.05 && phase<2.88;
+      const light=active ? stormTurquoise : charging ? '#ffd37e' : '#7aa9bb';
+      const n=active ? 3 : charging ? 1+Math.floor((phase-2.05)*2.4) : 0;
+      drawStormModel(paint,stormChargeDisk,0,y,0,1,1,1);
+      paint(deckFineRing,0,y+.131,0,4.39,1,4.39,light,0,.98,0,material.enamel);
+      paint(deckRing,0,y+.135,0,2.70,1,2.70,light,0,n ? .84 : .37,0,material.enamel);
+      arrow(paint,0,y+.148,-.20,light,1.69);
+      for (const side of [-1,1]) {
+        const u=side*w*.409,v=d*.10;
+        drawStormModel(paint,stormInsulator,u,y,v,1.04,1.0,1.04);
+        paint(ball,u,y+1.425,v,.51,.38,.51,light,0,1,0,material.visor);
+        for (let i=0;i<3;i++) {
+          paint(levelDeckShell,u,y+.156,d*.387-i*.27,.42,.061,.150,i<n ? light : '#62778a',0,1,0,material.enamel);
+        }
+        if (active && !reduced && !dynamicShadowPass) {
+          const a=[u,y+1.55,v],b=[u*.68,y+.91,v-.16],c=[u*.43,y+.76,v+.16],e=[u*.20,y+.35,v-.14];
+          const pulse=.52+.20*Math.sin(phase*13.5+side);
+          drawStormBolt(paint,a,b,.076,'#b9eefb',pulse);
+          drawStormBolt(paint,b,c,.061,stormTurquoise,pulse);
+          drawStormBolt(paint,c,e,.049,'#c6f4ff',pulse);
+        }
+      }
+    } else if (p.stormVent!==undefined) {
+      const phase=stormVent(p,time),active=stormVentActive(p,phase),warning=phase>=1.62 && phase<2.11;
+      const v=stormVentPosition(p),light=active || warning ? '#ffc079' : '#758d9b';
+      drawStormModel(paint,stormVentGrille,0,y,v,w*.66,1,.81);
+      for (const side of [-1,1]) {
+        paint(levelDeckShell,side*w*.345,y+.166,v,.34,.245,.638,stormSteel,0,1,0,material.frame);
+        paint(ball,side*w*.345,y+.33,v,.235,.123,.290,light,0,1,0,material.visor);
+      }
+      if (active && !dynamicShadowPass) {
+        const timeFactor=Math.sin(clamp((phase-2.11)/(p.stormVentEnd-2.11),0,1)*Math.PI);
+        for (let i=-2;i<=2;i++) {
+          const h=(reduced ? .62 : timeFactor)*(.63+Math.cos(i*1.1)*.31);
+          paint(ball,i*w*.123,y+.22+h*.42,v+.14,.55,.23+h,.39,'#ebd7d0',0,.34,0,material.powder);
+          paint(ball,i*w*.123,y+.195,v,.33,.23+h*.33,.30,'#ffe3a1',0,.49,0,material.enamel);
+        }
+      }
+    }
+  }
+
+  const stormTowerStage=bakeCourseModel(part=>{
+    const round={ring:sceneryOctagon};
+    part(stormDark,material.frame,0,0,0,9.6,6.4,9.6,round);
+    part(stormSteel,material.metalTread,0,-2.33,0,10.36,.41,10.36,round);
+    part(stormCopper,material.copper,0,-2.03,0,10.47,.22,10.47,round);
+    part(stormSteel,material.frame,0,2.79,0,10.39,.55,10.39,round);
+    part(stormBrass,material.copper,0,3.03,0,10.28,.21,10.28,round);
+    for (let i=0;i<8;i++) {
+      const a=i*TAU/8,u=Math.cos(a),v=Math.sin(a),face={yaw:-a+Math.PI/2};
+      const radial=i%2 ? 5.96 : 4.79,span=i%2 ? .63 : 1,flange=i%2 ? .57 : 1.65;
+      part(stormSteel,material.frame,u*radial,0,v*radial,2.05*span,5.23,.34,face);
+      part('#252d48',material.metalTread,u*(radial+.19),0,v*(radial+.19),1.39*span,3.91,.17,face);
+      part('#8ab6c9',material.visor,u*(radial+.29),.49,v*(radial+.29),.84*span,2.06,.13,face);
+      part(stormCopper,material.copper,u*(radial+.36),.48,v*(radial+.36),.079,1.99,.065,face);
+      for (let j=-1;j<=1;j++) {
+        part(stormCeramic,material.enamel,u*(radial+.38),.48+j*.55,v*(radial+.38),.92*span,.061,.051,face);
+      }
+      for (const side of [-1,1]) {
+        const x=u*(radial+.15)-side*v*flange,z=v*(radial+.15)+side*u*flange;
+        part(stormCopper,material.copper,x,0,z,.158,5.18,.163,{ring:sceneryHex});
+        part(stormSteel,material.frame,x,.015,z,.343,.75,.347,{ring:sceneryHex});
+        part(stormBrass,material.copper,x,-1.9,z,.33,.16,.34,{ring:sceneryHex});
+      }
+    }
+  });
+  const stormTowerCrown=bakeCourseModel(part=>{
+    const round={ring:sceneryCircle};
+    part(stormDark,material.frame,0,.19,0,13.9,.60,13.9,{ring:sceneryOctagon});
+    part(stormCopper,material.copper,0,.42,0,13.6,.24,13.6,round);
+    part(stormSteel,material.metalTread,0,.63,0,12.8,.29,12.8,round);
+    part('#53627f',material.frame,0,1.24,0,9.24,1.51,9.24,round);
+    part(stormBrass,material.copper,0,1.97,0,8.95,.22,8.95,round);
+    part(stormDark,material.frame,0,2.73,0,6.88,1.48,6.88,round);
+    part(stormCeramic,material.enamel,0,3.42,0,6.11,.27,6.11,round);
+    part(stormCopper,material.copper,0,4.05,0,4.20,1.33,4.20,{ring:sceneryHex});
+    part(stormDark,material.frame,0,5.75,0,2.14,2.23,2.14,round);
+    for (let i=0;i<8;i++) {
+      const a=i*TAU/8,u=Math.cos(a),v=Math.sin(a);
+      part(stormCopper,material.copper,u*4.61,1.98,v*4.61,.35,2.26,.35,{yaw:-a,roll:.31});
+      part(stormCeramic,material.enamel,u*5.05,2.82,v*5.05,.51,.17,.51,round);
+      part(stormBrass,material.copper,u*5.05,2.98,v*5.05,.37,.16,.37,round);
+      part(stormTurquoise,material.visor,u*5.05,3.12,v*5.05,.27,.13,.27,{ring:sceneryHex});
+    }
+    for (let i=0;i<7;i++) part(stormCeramic,material.enamel,0,4.8+i*.325,0,2.05+(i%2)*.38,.146,2.05+(i%2)*.38,round);
+    part(stormBrass,material.copper,0,7.08,0,1.95,.39,1.95,round);
+    part(stormSteel,material.metalTread,0,7.47,0,.94,.57,.94,round);
+  });
+  const stormTurbine=bakeCourseModel(part=>{
+    for (let i=0;i<7;i++) {
+      const a=i*TAU/7,u=Math.cos(a),v=Math.sin(a),angle=-a-.47;
+      part(stormSteel,material.frame,u*2.52,0,v*2.52,2.74,.22,1.23,{yaw:angle});
+      part(stormCopper,material.copper,u*2.59,.133,v*2.59,2.70,.13,.54,{yaw:angle});
+      part(stormBrass,material.copper,u*3.69,.093,v*3.69,.28,.13,.51,{yaw:angle});
+    }
+    part(stormBrass,material.copper,0,.04,0,2.26,.42,2.26,{ring:sceneryCircle});
+    part(stormDark,material.metalTread,0,.28,0,1.16,.15,1.16,{ring:sceneryHex});
+  });
+  const stormExhaust=bakeCourseModel(part=>{
+    const round={ring:sceneryCircle};
+    part(stormDark,material.frame,0,-1.16,0,10.38,2.20,9.57,{ring:sceneryOctagon});
+    part(stormCopper,material.copper,0,-.13,0,9.9,.39,8.96);
+    for (const side of [-1,1]) {
+      part(stormDark,material.frame,side*2.29,4.95,0,3.11,10.42,3.09,round);
+      part(stormSteel,material.metalTread,side*2.29,7.07,0,3.16,5.98,3.15,round);
+      for (let i=0;i<4;i++) {
+        part(i%2 ? stormCopper : stormBrass,material.copper,side*2.29,5.63+i*1.4,0,3.24,.217,3.29,round);
+      }
+      part(stormBrass,material.copper,side*2.29,10.2,0,3.35,.39,3.35,round);
+      part('#252e41',material.frame,side*2.29,10.41,0,2.47,.07,2.47,round);
+      part(stormSteel,material.frame,side*2.29,.43,0,4.22,.89,3.98,round);
+    }
+  });
+  const stormCloudModel=bakeCourseModel(part=>{
+    const profile=[[.5,.015],[.455,.42],[.354,.71],[.191,.924],[0,1],[-.191,.924],[-.354,.71],[-.455,.42],[-.5,.015]];
+    for (let i=0;i<7;i++) {
+      const x=(i-3)*.123,z=Math.sin(i*1.49)*.13;
+      part(i%2 ? stormCloud : '#686f8d',material.powder,x,Math.cos(i*1.4)*.06,z,
+        .44,.20+Math.sin(i*1.7)*.051,.45,{ring:sceneryHex,profile});
+    }
+  });
+
+  function drawStormScenery(map,time,inView) {
+    const {centerX,crown,outposts,darkClouds}=map.scenery;
+    const turretTime=reduced ? 0 : time;
+    for (const cloud of darkClouds) {
+      if (!inView(cloud.x,cloud.y,cloud.z,cloud.size*.79)) continue;
+      drawStormModel(draw,stormCloudModel,cloud.x,cloud.y,cloud.z,cloud.size,cloud.size,cloud.size,cloud.yaw);
+    }
+    for (const {x,y,z,size,yaw} of outposts) {
+      if (!inView(x,y+4*size,z,8*size)) continue;
+      drawStormModel(draw,stormExhaust,x,y,z,size,size,size,yaw);
+      if (!dynamicShadowPass) for (const side of [-1,1]) {
+        const ox=x+side*2.29*size*Math.cos(yaw),oz=z-side*2.29*size*Math.sin(yaw);
+        for (let i=0;i<3;i++) {
+          draw(ball,ox+i*.62*size,y+(10.61+i*.88)*size,oz+i*.20*size,
+            size*(1.46+i*.53),size*.83,size*(1.12+i*.42),'#a1a9b7',0,.43-i*.10,0,material.powder);
+        }
+      }
+    }
+    for (let y=crown-3.18;y>-14;y-=6.33) {
+      if (inView(centerX,y,0,8.1)) drawStormModel(draw,stormTowerStage,centerX,y,0,1,1,1,Math.PI/8);
+    }
+    if (!inView(centerX,crown+3.25,0,9.5)) return;
+    drawStormModel(draw,stormTowerCrown,centerX,crown,0,1,1,1,Math.PI/8);
+    drawStormModel(draw,stormTurbine,centerX,crown+3.57,0,1,1,1,turretTime*.41);
+    draw(ball,centerX,crown+8.02,0,1.28,1.10,1.28,'#b8ebf2',0,1,0,material.visor);
+    if (!dynamicShadowPass && !reduced) {
+      const phase=(time+.26)%5.6;
+      if (phase>4.89 && phase<5.23) {
+        const y=crown+8.08,alpha=.56*Math.sin((phase-4.89)/.34*Math.PI);
+        const path=[[centerX,y,0],[centerX+1.18,y+1.87,-.53],[centerX+.51,y+3.42,-1.0],
+          [centerX+2.66,y+5.3,-1.4],[centerX+1.94,y+7.2,-2.94],[centerX+3.19,y+10.2,-2.3]];
+        for (let i=1;i<path.length;i++) drawStormBolt(draw,path[i-1],path[i],.17-i*.016,'#c6e5ff',alpha);
+        drawStormBolt(draw,path[2],[centerX-1.01,y+4.63,-.71],.067,'#b5d4ff',alpha*.86);
+      }
+    }
+  }
+
+  registerSpecialCourse({
+    style:'storm',name:'Грозовая кузница',nameEn:'Thunder Foundry',
+    mechanics:['Грозовые кольца, разряды и паровые клапаны','Storm rings, charged leaps and steam vents'],
+    hint:['Синие кольца подбрасывают на ярус выше. Путь с жёлтыми метками ведёт в обход.','Blue rings launch you up a tier. Follow amber markings to take the longer path.'],
+    music:'workshop',fog:[.40,.43,.58],build:buildStormCourse,
+    deck:drawStormDeck,fixture:drawStormFixture,scenery:drawStormScenery,afterActor:stormAfterActor,bot:stormBot,
+    pick(a,p) {
+      if (!p.next[0]?.stormLaunch) return;
+      return p.next[(a.id+p.r)%4<2 ? 0 : 1];
+    }
+  });
+
+  generatorProfiles.sort((a,b)=>classicStyleOrder.indexOf(a.style)-classicStyleOrder.indexOf(b.style));
+  const menuStyles=classicStyleOrder;
+
   let last=performance.now(), accumulator=0;
   function frame(now) {
     const dt=clamp((now-last)/1000,0,.10);
@@ -8428,7 +9433,7 @@
     requestAnimationFrame(frame);
   }
   introCourse=generateCourse(undefined,undefined,'spiral');
-  introCourse.preview={eye:[32,29,40],aim:[0,8,-25],sky:[.72,.88,.91]};
+  introCourse.preview={eye:[32,29,40],aim:[0,8,-25]};
   selectLevel(introCourse);
   actors.forEach(a=>spawn(a,true));
   render(1);
