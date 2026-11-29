@@ -14,7 +14,7 @@ static NSURL *PassCommandsDirectory(void) {
 static int QueuePassCommand(NSString *command) {
     NSURL *directory = PassCommandsDirectory();
     if (!directory) {
-        fprintf(stderr, "Pryg-Skok: не найден каталог команд приложения.\n");
+        fprintf(stderr, "Run, Hot-Dog!: не найден каталог команд приложения.\n");
         return 1;
     }
 
@@ -23,7 +23,7 @@ static int QueuePassCommand(NSString *command) {
                                 withIntermediateDirectories:YES
                                                  attributes:@{NSFilePosixPermissions: @0700}
                                                       error:&error]) {
-        fprintf(stderr, "Pryg-Skok: %s\n", error.localizedDescription.UTF8String);
+        fprintf(stderr, "Run, Hot-Dog!: %s\n", error.localizedDescription.UTF8String);
         return 1;
     }
 
@@ -32,7 +32,7 @@ static int QueuePassCommand(NSString *command) {
                       timestamp * 1000000, NSUUID.UUID.UUIDString];
     NSURL *request = [directory URLByAppendingPathComponent:name];
     if (![command writeToURL:request atomically:YES encoding:NSUTF8StringEncoding error:&error]) {
-        fprintf(stderr, "Pryg-Skok: %s\n", error.localizedDescription.UTF8String);
+        fprintf(stderr, "Run, Hot-Dog!: %s\n", error.localizedDescription.UTF8String);
         return 1;
     }
     return 0;
@@ -50,14 +50,14 @@ static int QueuePassCommand(NSString *command) {
 
 - (void)applicationDidFinishLaunching:(NSNotification *)notification {
     NSBundle *bundle = NSBundle.mainBundle;
-    self.gameURL = [bundle URLForResource:@"pryg-skok" withExtension:@"html"];
+    self.gameURL = [bundle URLForResource:@"run-hot-dog" withExtension:@"html"];
     if (!self.gameURL) {
         [NSApp terminate:nil];
         return;
     }
 
     NSString *title = [bundle objectForInfoDictionaryKey:@"CFBundleName"] ?:
-        [bundle objectForInfoDictionaryKey:@"CFBundleDisplayName"] ?: @"Pryg-Skok";
+        [bundle objectForInfoDictionaryKey:@"CFBundleDisplayName"] ?: @"Run, Hot-Dog!";
     NSMenu *menuBar = [[NSMenu alloc] init];
     NSMenuItem *gameItem = [[NSMenuItem alloc] init];
     [menuBar addItem:gameItem];
@@ -127,24 +127,24 @@ static int QueuePassCommand(NSString *command) {
     for (NSURL *request in requests) {
         if (![request.pathExtension isEqualToString:@"pass-command"]) continue;
         NSString *command = [NSString stringWithContentsOfURL:request encoding:NSUTF8StringEncoding error:NULL];
-        if (![command isEqualToString:@"reset"] && ![command isEqualToString:@"unlock"]) continue;
+        if (![@[@"reset", @"unlock", @"reset-unlock"] containsObject:command]) continue;
 
         self.applyingPassCommand = YES;
         NSDictionary *arguments = @{@"command": command, @"requestId": request.lastPathComponent};
-        [self.webView callAsyncJavaScript:@"return typeof window.prygSkokPassCommand === 'function' && window.prygSkokPassCommand(command, requestId);"
+        [self.webView callAsyncJavaScript:@"return typeof window.runHotDogPassCommand === 'function' && window.runHotDogPassCommand(command, requestId);"
                                arguments:arguments
                                  inFrame:nil
                           inContentWorld:WKContentWorld.pageWorld
                        completionHandler:^(id result, NSError *error) {
             self.applyingPassCommand = NO;
             if (error || ![result isEqual:@YES]) {
-                NSLog(@"Pryg-Skok: pass command %@ pending (%@)", command, error ?: @"no acknowledgement");
+                NSLog(@"Run, Hot-Dog!: pass command %@ pending (%@)", command, error ?: @"no acknowledgement");
                 return;
             }
 
             NSError *removalError;
             if (![files removeItemAtURL:request error:&removalError]) {
-                NSLog(@"Pryg-Skok: unable to remove pass command after applying it (%@)", removalError);
+                NSLog(@"Run, Hot-Dog!: unable to remove pass command after applying it (%@)", removalError);
                 return;
             }
             [self processPassCommands];
@@ -160,6 +160,7 @@ int main(int argc, const char *argv[]) {
         if (argc == 2) {
             if (strcmp(argv[1], "--reset-pass") == 0) return QueuePassCommand(@"reset");
             if (strcmp(argv[1], "--unlock-pass") == 0) return QueuePassCommand(@"unlock");
+            if (strcmp(argv[1], "--reset-unlock-pass") == 0) return QueuePassCommand(@"reset-unlock");
         }
 
         NSApplication *application = NSApplication.sharedApplication;

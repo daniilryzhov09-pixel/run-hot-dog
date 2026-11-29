@@ -4,7 +4,7 @@
 <dict>
 	<key>files</key>
 	<dict>
-		<key>Resources/Pryg-Skok.icns</key>
+		<key>Resources/RunHotDog.icns</key>
 		<data>
 		CNEVYCB5f6ZPPKUE3EeIM1PsS1Y=
 		</data>
@@ -76,23 +76,27 @@
 		<data>
 		xKj4CYNZWiLwGB6o6doiUUMq2Yk=
 		</data>
-		<key>Resources/pryg-skok.html</key>
+		<key>Resources/assets/world-previews.js</key>
 		<data>
-		bUe0KAjk3islhJIGXcuWFQ2tXBM=
+		q8j6So+uUNQE/swY7zKwVOTrD1A=
 		</data>
 		<key>Resources/ru.lproj/InfoPlist.strings</key>
 		<dict>
 			<key>hash</key>
 			<data>
-			xK/4w6dQgpexZmolYZIubu096ds=
+			9CkVfIO75EMKk2ktsLAYHnQc3Y0=
 			</data>
 			<key>optional</key>
 			<true/>
 		</dict>
+		<key>Resources/run-hot-dog.html</key>
+		<data>
+		vme+dQOLpeCJhA33mom5YLzDFtY=
+		</data>
 	</dict>
 	<key>files2</key>
 	<dict>
-		<key>Resources/Pryg-Skok.icns</key>
+		<key>Resources/RunHotDog.icns</key>
 		<dict>
 			<key>hash2</key>
 			<data>
@@ -218,21 +222,28 @@
 			dYfPkk3JyRtq15sOR3PuDjDCotY2jWe8f5g2qxGmu1I=
 			</data>
 		</dict>
-		<key>Resources/pryg-skok.html</key>
+		<key>Resources/assets/world-previews.js</key>
 		<dict>
 			<key>hash2</key>
 			<data>
-			gjsytFXMUeAlDIxD0/5+RY6RLR3uReWDzSk6umECRGs=
+			QywePtu5k1tqvNp0qvEbf2WKFzzCjX/Us5N/26nqX6E=
 			</data>
 		</dict>
 		<key>Resources/ru.lproj/InfoPlist.strings</key>
 		<dict>
 			<key>hash2</key>
 			<data>
-			fXTJ1ZDffwUYnT2BeGDHjFn+976lqXxdjRhWAZ9jEgs=
+			SFETcCJcnj33nNMzZNI/AtMbFHcufM3lJ80CAQI1yC0=
 			</data>
 			<key>optional</key>
 			<true/>
+		</dict>
+		<key>Resources/run-hot-dog.html</key>
+		<dict>
+			<key>hash2</key>
+			<data>
+			L//gtdnEN7MNMh7ur5i+ehkCHIX+YQDEd+wa5hcmjv0=
+			</data>
 		</dict>
 	</dict>
 	<key>rules</key>

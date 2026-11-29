@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#222d28">
-<title data-i18n="run, hot-dog!">Беги, Хот-дог!</title>
+<title>Run, Hot-Dog!</title>
 <style>
   :root {
     color-scheme:dark;
@@ -96,12 +96,23 @@
   .rider-marker[data-ui="tag2"] { --marker-color:#ffa581; }
   .rider-marker::after { content:""; position:absolute; left:calc(50% - 3px); bottom:-4px; width:6px; height:6px; rotate:45deg; border-right:1px solid #323116; border-bottom:1px solid #323116; background:var(--marker-color); }
   .screen { position:absolute; inset:0; z-index:4; display:grid; align-items:center; padding:clamp(16px,5vw,82px); }
-  #intro { overflow:auto; background:linear-gradient(90deg,#13231d60,transparent 62%); }
-  .intro { width:min(100%,440px); padding:clamp(22px,3.4vw,44px); border:1px solid var(--line); border-radius:27px; background:var(--panel); box-shadow:0 23px 70px #14252255,0 6px 0 #24302527; }
-  .intro h1 { margin:0; color:var(--ink); font:850 clamp(47px,5.35vw,80px)/.9 var(--display); letter-spacing:-.058em; }
+  #intro {
+    --intro-inset:clamp(16px,4vw,64px);
+    overflow:auto; align-items:stretch; background:none;
+    padding:max(var(--intro-inset),env(safe-area-inset-top)) max(var(--intro-inset),env(safe-area-inset-right))
+      max(15px,env(safe-area-inset-bottom)) max(var(--intro-inset),env(safe-area-inset-left));
+  }
+  .intro { display:flex; flex-direction:column; align-items:flex-start; width:min(100%,450px); }
+  .intro h1 {
+    margin:0; color:#fffaf0; font:850 clamp(47px,6.25vw,88px)/.9 var(--display); letter-spacing:-.058em;
+    text-shadow:0 3px 0 #174263,0 5px 13px #18385b9c;
+  }
   .intro h1 b { font-weight:inherit; }
-  .intro h1 span { display:block; margin-top:.035em; color:var(--title-accent); }
-  .intro p { max-width:32ch; margin:22px 0; color:var(--muted); font-size:clamp(14px,1.45vw,17px); line-height:1.45; font-weight:650; text-wrap:pretty; }
+  .intro h1 span { display:block; margin-top:.035em; color:#ffda81; }
+  .intro p {
+    max-width:32ch; margin:18px 0; color:#fffaf0; font-size:clamp(14px,1.45vw,17px); line-height:1.45;
+    font-weight:720; text-wrap:pretty; text-shadow:0 1px 2px #152f4d,0 2px 6px #152f4d91;
+  }
   .actions { display:flex; flex-wrap:wrap; align-items:center; gap:9px; }
   .cta,.menu-audio,.skin-choice,.skin-done { border:1px solid var(--line); border-radius:10px; font-weight:800; transition:background-color .15s,border-color .15s,box-shadow .15s,transform .15s; }
   .cta,.skin-done { color:var(--button-ink); background:var(--sun); border-color:#f4bb4e; box-shadow:0 3px 0 var(--button-base); }
@@ -110,45 +121,88 @@
   .cta:active,.skin-done:active { transform:translateY(2px); box-shadow:0 1px 0 var(--button-base); }
   .cta.duo-start,.cta.secondary { color:var(--ink); background:var(--ui-raised); border-color:var(--line); box-shadow:0 3px 0 var(--ui-well); }
   .cta.duo-start:hover,.cta.secondary:hover { background:var(--ui-hover); border-color:var(--sun); }
-  .intro .actions { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:12px 8px; }
+  .intro .actions { width:min(100%,420px); display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:12px 8px; }
   .intro .cta { display:flex; justify-content:space-between; align-items:center; gap:8px; grid-column:span 2; text-align:left; overflow-wrap:anywhere; }
   .intro .cta::after { content:""; flex:none; width:8px; height:8px; border-top:2px solid currentColor; border-right:2px solid currentColor; transform:rotate(45deg); opacity:.78; }
   .menu-audio,.skin-choice { min-height:38px; padding:7px 10px; color:var(--ink); background:var(--ui-raised); font-size:13px; }
   .menu-audio:hover,.skin-choice:hover { background:var(--ui-hover); border-color:var(--ui-emphasis); }
   .intro .menu-audio { min-width:0; min-height:41px; padding-inline:4px; overflow-wrap:anywhere; white-space:normal; }
   .menu-audio[aria-pressed="true"],.skin-choice[aria-pressed="true"] { border-color:var(--ui-emphasis); background:var(--ui-selection); }
-  .intro .controls { display:flex; flex-wrap:wrap; align-items:center; gap:8px 12px; margin-top:22px; padding-top:14px; border-top:1px solid var(--line); color:var(--muted); font-size:11px; font-weight:700; }
-  #menu-scene,.menu-scene { position:absolute; right:clamp(14px,3vw,44px); bottom:clamp(14px,3vw,44px); width:max-content; max-width:60%; padding:8px 13px; border:1px solid var(--line); border-radius:9px; color:var(--ink); background:var(--panel); box-shadow:0 8px 22px #12201929; font-size:13px; font-weight:780; pointer-events:none; }
-  .level-screen,.skin-screen { position:absolute; z-index:4; inset:0; display:grid; align-items:safe center; justify-items:center; overscroll-behavior:contain; padding:clamp(12px,3vw,32px); background:var(--scrim); }
-  .level-screen { grid-template-rows:minmax(0,1fr); }
-  .level-picker,.skin-shell,.finish-panel,.settings-dialog,.skin-purchase { background:var(--panel); border:1px solid var(--line); border-radius:24px; box-shadow:0 24px 80px #10191469,0 5px 0 #14231f2d; }
-  .level-picker { width:min(100%,960px); max-height:100%; min-height:0; display:grid; grid-template-rows:auto minmax(0,1fr); overflow:hidden; }
-  .level-picker header,.skin-editor header,.settings-dialog header { display:flex; align-items:center; justify-content:space-between; gap:10px; }
-  .level-picker header { padding:16px clamp(14px,3vw,27px); border-bottom:1px solid var(--line); }
-  .level-picker h2,.skin-editor h2,.settings-dialog h2,.finish-panel h2 { margin:0; font:800 clamp(27px,4.8vw,44px)/1.05 var(--display); letter-spacing:-.04em; }
-  #level-back { flex:none; }
-  .level-list { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); grid-auto-rows:max-content; align-content:start; align-items:stretch; gap:clamp(10px,1.4vw,17px); overflow:auto; overscroll-behavior:contain; padding:clamp(12px,2.7vw,28px); scrollbar-color:var(--ui-emphasis) transparent; }
-  .level-list.style-list { grid-template-columns:repeat(auto-fill,minmax(min(100%,clamp(134px,18vw,169px)),1fr)); }
-  @media (min-width:660px) {
-    .level-list.style-list { grid-template-columns:repeat(3,minmax(0,1fr)); }
-    .style-list .level-card canvas,.style-list .level-question { aspect-ratio:1.9; }
+  .intro .controls {
+    display:flex; flex-wrap:wrap; align-items:center; gap:8px 12px; margin-top:auto; padding-top:16px;
+    color:#fffaf0; font-size:11px; font-weight:750; text-shadow:0 1px 3px #152f4d;
   }
-  .level-card { display:grid; grid-template-rows:auto 1fr; min-width:0; width:100%; padding:0; overflow:hidden; color:var(--ink); background:var(--ui-raised); border:1px solid var(--line); border-radius:14px; text-align:left; box-shadow:0 3px 0 var(--ui-well); }
-  .level-card:hover,.level-card:focus-visible { border-color:var(--sun); background:var(--ui-hover); }
-  .level-card:focus-visible { outline-offset:-2px; }
-  .level-card canvas,.level-card img,.level-question { display:block; width:100%; height:auto; aspect-ratio:1.6; }
-  .level-card canvas,.level-card img { object-fit:cover; background:var(--sky); }
-  .level-caption { display:grid; align-content:center; gap:5px; padding:10px 12px; border-top:1px solid var(--line); font-size:clamp(13px,1.95vw,18px); line-height:1.15; font-weight:850; }
-  .style-list .level-caption { align-content:start; font-size:clamp(13px,1.7vw,16px); }
-  .level-caption small { color:var(--muted); font-size:clamp(11px,1.3vw,13px); line-height:1.32; font-weight:650; }
-  .level-question { display:grid; place-items:center; background:radial-gradient(circle at 46% 45%,#46594b,#203c35); color:#ffe18b; font:900 clamp(40px,8vw,80px)/1 var(--display); text-shadow:0 4px 0 #18271d; }
-  .settings-dialog { --settings-inset:clamp(15px,3.6vw,29px); width:min(670px,calc(100% - 24px)); max-height:calc(100% - 24px); overflow:auto; overscroll-behavior:contain; margin:auto; padding:0 var(--settings-inset) var(--settings-inset); color:var(--ink); scrollbar-color:var(--ui-emphasis) transparent; }
-  .settings-dialog::backdrop,.skin-purchase::backdrop { background:var(--scrim); }
-  .settings-dialog header { position:sticky; z-index:2; top:0; margin-inline:calc(-1 * var(--settings-inset)); padding:17px var(--settings-inset) 14px; background:var(--panel); border-bottom:1px solid var(--line); }
-  .settings-dialog section { margin-top:15px; padding:13px 14px 14px; border:1px solid var(--line); border-radius:13px; background:var(--ui-well); }
-  .settings-dialog h3 { margin:0 0 10px; font-size:17px; font-weight:850; }
+  .intro .controls kbd { text-shadow:none; }
+  #menu-scene,.menu-scene { position:absolute; right:clamp(14px,3vw,44px); bottom:clamp(14px,3vw,44px); width:max-content; max-width:60%; padding:8px 13px; border:1px solid var(--line); border-radius:9px; color:var(--ink); background:var(--panel); box-shadow:0 8px 22px #12201929; font-size:13px; font-weight:780; pointer-events:none; }
+  .level-screen {
+    position:absolute; z-index:4; inset:0; display:grid; grid-template-rows:minmax(0,1fr);
+    overscroll-behavior:contain;
+  }
+  .finish-panel,.skin-purchase { background:var(--panel); border:1px solid var(--line); border-radius:24px; box-shadow:0 24px 80px #10191469,0 5px 0 #14231f2d; }
+  .level-picker { min-height:0; display:grid; grid-template-rows:auto minmax(0,1fr); overflow:hidden; }
+  .finish-panel h2 { margin:0; font:800 clamp(27px,4.8vw,44px)/1.05 var(--display); letter-spacing:-.04em; }
+  .level-stage {
+    display:grid; place-items:center; min-height:0;
+    padding:clamp(9px,2vw,24px) max(clamp(12px,3vw,36px),env(safe-area-inset-right))
+      max(clamp(17px,3vw,38px),env(safe-area-inset-bottom)) max(clamp(12px,3vw,36px),env(safe-area-inset-left));
+  }
+  .level-list {
+    display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); grid-auto-rows:max-content;
+    align-content:start; justify-items:center; gap:clamp(12px,2.1vw,24px);
+    width:min(100%,920px); max-height:100%; min-height:0; overflow:auto; overscroll-behavior:contain;
+    padding:clamp(13px,2.5vw,28px); border:1px solid var(--line); border-radius:24px;
+    background:color-mix(in srgb,var(--panel) 94%,transparent);
+    box-shadow:0 4px 0 color-mix(in srgb,var(--ui-well) 82%,transparent),0 8px 18px #172c4040;
+    scrollbar-color:var(--ui-emphasis) transparent; scrollbar-width:thin;
+  }
+  .level-list.style-list { grid-template-columns:repeat(4,minmax(0,1fr)); }
+  .level-card {
+    display:grid; grid-template-rows:auto 1fr; gap:9px; justify-items:center;
+    min-width:0; width:100%; background:transparent; border:0; border-radius:12px;
+    padding:0; text-align:center; color:var(--ink); touch-action:manipulation;
+  }
+  .level-card:focus-visible { outline:2px solid var(--sun); outline-offset:3px; }
+  .level-preview-art {
+    position:relative; display:grid; place-items:center; width:100%; aspect-ratio:1; overflow:hidden;
+    border:3px solid #fffcf1; border-radius:clamp(12px,2vw,20px); background:var(--sky);
+    box-shadow:0 3px 0 #19344968,0 5px 12px #152c4545;
+  }
+  .level-preview-art img { display:block; width:100%; height:100%; min-height:0; object-fit:cover; }
+  .level-preview-art .skin-lock { top:7px; right:7px; }
+  .level-card[data-pass-locked] img { filter:saturate(.76) brightness(.87); }
+  .level-placeholder { color:#fff1b7; font:900 clamp(30px,8vw,86px)/1 var(--display); text-shadow:0 3px 8px #183650; }
+  .level-preview-art[data-random] { background:radial-gradient(circle at 48% 45%,#478e98,#203c66); }
+  .level-caption { align-self:start; padding:0 2px; font:850 clamp(13px,1.8vw,22px)/1.15 var(--display); overflow-wrap:anywhere; }
+  @media(max-width:760px) {
+    .level-list.style-list { grid-template-columns:repeat(3,minmax(0,1fr)); }
+  }
+  @media(max-height:540px) and (min-width:521px) {
+    .level-list:not(.style-list) { width:min(100%,calc(3 * min(34dvh,200px) + 104px)); }
+  }
+  .skin-purchase::backdrop { background:var(--scrim); }
+  .settings-screen { position:absolute; z-index:9; inset:0; display:grid; grid-template-rows:auto minmax(0,1fr); }
+  .settings-screen .pass-header {
+    padding-top:max(clamp(12px,2vw,26px),env(safe-area-inset-top));
+    padding-inline:max(clamp(12px,2vw,26px),env(safe-area-inset-left)) max(clamp(12px,2vw,26px),env(safe-area-inset-right));
+  }
+  .settings-body {
+    min-height:0; display:flex; flex-direction:column; overflow:auto; overscroll-behavior:contain;
+    scrollbar-color:var(--ui-emphasis) transparent;
+  }
+  .settings-grid {
+    width:min(100%,780px); display:grid; flex:none; margin:auto; grid-template-columns:repeat(2,minmax(0,1fr)); gap:clamp(8px,1.5vw,16px);
+    padding:4px max(clamp(12px,2vw,26px),env(safe-area-inset-right)) max(26px,env(safe-area-inset-bottom)) max(clamp(12px,2vw,26px),env(safe-area-inset-left));
+  }
+  body {
+    --menu-panel-surface:color-mix(in srgb,var(--panel) 94%,transparent);
+    --menu-panel-shadow:0 4px 0 color-mix(in srgb,var(--ui-well) 82%,transparent),0 8px 18px #172c4040;
+  }
+  .settings-grid section { min-width:0; padding:clamp(12px,2vw,18px); border:1px solid var(--line); border-radius:16px; background:var(--menu-panel-surface); box-shadow:var(--menu-panel-shadow); }
+  .settings-grid section[aria-labelledby="settings-game"] { grid-column:1/-1; }
+  .settings-grid h3 { margin:0 0 10px; font:850 clamp(17px,2vw,22px)/1.15 var(--display); }
+  @media(max-width:630px) { .settings-grid { grid-template-columns:1fr; } }
   .settings-language,.settings-option { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:10px 14px; min-height:44px; margin-top:10px; font-size:14px; font-weight:800; }
-  .settings-language select,.settings-option select,.settings-dialog select { min-height:36px; max-width:100%; padding:5px 8px; color:var(--ink); border:1px solid var(--line); border-radius:8px; background:var(--ui-raised); font:inherit; }
+  .settings-language select,.settings-option select,.settings-grid select { min-height:36px; max-width:100%; padding:5px 8px; color:var(--ink); border:1px solid var(--line); border-radius:8px; background:var(--ui-raised); font:inherit; }
   .settings-option input[type="checkbox"] { appearance:none; flex:none; width:44px; height:26px; margin:0; border:1px solid var(--line); border-radius:30px; background:radial-gradient(circle at 12px center,var(--muted) 0 6px,transparent 7px),var(--ui-raised); cursor:pointer; }
   .settings-option input[type="checkbox"]:checked { border-color:var(--sun); background:radial-gradient(circle at calc(100% - 12px) center,var(--button-ink) 0 6px,transparent 7px),var(--sun); }
   .skin-custom input { width:20px; height:20px; margin:0; accent-color:var(--sun); flex:none; }
@@ -166,26 +220,13 @@
   .settings-key + .settings-key { margin-top:4px; }
   .settings-key button { min-width:5ch; min-height:32px; max-width:100%; padding:4px 7px; overflow-wrap:anywhere; }
   .settings-status { min-height:2.5em; margin:8px 0 4px; color:var(--muted); font-size:12px; line-height:1.35; }
-  .skin-screen { overflow:auto; background:none; }
-  .skin-shell { display:grid; grid-template-columns:minmax(0,.94fr) minmax(0,1.06fr); width:min(920px,100%); overflow:hidden; background:none; box-shadow:0 0 0 100vmax var(--scrim),0 24px 80px #10191469; }
-  .skin-stage { position:relative; min-height:230px; }
-  #skin-preview-name { position:absolute; z-index:1; inset:auto auto 15px 50%; transform:translateX(-50%); padding:7px 12px; border:1px solid var(--line); border-radius:9px; background:var(--panel); box-shadow:0 5px 16px #15281939; font-size:13px; font-weight:850; white-space:nowrap; }
-  .skin-editor { z-index:1; min-width:0; padding:clamp(13px,2.6vw,27px); background:var(--panel); border-left:1px solid var(--line); }
-  .skin-players { display:flex; gap:5px; margin:14px 0; padding:4px; border:1px solid var(--line); border-radius:10px; background:var(--ui-well); }
-  .skin-players button { flex:1; border-color:transparent; }
-  .skin-editor fieldset { min-width:0; margin:0 0 13px; padding:0; border:0; }
-  .skin-editor legend,.skin-caption { margin-bottom:4px; padding:0; font-size:14px; font-weight:850; }
-  .skin-carousel { display:flex; gap:8px; max-width:100%; overflow-x:auto; overscroll-behavior-x:contain; padding:3px 3px 7px; scrollbar-width:thin; scrollbar-color:var(--ui-emphasis) transparent; cursor:grab; }
-  .skin-carousel.dragging { cursor:grabbing; user-select:none; }
-  .skin-carousel.dragging button { cursor:grabbing; }
-  .skin-item { position:relative; flex:0 0 94px; aspect-ratio:1; display:grid; grid-template-rows:minmax(0,1fr) 26px; overflow:hidden; padding:3px; color:var(--ink); border-radius:11px; font-size:11px; line-height:1.12; font-weight:750; text-align:center; }
-  .skin-item:focus-visible { outline-offset:1px; }
-  .skin-item canvas { display:block; width:100%; height:100%; border-radius:7px; background:#a8c8bf; }
-  .skin-item span { align-self:center; }
-  .skin-lock { position:absolute; top:7px; right:7px; display:grid; place-items:center; width:22px; height:22px; color:var(--button-ink); border:1px solid var(--button-base); border-radius:7px; background:var(--sun); }
-  .skin-lock::before { content:""; position:absolute; top:4px; width:7px; height:8px; border:2px solid currentColor; border-radius:5px 5px 0 0; }
-  .skin-lock::after { content:""; position:absolute; bottom:4px; width:12px; height:8px; border-radius:2px; background:currentColor; }
-  .skin-paint { display:grid; grid-template-columns:minmax(93px,128px) minmax(90px,1fr); align-items:center; gap:clamp(10px,2vw,20px); padding:10px; border:1px solid var(--line); border-radius:12px; background:var(--ui-well); }
+  .skin-stage { position:relative; min-height:0; }
+  .skin-lock { position:absolute; top:3px; right:3px; display:grid; place-items:center; width:17px; height:17px; color:var(--button-ink); border:1px solid var(--button-base); border-radius:6px; background:var(--sun); }
+  .skin-lock::before { content:""; position:absolute; top:2px; width:7px; height:8px; border:2px solid currentColor; border-radius:5px 5px 0 0; }
+  .skin-item-label { position:absolute; z-index:1; left:3px; bottom:3px; max-width:calc(100% - 6px); padding:2px 4px; border-radius:5px; background:#20314ce8; color:#fff5cd; font:800 clamp(8px,1vw,11px)/1.08 var(--display); }
+  .skin-item-label[data-source="pass"] { background:var(--sun); color:var(--button-ink); }
+  .skin-lock::after { content:""; position:absolute; bottom:3px; width:10px; height:6px; border-radius:2px; background:currentColor; }
+  .skin-paint { display:grid; grid-template-columns:var(--reward-tile-size) auto; align-items:center; justify-content:center; gap:12px; min-width:0; }
   .skin-wheel { position:relative; width:100%; aspect-ratio:1; border:1px solid var(--line); border-radius:50%; touch-action:none; cursor:crosshair; background:radial-gradient(circle closest-side,#fff,transparent),conic-gradient(#f00,#ff0,#0f0,#0ff,#00f,#f0f,#f00); }
   .skin-wheel::before { content:""; position:absolute; inset:0; border-radius:inherit; background:black; opacity:var(--shade,0); pointer-events:none; }
   .skin-wheel[aria-disabled="true"] { cursor:default; opacity:.38; }
@@ -210,13 +251,7 @@
   .result-xp-row { display:flex; align-items:center; justify-content:center; gap:9px; color:var(--muted); font-weight:800; }
   .result-xp-row strong { min-width:4.5ch; color:var(--ink); font-size:21px; font-variant-numeric:tabular-nums; }
   .result-xp-unit { font-size:13px; text-transform:uppercase; letter-spacing:.05em; }
-  .skin-item .skin-item-label { display:grid; align-content:center; gap:2px; min-height:26px; }
-  .skin-item:has(.skin-cost:not([hidden])) { grid-template-rows:minmax(0,1fr) 36px; }
-  .skin-item .skin-cost { color:var(--muted); font-size:10px; }
   .skin-purchase button:disabled { opacity:.5; cursor:default; transform:none; }
-  #skin-screen { padding-top:max(70px,calc(env(safe-area-inset-top) + 63px)); }
-  .level-card[data-pass-locked] :is(canvas,img) { filter:saturate(.51) brightness(.72); }
-  .level-card[data-pass-locked] .level-caption small { color:var(--sun); }
   .finish-panel p { margin:12px 0 24px; color:var(--muted); font-weight:800; line-height:1.5; }
   #best { font-size:13px; }
   .touch { display:none; position:absolute; z-index:2; inset:auto max(12px,env(safe-area-inset-right)) max(14px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left)); justify-content:space-between; align-items:end; --stick-size:clamp(67px,min(23vw,26dvh),106px); }
@@ -245,20 +280,14 @@
     .stat + .stat { padding-left:5px; }
   }
   @media (max-width:635px) {
-    #intro { align-items:end; padding:max(10px,env(safe-area-inset-top)) max(12px,env(safe-area-inset-right)) max(14px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left)); background:linear-gradient(0deg,#12221e65,transparent 70%); }
-    .intro { justify-self:center; width:min(435px,100%); padding:16px 19px 18px; border-radius:22px; }
-    .intro h1 { font-size:clamp(45px,10vw,64px); }
+    #intro { --intro-inset:13px; }
+    .intro h1 { font-size:clamp(39px,10vw,64px); }
     .intro p { margin:12px 0 14px; }
-    #intro .cta { min-height:47px; font-size:14px; }
-    .intro .controls { margin-top:15px; }
-    #menu-scene,.menu-scene { top:max(12px,env(safe-area-inset-top)); bottom:auto; left:max(12px,env(safe-area-inset-left)); right:auto; }
-    .skin-shell { grid-template-columns:minmax(0,1fr); width:min(100%,475px); }
-    .skin-stage { min-height:clamp(170px,34dvh,280px); }
-    .skin-editor { border-left:0; border-top:1px solid var(--line); }
+    #intro .cta { min-height:44px; font-size:14px; }
+    #menu-scene { display:none; }
   }
   @media (max-width:520px) {
     .level-list,.level-list.style-list { grid-template-columns:repeat(2,minmax(0,1fr)); }
-    .level-caption { padding:9px 8px; }
     .duo .logo { min-height:36px; padding:5px 7px; gap:5px; }
     .duo .stats .stat-time { display:none; }
     .duo [data-ui="toast"] { top:max(19%,79px); }
@@ -274,16 +303,17 @@
   }
   @media (max-height:545px) {
     body.mobile .duo [data-ui="count"] { inset:36% 0 auto; font-size:clamp(42px,14dvh,76px); }
-    .level-picker header { padding-block:9px; }
-    .skin-screen { align-items:start; }
-    .settings-dialog header { padding-block:11px; }
+    .level-picker .pass-header { padding-block:9px; }
   }
   @media (orientation:landscape) and (max-height:460px) {
-    #intro { align-items:center; padding-block:max(8px,env(safe-area-inset-top)) max(8px,env(safe-area-inset-bottom)); }
-    .intro { width:min(385px,100%); padding:15px 20px; }
-    .intro h1 { font-size:clamp(38px,14dvh,63px); }
-    .intro p { margin:12px 0 14px; }
-    .intro .controls { display:none; }
+    #intro { --intro-inset:12px; }
+    .intro { width:min(385px,100%); }
+    .intro h1 { font-size:clamp(32px,11dvh,49px); }
+    .intro h1 span { display:inline; }
+    .intro p { margin:10px 0 12px; }
+    .intro .actions { gap:8px 6px; }
+    .intro .cta { min-height:40px; }
+    .intro .menu-audio { min-height:34px; }
     .touch .jump { min-height:41px; }
   }
   @media (prefers-reduced-motion:reduce) { [data-ui="bar"],.cta,.menu-audio,.skin-choice,.skin-done { transition:none; } }
@@ -297,8 +327,21 @@
     border:1px solid var(--line); border-radius:16px; background:var(--panel); box-shadow:0 5px 0 #15241b50,0 12px 25px #101d1630;
     pointer-events:none;
   }
+  #skin-screen:not([hidden]) ~ .pass-wallet {
+    top:max(18px,calc(env(safe-area-inset-top) + 10px));
+    right:max(20px,calc(env(safe-area-inset-right) + 12px));
+    min-width:0; background:none; border:0; box-shadow:none; padding:0;
+    text-shadow:0 1px 3px #182d48a5;
+  }
+  #skin-screen:not([hidden]) ~ .pass-wallet .pass-wallet-meter strong { color:#ffda81; }
+  #skin-screen:not([hidden]) ~ .pass-wallet .pass-wallet-meter span { color:#fffaf0; }
+  @media(min-width:756px) {
+    #skin-screen:not([hidden]) ~ .pass-wallet { text-shadow:none; }
+    #skin-screen:not([hidden]) ~ .pass-wallet .pass-wallet-meter strong { color:var(--title-accent); }
+    #skin-screen:not([hidden]) ~ .pass-wallet .pass-wallet-meter span { color:var(--muted); }
+  }
   .pass-wallet-art { display:grid; place-items:center; width:43px; height:43px; flex:none; }
-  .pass-wallet-art > * { display:block; width:100%; height:100%; object-fit:contain; }
+  .pass-wallet-art .pass-dog-icon { width:92%; height:92%; }
   .pass-wallet-meter { display:grid; line-height:1; text-align:right; }
   .pass-wallet-meter strong { color:var(--title-accent); font:850 23px/1 var(--display); font-variant-numeric:tabular-nums; }
   .pass-wallet-meter > span { margin-top:3px; color:var(--muted); font-size:10px; font-weight:750; }
@@ -362,28 +405,19 @@
   button.pass-item-card:hover:not(:disabled) { border-color:var(--title-accent); background:var(--ui-hover); }
   .pass-item-card:disabled { cursor:default; }
   .pass-item[data-state="ready"] .pass-item-card { border-color:#e9ae54; }
-  .pass-item[data-state="locked"]:not([data-kind="dogs"]) .pass-art { filter:saturate(.65) brightness(.79); }
-  body[data-ui-theme="light"] .pass-item[data-state="locked"]:not([data-kind="dogs"]) .pass-art { filter:saturate(.63) brightness(.86); }
+  .pass-item[data-state="locked"] .pass-art :is(img,canvas) { filter:saturate(.72) brightness(.90); }
+  .pass-item[data-state="locked"] .pass-item-card { border-color:#24354aa0; }
   .pass-art {
     display:grid; place-items:center; position:relative; isolation:isolate; overflow:hidden; width:100%; height:98px;
     border-bottom:1px solid var(--line); color:#fff0cb; text-shadow:0 2px 4px #17211c70;
     background:radial-gradient(ellipse at 51% 39%,#7d8e4d 0,transparent 66%),linear-gradient(135deg,#344e3f,#25382e);
   }
-  .pass-item[data-kind="dogs"] .pass-art {
-    background:radial-gradient(ellipse at 45% 36%,#d2fff0 0,#7aeddf 25%,transparent 70%),linear-gradient(145deg,#31b8ce,#4659aa);
-  }
-  .pass-item[data-kind="face"] .pass-art {
-    font:900 37px/1 var(--display); background:radial-gradient(ellipse at 51% 34%,#697d9d 0,transparent 66%),linear-gradient(145deg,#41495f,#303948);
-  }
-  .pass-item[data-kind="style"] .pass-art {
-    background:radial-gradient(ellipse at 51% 23%,#eace965c 0,transparent 71%),linear-gradient(145deg,#665750,#50484b);
-  }
   .pass-art .course-sky { background:var(--sky); }
+  [data-kind="face"] .pass-art { font:900 37px/1 var(--display); }
   .pass-item[data-kind="style"] .pass-art img { object-fit:cover; }
   .pass-item[data-kind="hat"] .pass-art img { position:absolute; inset:0; margin:auto; width:min(77%,101px); height:89%; }
   .pass-art img { display:block; width:100%; height:100%; object-fit:contain; }
   .pass-item[data-kind="map"] .pass-art img,.pass-item[data-kind="mode"] .pass-art img { object-fit:cover; }
-  .pass-item[data-kind="dogs"] .pass-art > * { position:absolute; inset:0; margin:auto; width:min(58%,80px); height:69%; filter:saturate(1.15) brightness(1.08) drop-shadow(0 3px 4px #17487865); }
   .pass-item-label { padding:9px 9px 4px; color:var(--ink); font:850 14px/1.17 var(--display); overflow-wrap:anywhere; }
   .pass-item-state { padding:0 9px 8px; color:var(--muted); font-size:10px; font-weight:750; }
   .pass-item[data-state="ready"] .pass-item-state { color:var(--title-accent); }
@@ -410,6 +444,228 @@
     .pass-art { height:70px; }
     .pass-item-card { min-height:133px; }
   }
+
+  .pass-screen { position:absolute; inset:0; display:block; padding:0; overflow:hidden; background:transparent; }
+  .pass-shell { width:100%; height:100%; margin:0; padding-bottom:var(--reward-bottom-gap); border:0; border-radius:0; background:transparent; box-shadow:none; display:flex; flex-direction:column; }
+  .pass-header { padding:clamp(12px,2vw,26px); }
+  .pass-header h2 { color:white; text-shadow:0 3px 8px #172c40, 0 1px 2px #172c40; }
+  .pass-screen,.skin-screen {
+    --reward-columns:6; --reward-rows:2; --reward-gap:7px;
+    --reward-side:max(12px,env(safe-area-inset-left),env(safe-area-inset-right));
+    --reward-bottom-gap:calc(env(safe-area-inset-bottom) + clamp(17px,3.6dvh,27px));
+    --legacy-pass-tile-size:clamp(64px,min(10vw,16dvh),110px);
+    --reward-tile-size:min(
+      var(--legacy-pass-tile-size),
+      calc((100vw - 2 * var(--reward-side) - (var(--reward-columns) - 1) * var(--reward-gap) - 1px) / var(--reward-columns))
+    );
+    --skin-panel-height:max(62px,calc(var(--reward-rows) * var(--reward-tile-size) + (var(--reward-rows) - 1) * var(--reward-gap)));
+    --skin-layout-overhead:calc(2 * clamp(12px,2vw,26px) + clamp(39px,4.35vw,57px) + 52px);
+    --pass-layout-overhead:256px;
+    --display-stage-size:min(48vw,520px,max(0px,calc(100dvh - var(--reward-bottom-gap) - max(
+      var(--reward-tile-size) + var(--pass-layout-overhead),
+      var(--skin-panel-height) + var(--skin-layout-overhead)
+    ))));
+  }
+  @media(min-width:960px) {
+    .pass-screen,.skin-screen { --reward-columns:12; --reward-rows:1; --reward-gap:5px; }
+  }
+  .pass-preview {
+    flex:1; min-height:0; display:grid; grid-template-columns:minmax(0,1fr) var(--display-stage-size) minmax(0,1fr);
+    align-items:center; gap:clamp(8px,2vw,34px); padding:0 4%; color:white; text-shadow:0 2px 5px #17344c;
+  }
+  .pass-count { text-align:right; font:850 clamp(14px,2vw,23px)/1.2 var(--display); }
+  .pass-stage { aspect-ratio:1; max-height:100%; min-height:0; position:relative; display:grid; place-items:center; transform:translateY(-5%); }
+  .pass-stage canvas { position:absolute; inset:0; width:100%; height:100%; object-fit:contain; z-index:1; }
+  .pass-info h3 { margin:0; font:900 clamp(20px,3vw,38px)/1.05 var(--display); }
+  .pass-info p { margin:8px 0 14px; font-weight:800; }
+  .pass-toolbar { padding:0 clamp(8px,2vw,20px); color:var(--ink); }
+  .pass-xp { color:var(--title-accent); }
+  .pass-dock {
+    flex:none; min-width:0; margin-inline:var(--reward-side); padding:8px 0;
+    border:1px solid var(--line); border-radius:clamp(13px,2vw,22px); overflow:hidden;
+    background:var(--menu-panel-surface); box-shadow:var(--menu-panel-shadow);
+  }
+  .pass-scroll {
+    --pass-card-width:var(--reward-tile-size); --pass-card-gap:var(--reward-gap);
+    border:0; border-radius:0; background:none; scrollbar-width:none;
+  }
+  .pass-scroll::-webkit-scrollbar { display:none; }
+  .pass-scrubber {
+    display:block; appearance:none; width:calc(100% - 2 * var(--reward-side)); height:18px;
+    margin:0 auto; padding:0; background:transparent; cursor:ew-resize; touch-action:pan-y;
+  }
+  .pass-scrubber::-webkit-slider-runnable-track { height:8px; border-radius:8px; background:#182f52db; box-shadow:0 0 0 1px #ccebf068; }
+  .pass-scrubber::-webkit-slider-thumb {
+    appearance:none; width:clamp(32px,8vw,72px); height:12px; margin-top:-2px; border-radius:10px;
+    background:#fff4c3; border:1px solid #fff9e3; box-shadow:0 1px 4px #132840;
+  }
+  .pass-scrubber::-moz-range-track { height:8px; border-radius:8px; background:#182f52db; box-shadow:0 0 0 1px #ccebf068; }
+  .pass-scrubber::-moz-range-thumb { width:clamp(30px,8vw,70px); height:10px; border-radius:10px; background:#fff4c3; border:1px solid #fff9e3; }
+  .pass-entry { position:relative; }
+  .pass-badge {
+    position:absolute; z-index:1; top:-8px; right:-9px; min-width:22px; height:22px; padding:0 4px;
+    display:grid; place-items:center; border:2px solid #fff2e4; border-radius:99px;
+    background:#d53e48; color:white; font:800 11px/1 var(--display); box-shadow:0 2px 4px #3b162f70;
+  }
+  .pass-rail { padding-top:8px; }
+  .pass-line { top:44px; }
+  .pass-threshold { color:var(--ink); }
+  .pass-item[data-reached="true"] .pass-threshold { color:var(--title-accent); }
+  .pass-item-card { display:block; min-height:0; aspect-ratio:1; border:3px solid #fff9; border-radius:12px; box-shadow:0 4px 0 #254965; }
+  .pass-art { height:100%; border:0; background:var(--pass-art-color,#a7d9bd); }
+  :is([data-kind="dogs"],[data-kind="face"],[data-kind="style"],[data-kind="hat"]) .pass-art {
+    --reward-object-extent:min(calc((var(--legacy-pass-tile-size) - 6px) * .594),calc(100% - 8px));
+    background-image:
+      radial-gradient(circle, #fff9dd52 0%, #fff8df25 30%, transparent 73%),
+      var(--pass-dog-pattern,none),
+      repeating-conic-gradient(from -6deg, #fff8dd36 0deg 10deg, #fff8dd00 13deg 30deg),
+      radial-gradient(circle, var(--pass-art-center) 0%, var(--pass-art-color) 75%);
+    background-position:center;
+    background-size:100% 100%,48px 48px,100% 100%,100% 100%;
+    background-repeat:no-repeat,repeat,no-repeat,no-repeat;
+  }
+  .pass-art .pass-dog-icon,.pass-art .reward-hat-art {
+    position:absolute; inset:0; margin:auto; width:var(--reward-object-extent); height:var(--reward-object-extent); object-fit:contain;
+  }
+  .pass-art .pass-dog-icon { width:calc(var(--reward-object-extent) * .92); height:calc(var(--reward-object-extent) * .92); filter:saturate(1.15) brightness(1.08) drop-shadow(0 3px 4px #17487865); }
+  /* Triple Spiral: cool sky, plum decks, gold start and mint route. */
+  [data-kind="dogs"] { --pass-art-color:#90c7e0; --pass-art-center:#c2e6ef; }
+  [data-kind="face"] { --pass-art-color:#b9bad0; --pass-art-center:#dddced; }
+  [data-kind="style"] { --pass-art-color:#e8c77e; --pass-art-center:#ffe7a9; }
+  [data-kind="hat"] { --pass-art-color:#91cdb1; --pass-art-center:#c3ead1; }
+  .pass-item-label { display:none; }
+  .pass-item-state { display:none; position:absolute; bottom:2px; left:0; right:0; padding:2px; text-align:center; color:#fff; text-shadow:0 2px 3px #172b42; }
+  .pass-item[data-state="collected"] .pass-item-state { display:block; }
+  .pass-item[data-state="collected"] .pass-item-state:before { color:white; }
+  .pass-item[data-state="ready"] .pass-node::after {
+    content:''; position:absolute; z-index:1; left:50%; top:50%; transform:translate(-50%,-50%);
+    width:10px; height:10px; border:1px solid #fff2e4; border-radius:50%; background:#d53e48;
+    box-shadow:0 1px 4px #551a2c95;
+  }
+  .pass-item[data-selected] .pass-item-card { outline:3px solid #ffe878; outline-offset:2px; }
+  @media(max-width:620px) {
+    .pass-screen,.skin-screen { --skin-layout-overhead:124px; }
+    .pass-preview { padding:0 3%; gap:6px; }
+    .pass-info h3 { font-size:clamp(13px,3.1vw,18px); overflow-wrap:anywhere; }
+    .pass-info .cta { min-height:30px; max-width:100%; padding:5px 8px; font-size:12px; overflow-wrap:anywhere; }
+    .pass-count { font-size:clamp(11px,2.7vw,13px); }
+    .pass-header { padding:10px; }
+  }
+  @media(max-height:480px) {
+    .pass-screen,.skin-screen { --pass-layout-overhead:186px; --skin-layout-overhead:102px; --reward-gap:5px; }
+    .pass-header { padding-block:7px; }
+    .pass-header h2 { font-size:clamp(24px,4vw,35px); }
+    .pass-header button,.pass-toolbar button { min-height:30px; }
+    .pass-rail { padding-block:5px 9px; }
+    .pass-item { grid-template-rows:19px 23px 1fr; }
+    .pass-node { margin-top:5px; }
+    .pass-line { top:33px; }
+  }
+
+
+  @media(max-width:400px) and (max-height:480px) {
+    .pass-screen,.skin-screen { --skin-layout-overhead:121px; }
+  }
+
+  .pass-art canvas { display:block; width:100%; height:100%; }
+  .skin-screen {
+    position:absolute; z-index:4; inset:0; overflow:hidden;
+  }
+  .skin-shell { display:grid; grid-template-rows:auto minmax(0,1fr); height:100%; min-width:0; }
+  .skin-workspace {
+    min-height:0; display:grid; grid-template-columns:minmax(0,1fr) auto;
+    align-items:center; gap:clamp(12px,3vw,46px); padding:0 clamp(22px,5vw,76px) var(--reward-bottom-gap);
+  }
+  .skin-shell .pass-header { min-width:0; padding-right:max(115px,calc(env(safe-area-inset-right) + 105px)); }
+  .skin-stage { width:min(100%,var(--display-stage-size)); aspect-ratio:1; max-height:100%; place-self:center; }
+  #skin-preview-name {
+    position:absolute; z-index:1; bottom:100%; inset-inline:0; margin:0 auto; width:max-content; max-width:100%; padding:0 8px;
+    pointer-events:none; opacity:0; text-align:center; color:#fff7df;
+    font:900 clamp(18px,3vw,34px)/1.1 var(--display); text-shadow:0 2px 0 #17344c,0 4px 9px #17344c;
+  }
+  .skin-editor {
+    --skin-menu-padding:clamp(12px,2vw,22px);
+    min-width:0; width:min(58vw,calc(6 * var(--reward-tile-size) + 5 * var(--reward-gap) + 2 * var(--skin-menu-padding) + 3px));
+    padding:var(--skin-menu-padding); border:1px solid var(--line); border-radius:21px;
+    background:var(--menu-panel-surface); color:var(--ink); box-shadow:var(--menu-panel-shadow);
+  }
+  .skin-editor-tools { display:grid; gap:9px; margin-bottom:12px; }
+  .skin-editor .skin-players,.skin-editor .skin-tabs { justify-content:flex-start; }
+  .skin-editor {
+    --skin-menu-tile:min(var(--reward-tile-size),calc((100% - 5 * var(--reward-gap) - 1px)/6));
+  }
+  .skin-tabs,.skin-players { display:flex; align-items:stretch; justify-content:center; gap:4px; min-width:0; }
+  .skin-editor-tools button { min-height:32px; padding:4px clamp(5px,1.3vw,13px); white-space:nowrap; }
+  .skin-tabs [aria-selected="true"],.skin-players [aria-pressed="true"] {
+    color:var(--button-ink); background:var(--sun); border-color:#fff0b4; box-shadow:0 2px 0 var(--button-base);
+  }
+  .skin-panels { position:relative; }
+  .skin-grid {
+    display:grid; grid-template-columns:repeat(6,var(--skin-menu-tile));
+    align-content:start; justify-content:start; gap:var(--reward-gap);
+  }
+  .skin-item.pass-item-card { width:100%; height:auto; }
+  .skin-paint {
+    min-height:0; justify-content:start;
+    grid-template-columns:clamp(96px,min(21vw,33dvh),232px) minmax(0,1fr);
+    gap:clamp(12px,2.5vw,34px);
+  }
+  @media(max-width:755px) {
+    .skin-paint { grid-template-columns:clamp(80px,min(31vw,24dvh),165px) minmax(0,1fr); }
+  }
+  @media(min-width:756px) {
+    .skin-shell { grid-template-columns:minmax(0,1fr) minmax(0,1fr); }
+    .skin-shell .pass-header { grid-column:1; grid-row:1; z-index:2; padding-right:0; pointer-events:none; }
+    .skin-shell .pass-header button { pointer-events:auto; }
+    .skin-workspace { display:contents; }
+    .skin-stage { grid-column:1; grid-row:2; width:100%; height:100%; aspect-ratio:auto; }
+    #skin-preview-name { bottom:auto; top:1%; }
+    .skin-editor {
+      grid-column:2; grid-row:1/-1; width:auto; min-height:0; overflow:auto; align-self:stretch;
+      display:flex; flex-direction:column; justify-content:safe center;
+      margin:max(9px,env(safe-area-inset-top)) max(10px,env(safe-area-inset-right))
+        max(10px,env(safe-area-inset-bottom)) 3px;
+      padding:clamp(54px,9dvh,74px) clamp(14px,3vw,48px) 22px;
+    }
+    .skin-editor-tools,.skin-panels { flex:none; }
+  }
+  @media(max-width:755px) {
+    .skin-workspace {
+      grid-template-columns:1fr; grid-template-rows:minmax(0,1fr) auto;
+      gap:8px; padding:0 var(--reward-side) var(--reward-bottom-gap);
+    }
+    .skin-stage { width:min(100%,var(--display-stage-size),calc(48dvh - 17px)); }
+    .skin-editor { width:100%; justify-self:center; padding:9px; border-radius:14px; }
+    .skin-editor-tools { gap:5px; margin-bottom:7px; }
+    .skin-editor .skin-players,.skin-editor .skin-tabs,.skin-grid { justify-content:center; }
+    .skin-grid { --skin-menu-tile:min(var(--reward-tile-size),calc((100% - 5 * var(--reward-gap) - 1px)/6),14dvh); }
+    .skin-editor-tools button { min-height:26px; }
+    #skin-preview-name { bottom:auto; top:0; }
+  }
+  @media(max-height:430px) {
+    .skin-grid { --skin-menu-tile:min(var(--reward-tile-size),calc((100% - 5 * var(--reward-gap) - 1px)/6),13dvh); }
+  }
+  .skin-item[aria-pressed="true"] { outline:2px solid #ffe878; outline-offset:1px; }
+  .skin-item:focus-visible { outline:2px solid white; outline-offset:1px; }
+  .skin-item[data-locked] canvas,.skin-item[data-locked] .skin-expression-art { filter:saturate(.68) brightness(.84); }
+  .skin-item canvas { width:100%; height:100%; display:block; }
+  .skin-item[data-kind="face"] .pass-art,.skin-item .skin-empty-art { font:900 clamp(13px, calc(var(--reward-tile-size) * .35), 25px)/1 var(--display); }
+  .skin-paint { height:100%; font-weight:750; }
+  .skin-paint label { margin:0; line-height:1.15; }
+  .skin-paint-controls { display:grid; grid-template-columns:auto auto; align-items:center; justify-content:start; gap:4px 8px; }
+  .skin-paint input[type="range"] { grid-column:2; width:clamp(56px,20vw,150px); }
+  .skin-paint .skin-custom { grid-column:1/-1; }
+  .skin-paint .skin-value { grid-column:1/-1; margin:0; }
+  #skin-hex { color:var(--muted); }
+  @media(max-width:560px) {
+    .skin-editor-tools { gap:5px 10px; margin-bottom:6px; }
+    .skin-editor-tools button { font-size:12px; }
+  }
+  @media(max-height:430px) {
+    .skin-shell .pass-header { padding-block:7px; }
+    .skin-editor-tools button { min-height:27px; padding-block:3px; }
+  }
+
   .pass-reward {
     max-width:none; max-height:none; width:100%; height:100%;
     position:fixed; inset:0; margin:0; border:0; padding:18px;
@@ -439,13 +695,8 @@
   .pass-reward[data-kind="hat"] { --reward-accent:#bdabff; }
   .pass-reward[data-kind="style"] { --reward-accent:#ffe0a4; }
   .pass-reward[data-kind="map"] { --reward-accent:#8be1dc; }
-  .pass-reward-model, .pass-reward-map { grid-area:1/1; position:relative; width:100%; height:100%; display:block; }
+  .pass-reward-model { grid-area:1/1; position:relative; width:100%; height:100%; display:block; }
   .pass-reward-model { filter:drop-shadow(0 19px 21px #100e0d70); }
-  .pass-reward-map {
-    width:89%; height:89%; border-radius:9%;
-    border:2px solid #e5ffff85; background-image:var(--sky); box-shadow:0 20px 55px #0b171dc9;
-  }
-  .pass-reward-map.mode-shot { object-fit:cover; }
   .pass-reward h2 {
     font:900 clamp(22px,5.5vmin,51px)/1.02 var(--display);
     margin:clamp(4px,1.4vmin,12px) 0; text-wrap:balance; text-shadow:0 3px 22px #141410aa;
@@ -456,7 +707,7 @@
     position:fixed; inset:0; overflow:hidden; z-index:50; pointer-events:none;
   }
   .pass-dog-flight .pass-dog-icon {
-    position:absolute; top:0; left:0; width:56px; height:56px;
+    position:absolute; top:0; left:0; width:51.52px; height:51.52px;
     filter:drop-shadow(0 3px 5px #341d145e); will-change:transform,opacity;
   }
   @media (prefers-reduced-motion:no-preference) {
@@ -476,7 +727,7 @@
 <div id="hud" hidden></div>
 <template id="pane-template"><section class="chrome">
   <div class="top">
-    <div class="logo" data-ui="name">Беги, Хот-дог!</div>
+    <div class="logo" data-ui="name">Run, Hot-Dog!</div>
     <div class="progress"><div class="progress-head"><span data-ui="section">Старт</span><span data-ui="stage"></span></div><div class="track"><div data-ui="bar"></div></div></div>
     <div class="stats"><div class="stat"><small>Место</small><strong data-ui="place">—</strong></div><div class="stat stat-time"><small data-i18n="Time">Время</small><strong data-ui="time">0.0</strong></div><button data-ui="mute" class="hud-button" type="button" aria-label="Выключить звук" title="Звук (M)">♫</button><button data-ui="menu" class="hud-button" type="button" aria-label="Выбор режима" data-i18n-aria-label="Mode selection" title="Выбор режима (Esc)" data-i18n-title="Mode selection (Esc)">↩</button></div>
   </div>
@@ -486,14 +737,14 @@
 </section></template>
 <div class="screen" id="intro">
   <div class="intro">
-    <h1><b data-i18n="run,">Беги,</b> <span data-i18n="hot-dog!">Хот-дог!</span></h1>
+    <h1><b>Run,</b> <span>Hot-Dog!</span></h1>
     <p data-i18n="Race above the clouds and battle on crumbling tiles.">Гонки над облаками и битва на ломающихся плитках.</p>
     <div class="actions">
       <button class="cta" id="start" type="button" data-i18n="One Player">Один игрок</button>
       <button class="cta duo-start" id="start-duo" type="button" data-i18n="Two Players">Два игрока</button>
-      <button class="menu-audio" id="pass-open" type="button" data-i18n="Pass">Пропуск</button>
-      <button class="menu-audio" id="skin-open" type="button" aria-haspopup="dialog" data-i18n="Skins">Скины</button>
-      <button class="menu-audio" id="settings-open" type="button" aria-haspopup="dialog" data-i18n="Settings">Настройки</button>
+      <button class="menu-audio pass-entry" id="pass-open" type="button"><span data-i18n="Pass">Пропуск</span><span class="pass-badge" aria-hidden="true" hidden></span></button>
+      <button class="menu-audio" id="skin-open" type="button" aria-controls="skin-screen" data-i18n="Skins">Скины</button>
+      <button class="menu-audio" id="settings-open" type="button" aria-controls="settings" data-i18n="Settings">Настройки</button>
       <button class="menu-audio" id="intro-sound" type="button" aria-pressed="false" title="Включить музыку (M)" data-i18n="♫ Music">♫ Музыка</button>
     </div>
     <div class="controls"><span><kbd id="intro-move-1">WASD</kbd> + <kbd id="intro-jump-1">Пробел</kbd></span><span><kbd id="intro-move-2">↑↓←→</kbd> + <kbd id="intro-jump-2">0</kbd> <span data-i18n="for Player 2">для второго игрока</span></span></div>
@@ -502,32 +753,54 @@
 </div>
 <div id="level-screen" class="level-screen" hidden>
   <section class="level-picker" aria-labelledby="level-title">
-    <header><h2 id="level-title">Режимы</h2><button class="menu-audio" id="level-back" type="button" data-i18n="← Back">← Назад</button></header>
-    <div id="level-list" class="level-list"></div>
+    <header class="pass-header"><button class="menu-audio" id="level-back" type="button" data-i18n="← Exit">← Выход</button><h2 id="level-title">Режимы</h2></header>
+    <div class="level-stage"><div id="level-list" class="level-list"></div></div>
   </section>
 </div>
-<template id="level-card"><button class="level-card" type="button"><canvas class="course-sky" width="360" height="360" aria-hidden="true"></canvas><span class="level-caption"><span></span><small hidden></small></span></button></template>
+<template id="level-card">
+  <button class="level-card" type="button">
+    <span class="level-preview-art course-sky" aria-hidden="true">
+      <img alt="" width="768" height="768" draggable="false" decoding="async" hidden>
+      <span class="level-placeholder" hidden>?</span><span class="skin-lock" hidden></span>
+    </span>
+    <span class="level-caption"></span>
+  </button>
+</template>
 <div id="skin-screen" class="skin-screen" hidden>
-  <section class="skin-shell" role="dialog" aria-modal="true" aria-labelledby="skin-title">
-    <div id="skin-preview" class="skin-stage" aria-hidden="true"><span id="skin-preview-name">Игрок 1</span></div>
+  <section class="skin-shell" aria-labelledby="skin-title">
+    <header class="pass-header">
+      <button id="skin-close" class="menu-audio" type="button" data-i18n="Done">Готово</button>
+      <h2 id="skin-title" data-i18n="Skins">Скины</h2>
+    </header>
+    <div class="skin-workspace">
+    <div id="skin-preview" class="skin-stage"><span id="skin-preview-name" role="status"></span></div>
     <div class="skin-editor">
-      <header><h2 id="skin-title" data-i18n="Skins">Скины</h2><button id="skin-close" class="skin-done" type="button" data-i18n="Done">Готово</button></header>
-      <div class="skin-players" role="group" aria-label="Чей скин настроить" data-i18n-aria-label="Choose a player to customize">
-        <button type="button" class="skin-choice" data-skin-player="0" aria-pressed="true" data-i18n="Player 1">Игрок 1</button>
-        <button type="button" class="skin-choice" data-skin-player="1" aria-pressed="false" data-i18n="Player 2">Игрок 2</button>
-      </div>
-      <fieldset><legend data-i18n="Headwear">На голову</legend><div id="skin-headwear" class="skin-carousel"></div></fieldset>
-      <fieldset><legend data-i18n="Face">Лицо</legend><div id="skin-expression" class="skin-carousel"></div></fieldset>
-      <fieldset><legend data-i18n="Styles">Стили</legend><div id="skin-style" class="skin-carousel"></div></fieldset>
-      <div class="skin-paint">
-        <div id="skin-wheel" class="skin-wheel" role="slider" tabindex="0" aria-label="Цветовой круг" data-i18n-aria-label="Color wheel" aria-valuemin="0" aria-valuemax="359" aria-description="Стрелки влево и вправо меняют тон, вверх и вниз меняют насыщенность" data-i18n-aria-description="Left and right arrows change hue. Up and down arrows change saturation."><span id="skin-pointer"></span></div>
-        <div>
-          <div class="skin-caption" data-i18n="Sausage color">Цвет сосиски</div>
-          <label class="skin-custom"><input id="skin-custom-color" type="checkbox"><span data-i18n="Use a custom color">Использовать свой цвет</span></label>
-          <div class="skin-value"><span id="skin-swatch" aria-hidden="true"></span><output id="skin-hex" aria-live="off"></output></div>
-          <label for="skin-brightness" data-i18n="Brightness">Яркость</label><input id="skin-brightness" type="range" min="0" max="100" value="100">
+      <div class="skin-editor-tools">
+        <div class="skin-players" role="group" aria-label="Чей скин настроить" data-i18n-aria-label="Choose a player to customize">
+          <button type="button" class="skin-choice" data-skin-player="0" aria-pressed="true" data-i18n="Player 1">Игрок 1</button>
+          <button type="button" class="skin-choice" data-skin-player="1" aria-pressed="false" data-i18n="Player 2">Игрок 2</button>
+        </div>
+        <div class="skin-tabs" role="tablist" aria-label="Внешность" data-i18n-aria-label="Appearance">
+          <button id="skin-tab-headwear" class="skin-choice" type="button" role="tab" aria-selected="true" aria-controls="skin-headwear" data-skin-tab="headwear" data-i18n="Headwear">Головные уборы</button>
+          <button id="skin-tab-expression" class="skin-choice" type="button" role="tab" aria-selected="false" aria-controls="skin-expression" tabindex="-1" data-skin-tab="expression" data-i18n="Face">Лица</button>
+          <button id="skin-tab-style" class="skin-choice" type="button" role="tab" aria-selected="false" aria-controls="skin-style" tabindex="-1" data-skin-tab="style" data-i18n="Styles">Стили</button>
+          <button id="skin-tab-color" class="skin-choice" type="button" role="tab" aria-selected="false" aria-controls="skin-color" tabindex="-1" data-skin-tab="color" data-i18n="Color">Цвет</button>
         </div>
       </div>
+      <div class="skin-panels">
+        <div id="skin-headwear" class="skin-grid" role="tabpanel" aria-labelledby="skin-tab-headwear"></div>
+        <div id="skin-expression" class="skin-grid" role="tabpanel" aria-labelledby="skin-tab-expression" hidden></div>
+        <div id="skin-style" class="skin-grid" role="tabpanel" aria-labelledby="skin-tab-style" hidden></div>
+        <div id="skin-color" class="skin-paint" role="tabpanel" aria-labelledby="skin-tab-color" hidden>
+          <div id="skin-wheel" class="skin-wheel" role="slider" tabindex="0" aria-label="Цветовой круг" data-i18n-aria-label="Color wheel" aria-valuemin="0" aria-valuemax="359" aria-description="Стрелки влево и вправо меняют тон, вверх и вниз меняют насыщенность" data-i18n-aria-description="Left and right arrows change hue. Up and down arrows change saturation."><span id="skin-pointer"></span></div>
+          <div class="skin-paint-controls">
+            <label class="skin-custom"><input id="skin-custom-color" type="checkbox"><span data-i18n="Use a custom color">Использовать свой цвет</span></label>
+            <label for="skin-brightness" data-i18n="Brightness">Яркость</label><input id="skin-brightness" type="range" min="0" max="100" value="100">
+            <div class="skin-value"><span id="skin-swatch" aria-hidden="true"></span><output id="skin-hex" aria-live="off"></output></div>
+          </div>
+        </div>
+      </div>
+    </div>
     </div>
     <dialog id="skin-purchase" class="skin-purchase" aria-labelledby="skin-purchase-title" aria-describedby="skin-purchase-note">
       <h3 id="skin-purchase-title"></h3>
@@ -539,40 +812,47 @@
     </dialog>
   </section>
 </div>
-<dialog class="settings-dialog" id="settings" aria-labelledby="settings-title">
-  <header><h2 id="settings-title" data-i18n="Settings">Настройки</h2><button class="skin-done" id="settings-close" type="button" autofocus data-i18n="Done">Готово</button></header>
-  <section aria-labelledby="settings-display">
-    <h3 id="settings-display" data-i18n="Display">Оформление</h3>
-    <div class="settings-language">
-      <label for="settings-language" data-i18n="Language">Язык</label>
-      <select id="settings-language"><option value="ru" lang="ru">Русский</option><option value="en" lang="en">English</option></select>
+<section class="settings-screen" id="settings" aria-labelledby="settings-title" hidden>
+  <header class="pass-header">
+    <button class="menu-audio" id="settings-close" type="button" data-i18n="Exit">Выход</button>
+    <h2 id="settings-title" data-i18n="Settings">Настройки</h2>
+  </header>
+  <div class="settings-body" id="settings-body">
+    <div class="settings-grid">
+      <section aria-labelledby="settings-display">
+        <h3 id="settings-display" data-i18n="Display">Оформление</h3>
+        <div class="settings-language">
+          <label for="settings-language" data-i18n="Language">Язык</label>
+          <select id="settings-language"><option value="ru" lang="ru">Русский</option><option value="en" lang="en">English</option></select>
+        </div>
+        <div class="settings-option">
+          <label for="ui-theme" data-i18n="Interface theme">Тема интерфейса</label>
+          <select id="ui-theme"><option value="dark" data-i18n="Dark">Тёмная</option><option value="light" data-i18n="Light">Светлая</option></select>
+        </div>
+        <div class="settings-option">
+          <label for="dynamic-shadows" data-i18n="Dynamic shadows">Динамические тени</label>
+          <input id="dynamic-shadows" type="checkbox" role="switch">
+        </div>
+      </section>
+      <section aria-labelledby="settings-audio">
+        <h3 id="settings-audio" data-i18n="Sound">Звук</h3>
+        <div class="settings-slider"><label for="music-volume" data-i18n="Music volume">Громкость музыки</label><output for="music-volume"></output><input id="music-volume" type="range" min="0" max="100"></div>
+        <div class="settings-slider"><label for="effects-volume" data-i18n="Effects volume">Громкость эффектов</label><output for="effects-volume"></output><input id="effects-volume" type="range" min="0" max="100"></div>
+      </section>
+      <section aria-labelledby="settings-game">
+        <h3 id="settings-game" data-i18n="Game">Игра</h3>
+        <div class="settings-slider"><label for="ragdoll" data-i18n="Ragdoll intensity">Сила эффекта Ragdoll</label><output for="ragdoll"></output><input id="ragdoll" type="range" min="0" max="150" step="5"></div>
+        <details class="settings-keys">
+          <summary data-i18n="Keyboard controls">Управление с клавиатуры</summary>
+          <div class="settings-bindings" id="settings-bindings" aria-label="Привязка клавиш" data-i18n-aria-label="Key bindings"></div>
+          <p class="settings-status" id="binding-status" role="status">Выберите действие и нажмите новую клавишу.</p>
+          <button class="skin-choice" id="reset-bindings" type="button" data-i18n="Reset Key Bindings">Сбросить клавиши</button>
+        </details>
+      </section>
     </div>
-    <div class="settings-option">
-      <label for="ui-theme" data-i18n="Interface theme">Тема интерфейса</label>
-      <select id="ui-theme"><option value="dark" data-i18n="Dark">Тёмная</option><option value="light" data-i18n="Light">Светлая</option></select>
-    </div>
-    <div class="settings-option">
-      <label for="dynamic-shadows" data-i18n="Dynamic shadows">Динамические тени</label>
-      <input id="dynamic-shadows" type="checkbox" role="switch">
-    </div>
-  </section>
-  <section aria-labelledby="settings-game">
-    <h3 id="settings-game" data-i18n="Game">Игра</h3>
-    <div class="settings-slider"><label for="ragdoll" data-i18n="Ragdoll intensity">Сила эффекта Ragdoll</label><output for="ragdoll"></output><input id="ragdoll" type="range" min="0" max="150" step="5"></div>
-    <details class="settings-keys">
-      <summary data-i18n="Keyboard controls">Управление с клавиатуры</summary>
-      <div class="settings-bindings" id="settings-bindings" aria-label="Привязка клавиш" data-i18n-aria-label="Key bindings"></div>
-      <p class="settings-status" id="binding-status" role="status">Выберите действие и нажмите новую клавишу.</p>
-      <button class="skin-choice" id="reset-bindings" type="button" data-i18n="Reset Key Bindings">Сбросить клавиши</button>
-    </details>
-  </section>
-  <section aria-labelledby="settings-audio">
-    <h3 id="settings-audio" data-i18n="Sound">Звук</h3>
-    <div class="settings-slider"><label for="music-volume" data-i18n="Music volume">Громкость музыки</label><output for="music-volume"></output><input id="music-volume" type="range" min="0" max="100"></div>
-    <div class="settings-slider"><label for="effects-volume" data-i18n="Effects volume">Громкость эффектов</label><output for="effects-volume"></output><input id="effects-volume" type="range" min="0" max="100"></div>
-  </section>
-</dialog>
-<div class="screen finish" id="result" hidden><div class="finish-panel"><h2 id="result-title">Финиш!</h2><p><span id="summary"></span><br><span id="best"></span></p><div id="result-experience" class="result-experience"></div><div class="actions"><button class="cta" id="again" type="button">Ещё забег</button><button class="cta secondary" id="result-pass" type="button" data-i18n="Pass">Пропуск</button><button class="cta secondary" id="result-menu" type="button" data-i18n="Game Modes">Режимы</button></div></div></div>
+  </div>
+</section>
+<div class="screen finish" id="result" hidden><div class="finish-panel"><h2 id="result-title">Финиш!</h2><p><span id="summary"></span><br><span id="best"></span></p><div id="result-experience" class="result-experience"></div><div class="actions"><button class="cta" id="again" type="button">Ещё забег</button><button class="cta secondary pass-entry" id="result-pass" type="button"><span data-i18n="Pass">Пропуск</span><span class="pass-badge" aria-hidden="true" hidden></span></button><button class="cta secondary" id="result-menu" type="button" data-i18n="Game Modes">Режимы</button></div></div></div>
 <div id="pass-wallet" class="pass-wallet" hidden>
   <span class="pass-wallet-art" aria-hidden="true"></span>
   <span class="pass-wallet-meter" aria-hidden="true"><strong id="pass-wallet-count">0</strong><span data-i18n="Dogs">Доги</span></span>
@@ -581,21 +861,26 @@
 <section id="pass-screen" class="pass-screen" aria-labelledby="pass-title" hidden>
   <div class="pass-shell">
     <header class="pass-header">
-      <button id="pass-close" class="menu-audio" type="button" data-i18n="← Back">← Назад</button>
-      <h2 id="pass-title" data-i18n="Pass">Пропуск</h2>
+      <button id="pass-close" class="menu-audio" type="button" data-i18n="← Exit">← Выход</button>
+      <h2 id="pass-title">Battle Pass</h2>
     </header>
-    <div class="pass-toolbar">
-      <span id="pass-xp" class="pass-xp"></span>
-      <div class="pass-arrows" role="group" aria-label="Листать награды" data-i18n-aria-label="Browse rewards">
-        <button id="pass-prev" class="menu-audio" type="button" aria-label="Предыдущие награды" data-i18n-aria-label="Previous rewards">‹</button>
-        <button id="pass-next" class="menu-audio" type="button" aria-label="Следующие награды" data-i18n-aria-label="Next rewards">›</button>
+    <div class="pass-preview"><div class="pass-count" id="pass-count"></div><div class="pass-stage"><canvas id="pass-preview-model" width="400" height="400" aria-hidden="true"></canvas></div><div class="pass-info"><h3 id="pass-selected-name"></h3><p id="pass-selected-kind"></p><button id="pass-action" class="cta" type="button" hidden></button></div></div>
+    <div class="pass-dock">
+      <div class="pass-toolbar">
+        <span id="pass-xp" class="pass-xp"></span>
+        <div class="pass-arrows" role="group" aria-label="Листать награды" data-i18n-aria-label="Browse rewards">
+          <button id="pass-prev" class="menu-audio" type="button" aria-label="Предыдущие награды" data-i18n-aria-label="Previous rewards">‹</button>
+          <button id="pass-next" class="menu-audio" type="button" aria-label="Следующие награды" data-i18n-aria-label="Next rewards">›</button>
+        </div>
       </div>
-    </div>
-    <div id="pass-scroll" class="pass-scroll" tabindex="0" aria-label="Лента наград" data-i18n-aria-label="Reward track">
-      <div id="pass-rail" class="pass-rail">
-        <div class="pass-line" aria-hidden="true"><span id="pass-fill"></span></div>
-        <ol id="pass-cards" class="pass-cards"></ol>
+      <div id="pass-scroll" class="pass-scroll" tabindex="0" aria-label="Лента наград" data-i18n-aria-label="Reward track">
+        <div id="pass-rail" class="pass-rail">
+          <div class="pass-line" aria-hidden="true"><span id="pass-fill"></span></div>
+          <ol id="pass-cards" class="pass-cards"></ol>
+        </div>
       </div>
+      <input id="pass-scrubber" class="pass-scrubber" type="range" min="0" max="1000" step="1" value="0"
+        aria-label="Прокрутка ленты наград" data-i18n-aria-label="Scroll reward track" aria-controls="pass-scroll">
     </div>
   </div>
 </section>
@@ -604,12 +889,12 @@
     <div class="pass-reward-stage">
       <span class="pass-reward-rays" aria-hidden="true"></span>
       <canvas id="pass-reward-model" class="pass-reward-model" aria-hidden="true" hidden></canvas>
-      <img id="pass-reward-map" class="pass-reward-map course-sky" width="512" height="512" alt="" hidden>
     </div>
     <h2 id="pass-reward-title"></h2>
     <button class="skin-done" id="pass-reward-dismiss" type="button" autofocus>Продолжить</button>
   </div>
 </dialog>
+<script src="assets/world-previews.js"></script>
 <script>
 (() => {
   'use strict';
@@ -672,7 +957,8 @@
     mask:'#edb38e',faceInk:'#211618',seed:'#a87355',wing:'#f2d499',mustard:'#f5cb59',
     hands:'#edb38e',sleeveEdge:'#c78348',pants:'#f1bb39'};
   const bananaColors={casing:'#ffe28b',rim:'#d3a553',mask:'#fff1c4'};
-  const finishEffect={paper:1,ink:2,rainbow:3,rainbowFace:4,rainbowRim:5,arenaTile:6,bookEdge:7,pagePrint:8,glaze:9,water:10,stone:11,gills:12,cloud:13,aurora:14,porcelain:15};
+  const passCardFaceSize=[2.10,1.85];
+  const finishEffect={flatColor:16,mapCard:17,patternPaper:18,paper:1,ink:2,rainbow:3,rainbowFace:4,rainbowRim:5,arenaTile:6,bookEdge:7,pagePrint:8,glaze:9,water:10,stone:11,gills:12,cloud:13,aurora:14,porcelain:15};
   let randomState = 734057;
   function random() {
     randomState = (Math.imul(randomState, 1664525) + 1013904223) >>> 0;
@@ -759,6 +1045,8 @@
     precision mediump float;
     uniform vec3 eye;
     uniform float fogStrength;
+    uniform sampler2D passCardTexture;
+    uniform float passCardShine;
     uniform vec3 fogTint;
     uniform vec4 tint;
     uniform vec4 shadowBounds;
@@ -812,9 +1100,27 @@
       float sun = max(dot(unit, light), 0.0);
       float detail = 1.0 - smoothstep(26.0, 72.0, distanceToEye);
       vec3 color = tint.rgb;
+      if (costumeFinish == ${finishEffect.flatColor}) {
+        gl_FragColor = tint;
+        return;
+      }
+      if (costumeFinish == ${finishEffect.mapCard}) {
+        vec2 uv = vec2(surfacePoint.x / ${passCardFaceSize[0]}, -surfacePoint.y / ${passCardFaceSize[1]}) + 0.5;
+        vec3 artwork = texture2D(passCardTexture, uv).rgb;
+        float band = abs(uv.x + uv.y * 0.52 - passCardShine);
+        float sheen = 0.23 * (1.0 - smoothstep(0.014, 0.060, band));
+        sheen += 0.09 * (1.0 - smoothstep(0.004, 0.015, abs(band - 0.082)));
+        gl_FragColor = vec4(mix(artwork, vec3(0.91, 0.99, 1.0), sheen), 1.0);
+        return;
+      }
       if (costumeFinish == ${finishEffect.paper}) {
         float shade = 1.0 - smoothstep(-0.46, 0.53, dot(unit, light));
         gl_FragColor = vec4(vec3(1.0 - halftone(shade)), tint.a);
+        return;
+      }
+      if (costumeFinish == ${finishEffect.patternPaper}) {
+        float shade = 1.0 - smoothstep(-0.52, 0.67, dot(unit, light));
+        gl_FragColor = vec4(vec3(1.0 - 0.57 * halftone(shade)), tint.a);
         return;
       }
       if (costumeFinish == ${finishEffect.ink}) {
@@ -961,7 +1267,7 @@
   gl.clearColor(0,0,0,0);
   const uniform = Object.fromEntries(['vp','model','bodyFrame','waistBend','bendBody','inverseScale','eye','tint','shadowBounds','shadowAxis','shadowRound','surfaceAtlas',
     'surfaceStyle','breadProjection','sausageBend','sausageRotation','sausagePivot','outlineSize',
-    'costumeFinish','rainbowPhase','inkPitch','fogStrength','fogTint','dynamicLightVP','dynamicShadowEnabled',
+    'passCardTexture','passCardShine','costumeFinish','rainbowPhase','inkPitch','fogStrength','fogTint','dynamicLightVP','dynamicShadowEnabled',
     'dynamicShadowTexture','dynamicShadowTexel'].map(name => [name,gl.getUniformLocation(program,name)]));
   gl.uniform1f(uniform.fogStrength,.88);
   gl.uniform3f(uniform.fogTint,.76,.91,.92);
@@ -3482,7 +3788,7 @@
     aurora:{name:'Северное сияние',nameEn:'Northern Lights',swatch:'linear-gradient(130deg,#313662,#82f7d3,#ad9cf4,#e0f0ff)'},
     porcelain:{name:'Чайный фарфор',nameEn:'Tea Porcelain',swatch:'linear-gradient(135deg,#f5e9d2 29%,#c59a57 44%,#26478a 64%)'}
   };
-  const skinCarousels=[
+  const skinCatalogs=[
     {key:'headwear',catalog:headwear,cards:new Map()},
     {key:'expression',catalog:expressions,cards:new Map()},
     {key:'style',catalog:skinStyles,cards:new Map()}
@@ -3511,6 +3817,7 @@
   const passHatPrices={cone:40,egg:50,cheese:60,cowboy:70,topHat:90,greenhouse:110,waffle:130};
   const passPaidStyles=new Set(['comic','automaton','aurora','porcelain']);
   const emptyPassProfile=()=>({xp:0,allClaimable:false,claimed:[],hats:[],styles:[]});
+  function passNeedsClaim({kind}) { return kind==='dogs' || kind==='map' || kind==='mode'; }
   let passProfile,lastPassRequest;
   loadPass();
 
@@ -3524,10 +3831,14 @@
     const xp=Number.isFinite(stored.xp) ? Math.trunc(stored.xp) : 0;
     passProfile.xp=clamp(xp,0,passMaxXP);
     passProfile.allClaimable=stored.allClaimable===true;
-    if (Array.isArray(stored.claimed)) {
-      passProfile.claimed=passRewards.filter(reward=>reward.xp>0 && passCanReach(reward) && stored.claimed.includes(reward.xp))
-        .map(reward=>reward.xp);
+    const claimed=new Set(Array.isArray(stored.claimed) ? stored.claimed : []);
+    if (!saved?.manualMaps && !passProfile.allClaimable) {
+      for (const reward of passRewards) {
+        if ((reward.kind==='map' || reward.kind==='mode') && reward.xp<=passProfile.xp) claimed.add(reward.xp);
+      }
     }
+    passProfile.claimed=passRewards.filter(reward=>reward.xp>0 && passCanReach(reward) && claimed.has(reward.xp))
+      .map(reward=>reward.xp);
     if (Array.isArray(stored.hats)) {
       let balance=passEarnedDogs();
       for (const id of new Set(stored.hats)) {
@@ -3541,7 +3852,7 @@
 
   function savePass() {
     try {
-      localStorage.setItem(passStorage,JSON.stringify({profile:passProfile,lastRequest:lastPassRequest}));
+      localStorage.setItem(passStorage,JSON.stringify({profile:passProfile,lastRequest:lastPassRequest,manualMaps:true}));
       return true;
     } catch { return false; }
   }
@@ -3564,7 +3875,7 @@
 
   function passHasReward(reward,xp=passProfile.xp) {
     if (reward.xp===0 || passProfile.claimed.includes(reward.xp)) return true;
-    return reward.kind!=='dogs' && !passProfile.allClaimable && reward.xp<=xp;
+    return !passNeedsClaim(reward) && !passProfile.allClaimable && reward.xp<=xp;
   }
 
   function passAwardXP(rank) {
@@ -3573,6 +3884,7 @@
     const after=Math.min(passMaxXP,before+xp);
     passProfile.xp=after;
     if (after!==before) savePass();
+    updatePassBadges();
     return {xp,before,after,rewards:passProfile.allClaimable ? [] : passRewards.filter(reward=>reward.xp>before && reward.xp<=after)};
   }
 
@@ -3587,7 +3899,7 @@
   function passClaimReward(reward) {
     if (!passCanReach(reward) || passHasReward(reward)) return false;
     passProfile.claimed.push(reward.xp);
-    if (savePass()) return true;
+    if (savePass()) { updatePassBadges(); return true; }
     passProfile.claimed.pop();
     return false;
   }
@@ -3614,23 +3926,27 @@
   }
 
   function applyPassCommand(command,requestId) {
-    if (command!=='reset' && command!=='unlock') return false;
+    if (!['reset','unlock','reset-unlock'].includes(command)) return false;
     if (passCommandApplied(requestId)) return true;
     const previousProfile=passProfile,previousRequest=lastPassRequest;
-    passProfile=command==='reset' ? emptyPassProfile() : {
-      ...passProfile,
-      allClaimable:true,
-      claimed:passRewards.filter(reward=>reward.xp>0 && passHasReward(reward)).map(reward=>reward.xp)
-    };
+    if (command==='unlock') {
+      passProfile={...passProfile,allClaimable:true,
+        claimed:passRewards.filter(reward=>reward.xp>0 && passHasReward(reward)).map(reward=>reward.xp)};
+    } else {
+      passProfile=emptyPassProfile();
+      passProfile.allClaimable=command==='reset-unlock';
+    }
     lastPassRequest=typeof requestId==='string' ? requestId : null;
     if (savePass()) return true;
     passProfile=previousProfile;
     lastPassRequest=previousRequest;
     return false;
   }
+  const cosmeticThumbnailSize=320;
   const skinPassKinds={headwear:'hat',expression:'face',style:'style'};
   const skins=loadSkins();
   let skinOpen=false, skinSlot=0, pendingSkinPurchase=null;
+  let skinPreviewFocus=null,skinPreviewZoom=1,skinPreviewAim=1.51,skinPreviewHatShift=0;
   skinRunners.forEach((a,index)=>applySkin(index));
   const bots=Array.from({length:24},(_,i)=>{
     const hat=headwearIds[i*7%headwearIds.length];
@@ -3726,7 +4042,6 @@
     swatch.style.background=skinStyles[style].swatch ?? '';
     const casing=style==='comic' ? '#fff' : style==='banana' ? bananaColors.casing : craftedCostumes[style]?.casing ?? a.casing;
     $('skin-screen').style.setProperty('--skin-color',casing);
-    $('skin-preview-name').textContent=playerName(skinSlot+1);
     $('skin-pointer').style.left=`${50+Math.sin(angle)*s*50}%`;
     $('skin-pointer').style.top=`${50-Math.cos(angle)*s*50}%`;
     $('skin-hex').textContent=colorFromStyle ? tr('Цвет задан стилем','Color set by style') : a.casing.toUpperCase();
@@ -3741,34 +4056,46 @@
     const saturation=Math.round(s*100);
     wheel.setAttribute('aria-valuetext',tr(`Тон ${degrees}°, насыщенность ${saturation}%`,`Hue ${degrees}°, saturation ${saturation}%`));
     for (const button of document.querySelectorAll('[data-skin-player]')) button.setAttribute('aria-pressed',Number(button.dataset.skinPlayer)===skinSlot);
-    for (const {key,catalog,cards} of skinCarousels) {
-      for (const [id,{button,lock,cost}] of cards) {
-        button.setAttribute('aria-pressed',id===skins[skinSlot][key]);
-        if (!lock) continue;
+    for (const {key,catalog,cards} of skinCatalogs) {
+      for (const [id,{button,lock,tag}] of cards) {
         const unlocked=skinAvailable(key,id);
+        const name=displayName(catalog[id]);
+        button.setAttribute('aria-pressed',id===skins[skinSlot][key]);
+        button.toggleAttribute('data-locked',!unlocked);
+        lock.hidden=tag.hidden=unlocked;
+        if (unlocked) {
+          button.setAttribute('aria-label',name);
+          button.removeAttribute('aria-haspopup');
+          continue;
+        }
         const price=key==='headwear' ? passHatPrices[id] : 0;
         const paid=key==='style' && passPaidStyles.has(id);
         const reward=passReward(skinPassKinds[key],id);
-        lock.hidden=unlocked;
-        cost.hidden=unlocked;
-        cost.textContent=price ? tr(`${price} Догов`,`${price} Dogs`) : paid
-          ? tr('Купить','Buy') : reward ? tr(`${reward.xp} опыта`,`${reward.xp} XP`) : '';
-        button.setAttribute('aria-haspopup',!unlocked && (price || paid) ? 'dialog' : 'false');
-        const name=displayName(catalog[id]);
-        button.setAttribute('aria-label',unlocked ? name : `${name} · ${cost.textContent}`);
+        tag.dataset.source=reward && !price && !paid ? 'pass' : 'shop';
+        tag.textContent=price ? tr(`${price} Догов`,`${price} Dogs`) : paid ? tr('Бесплатно','Free') : 'Battle Pass';
+        const hint=price ? tr(`${price} Догов`,`${price} Dogs`) : paid
+          ? tr('Купить','Buy') : reward ? tr(`${reward.xp} опыта`,`${reward.xp} XP`) : tr('Закрыто','Locked');
+        button.setAttribute('aria-label',`${name} · ${hint}`);
+        if (price || paid) button.setAttribute('aria-haspopup','dialog');
+        else button.removeAttribute('aria-haspopup');
       }
     }
   }
-  function revealSkinCard(row,button) {
-    const bounds=row.getBoundingClientRect(), card=button.getBoundingClientRect();
-    const gutter=4;
-    if (card.left<bounds.left+gutter) row.scrollLeft+=card.left-bounds.left-gutter;
-    else if (card.right>bounds.right-gutter) row.scrollLeft+=card.right-bounds.right+gutter;
+  let skinNameAnimation;
+  function clearSkinName() {
+    skinNameAnimation?.cancel();
+    $('skin-preview-name').textContent='';
   }
-  function revealSelectedSkinCards() {
-    for (const {key,cards} of skinCarousels) {
-      revealSkinCard($(`skin-${key}`),cards.get(skins[skinSlot][key]).button);
-    }
+  function announceSkinItem(name) {
+    clearSkinName();
+    const caption=$('skin-preview-name');
+    caption.textContent=name;
+    const duration=2200;
+    const frames=reduced ? [{opacity:1},{opacity:1}]
+      : [{opacity:0,transform:'translateY(3px)'},{opacity:1,transform:'translateY(0)',offset:.09},
+        {opacity:1,transform:'translateY(0)',offset:.69},{opacity:0,transform:'translateY(-4px)'}];
+    skinNameAnimation=caption.animate(frames,{duration,easing:'ease-out'});
+    skinNameAnimation.onfinish=clearSkinName;
   }
   function editSkin(changes) {
     Object.assign(skins[skinSlot],changes);
@@ -3798,29 +4125,37 @@
     if (!pendingSkinPurchase) return;
     const {key,id,button,price}=pendingSkinPurchase;
     pendingSkinPurchase=null;
+    $('skin-purchase').close();
     if (confirmed && (price ? passBuyHat(id) : passBuyStyle(id))) {
+      skinPreviewFocus=key;
       editSkin({[key]:id});
       saveSkins();
       updatePassWallet();
-      playRewardChime(skinPassKinds[key]);
-    }
-    $('skin-purchase').close();
-    button.focus({preventScroll:true});
-    revealSkinCard($(`skin-${key}`),button);
+      const reward={kind:skinPassKinds[key],id};
+      showPassReward(reward,()=>{
+        button.focus({preventScroll:true});
+        announceSkinItem(passRewardName(reward));
+      },tr('Получить','Collect'));
+    } else button.focus({preventScroll:true});
   }
   function showSkinEditor() {
     clearControls();
     clearMenuTransition();
     skinOpen=true;
+    skinPreviewFocus=document.querySelector('[data-skin-tab][aria-selected="true"]').dataset.skinTab;
+    skinPreviewZoom=['headwear','expression'].includes(skinPreviewFocus) ? 2 : 1;
+    skinPreviewAim=skinPreviewFocus==='expression' ? (faceCenter-costumeDrop)*displayRunnerScale : 1.51;
+    skinPreviewHatShift=skinPreviewFocus==='headwear' ? 1 : 0;
     $('intro').hidden=true;
     $('skin-screen').hidden=false;
     updatePassWallet();
     updateSkinEditor();
-    revealSelectedSkinCards();
+    clearSkinName();
     $('skin-close').focus({preventScroll:true});
   }
   function closeSkinEditor() {
     closeSkinPurchase();
+    clearSkinName();
     saveSkins();
     skinOpen=false;
     $('skin-screen').hidden=true;
@@ -3840,9 +4175,32 @@
     for (const button of document.querySelectorAll('[data-skin-player]')) button.onclick=()=>{
       skinSlot=Number(button.dataset.skinPlayer);
       updateSkinEditor();
-      revealSelectedSkinCards();
+      clearSkinName();
     };
-    skinCarousels.forEach(bindSkinCarousel);
+    const tabs=[...document.querySelectorAll('[data-skin-tab]')];
+    function showSkinTab(selected) {
+      skinPreviewFocus=selected.dataset.skinTab;
+      for (const tab of tabs) {
+        const active=tab===selected;
+        tab.setAttribute('aria-selected',String(active));
+        tab.tabIndex=active ? 0 : -1;
+        $(tab.getAttribute('aria-controls')).hidden=!active;
+      }
+      clearSkinName();
+    }
+    for (const [index,tab] of tabs.entries()) {
+      tab.onclick=()=>showSkinTab(tab);
+      tab.onkeydown=event=>{
+        const {key}=event;
+        const direction=key==='ArrowLeft' ? -1 : key==='ArrowRight' ? 1 : 0;
+        if (!direction && key!=='Home' && key!=='End') return;
+        event.preventDefault();
+        const next=key==='Home' ? 0 : key==='End' ? tabs.length-1 : (index+direction+tabs.length)%tabs.length;
+        showSkinTab(tabs[next]);
+        tabs[next].focus({preventScroll:true});
+      };
+    }
+    skinCatalogs.forEach(bindSkinCatalog);
     const custom=$('skin-custom-color');
     custom.onchange=()=>{
       editSkin({useCustomColor:custom.checked});
@@ -3889,85 +4247,83 @@
       saveSkins();
     };
   }
-  function bindSkinCarousel({key,catalog,cards}) {
-    const row=$(`skin-${key}`), ids=Object.keys(catalog);
-    for (const [index,id] of ids.entries()) {
+  function bindSkinCatalog({key,catalog,cards}) {
+    const panel=$(`skin-${key}`);
+    for (const [id,item] of Object.entries(catalog)) {
       const button=document.createElement('button');
       button.type='button';
-      button.className='skin-choice skin-item';
-      const thumbnail=document.createElement('canvas');
-      thumbnail.width=128;
-      thumbnail.height=88;
-      thumbnail.setAttribute('aria-hidden','true');
-      const name=document.createElement('span');
-      name.textContent=catalog[id].name;
-      if (catalog[id].nameEn) name.dataset.i18n=catalog[id].nameEn;
-      const label=document.createElement('div');
-      label.className='skin-item-label';
-      label.append(name);
-      button.append(thumbnail,label);
-      let lock,cost;
-      if (id!=='none' && id!==defaultExpression) {
-        lock=document.createElement('span');
-        lock.className='skin-lock';
-        lock.setAttribute('aria-hidden','true');
-        cost=document.createElement('span');
-        cost.className='skin-cost';
-        button.append(lock);
-        label.append(cost);
+      button.className='skin-item pass-item-card';
+      button.dataset.kind=skinPassKinds[key];
+      const art=document.createElement('span');
+      art.className='pass-art';
+      art.setAttribute('aria-hidden','true');
+      let thumbnail;
+      if (key==='expression') {
+        const face=document.createElement('span');
+        face.className='skin-expression-art';
+        face.textContent=item.name;
+        art.append(face);
+      } else if (key==='headwear' && id==='none') {
+        const empty=document.createElement('span');
+        empty.className='skin-empty-art';
+        empty.textContent='∅';
+        art.append(empty);
+      } else {
+        thumbnail=document.createElement('canvas');
+        thumbnail.width=thumbnail.height=cosmeticThumbnailSize;
+        if (key==='headwear') thumbnail.className='reward-hat-art';
+        art.append(thumbnail);
       }
-      row.append(button);
-      cards.set(id,{button,thumbnail,lock,cost});
+      const lock=document.createElement('span');
+      lock.className='skin-lock';
+      lock.setAttribute('aria-hidden','true');
+      const tag=document.createElement('span');
+      tag.className='skin-item-label';
+      tag.setAttribute('aria-hidden','true');
+      button.append(art,lock,tag);
+      panel.append(button);
+      cards.set(id,{button,thumbnail,lock,tag});
       button.onclick=()=>{
         if (!skinAvailable(key,id)) {
-          if ((key==='headwear' && passHatPrices[id]) || (key==='style' && passPaidStyles.has(id))) openSkinPurchase(key,id,button);
-          else showPass($('skin-screen'));
+          if ((key==='headwear' && passHatPrices[id]) || (key==='style' && passPaidStyles.has(id))) {
+            openSkinPurchase(key,id,button);
+          } else {
+            button.focus({preventScroll:true});
+            showPass($('skin-screen'),{target:passReward(skinPassKinds[key],id)});
+          }
           return;
         }
+        skinPreviewFocus=key;
         editSkin({[key]:id});
-        revealSkinCard(row,button);
         saveSkins();
-      };
-      button.onkeydown=event=>{
-        if (event.key!=='ArrowLeft' && event.key!=='ArrowRight') return;
-        event.preventDefault();
-        const next=clamp(index+(event.key==='ArrowRight' ? 1 : -1),0,ids.length-1);
-        const nextButton=cards.get(ids[next]).button;
-        nextButton.focus({preventScroll:true});
-        revealSkinCard(row,nextButton);
+        announceSkinItem(displayName(item));
       };
     }
-    let drag=null, suppressClick=false;
-    row.onpointerdown=event=>{
-      if (event.pointerType!=='mouse' || event.button!==0) return;
-      suppressClick=false;
-      drag={id:event.pointerId,x:event.clientX,left:row.scrollLeft,moved:false};
+    panel.onkeydown=event=>{
+      const current=event.target.closest('.skin-item');
+      if (!current) return;
+      const items=[...panel.children];
+      const index=items.indexOf(current);
+      let next;
+      if (event.key==='ArrowLeft' || event.key==='ArrowRight') {
+        next=items[index+(event.key==='ArrowRight' ? 1 : -1)];
+      } else if (event.key==='ArrowUp' || event.key==='ArrowDown') {
+        const row=current.offsetTop,center=current.offsetLeft+current.offsetWidth/2;
+        const direction=event.key==='ArrowDown' ? 1 : -1;
+        let closestRow=Infinity,nearestX=Infinity;
+        for (const item of items) {
+          const rowDistance=(item.offsetTop-row)*direction;
+          if (rowDistance<=0 || rowDistance>closestRow) continue;
+          const xDistance=Math.abs(center-item.offsetLeft-item.offsetWidth/2);
+          if (rowDistance===closestRow && xDistance>=nearestX) continue;
+          closestRow=rowDistance;
+          nearestX=xDistance;
+          next=item;
+        }
+      } else return;
+      event.preventDefault();
+      next?.focus({preventScroll:true});
     };
-    row.onpointermove=event=>{
-      if (event.pointerId!==drag?.id || !event.buttons) return;
-      const offset=event.clientX-drag.x;
-      if (!drag.moved && Math.abs(offset)<5) return;
-      if (!drag.moved) {
-        drag.moved=true;
-        row.setPointerCapture(event.pointerId);
-        row.classList.add('dragging');
-      }
-      row.scrollLeft=drag.left-offset;
-    };
-    function endDrag(event) {
-      if (event.pointerId!==drag?.id) return;
-      suppressClick=drag.moved && event.type==='pointerup';
-      drag=null;
-      row.classList.remove('dragging');
-    }
-    row.onpointerup=endDrag;
-    row.onpointercancel=endDrag;
-    row.onlostpointercapture=endDrag;
-    row.addEventListener('click',event=>{
-      if (!suppressClick || event.detail===0) return;
-      suppressClick=false;
-      event.stopPropagation();
-    },true);
   }
 
   function createMusic(context, destination) {
@@ -4369,7 +4725,7 @@
   function bindInterfaceSounds() {
     document.addEventListener('click',event=>{
       const target=event.target.closest?.('button:not(:disabled),summary,#skin-wheel[aria-disabled="false"]');
-      if (!target || target.matches('#intro-sound,#skin-purchase-confirm,[data-ui="mute"],.jump,.pass-item-card') ||
+      if (!target || target.matches('#intro-sound,#skin-purchase-confirm,[data-ui="mute"],.jump,.pass-item .pass-item-card') ||
           target.closest('#pass-reward')) return;
       playInterfaceClick();
     });
@@ -4416,6 +4772,7 @@
     a.toastUntil=wallTime+seconds;
   }
   function spark(x,y,z,color,count=8,force=3) {
+    if (previewPhysics) return;
     for (let i=0;i<count;i++) {
       const a=random()*TAU, s=random()*force+.35;
       particles.push({x,y,z,vx:Math.cos(a)*s,vy:random()*force+.5,vz:Math.sin(a)*s,color,life:.35+random()*.6,size:.08+random()*.12});
@@ -4482,7 +4839,7 @@
     second.ui.place.previousElementSibling.textContent=tr('Место','Place');
     player.ui.tag1.textContent=split ? '1' : tr('Ты','You');
   }
-  function showPicker(two,page='modes',focusIndex=0) {
+  function showPicker(two,page='modes',focusIndex) {
     clearControls();
     selectedDuo=two;
     pickerPage=page;
@@ -4506,44 +4863,39 @@
     const list=$('level-list');
     list.classList.toggle('style-list',choosingStyle);
     list.replaceChildren();
-    pendingPreviews.clear();
+    clearMenuTransition();
 
     for (const entry of choosingStyle ? [randomStyle,...generatorProfiles] : modes) {
       const button=$('level-card').content.firstElementChild.cloneNode(true);
-      const preview=button.querySelector('canvas');
-      button.querySelector('.level-caption span').textContent=displayName(entry);
+      const preview=button.querySelector('.level-preview-art');
+      const name=displayName(entry);
+      button.querySelector('.level-caption').textContent=name;
       const kind=choosingStyle ? 'map' : 'mode';
       const passId=choosingStyle ? entry.style : survivalPassIds.get(entry);
       const reward=passReward(kind,passId);
       const locked=reward && !passUnlocked(kind,passId);
-      const details=button.querySelector('small');
       if (locked) {
         button.dataset.passLocked='';
-        details.textContent=passCanReach(reward) ? tr('Забрать в Пропуске','Claim in Pass')
+        button.querySelector('.skin-lock').hidden=false;
+        const requirement=passCanReach(reward) ? tr('Забрать в Пропуске','Claim in Pass')
           : tr(`Откроется на ${reward.xp} опыта`,`Unlocks at ${reward.xp} XP`);
-        details.hidden=false;
-      } else if (choosingStyle) {
-        details.textContent=tr(...entry.mechanics);
-        details.hidden=false;
+        button.setAttribute('aria-label',`${name} · ${requirement}`);
       }
+      const placeholder=preview.querySelector('.level-placeholder');
       if (entry===randomStyle) {
-        const question=document.createElement('span');
-        question.className='level-question';
-        question.textContent='?';
-        question.setAttribute('aria-hidden','true');
-        preview.replaceWith(question);
-      } else if (kind==='mode' && passId) {
-        const image=document.createElement('img');
-        image.alt='';
-        image.draggable=false;
-        decoratePassMap(image,passId);
-        preview.replaceWith(image);
+        preview.dataset.random='';
+        placeholder.hidden=false;
       } else {
-        const previewMap=choosingStyle ? classicStylePreview(entry.style) : entry===classic ? introCourse : entry;
-        preview.dataset.course=previewMap.theme ?? '';
-        const cached=levelPreviews.get(previewMap);
-        if (cached) preview.getContext('2d').drawImage(cached,0,0);
-        else pendingPreviews.set(preview,previewMap);
+        const image=preview.querySelector('img');
+        const artId=passId ?? introCourse.style;
+        preview.dataset.course=artId;
+        image.addEventListener('error',()=>{
+          image.hidden=true;
+          placeholder.textContent='✦';
+          placeholder.hidden=false;
+        },{once:true});
+        image.src=passImagePath(artId);
+        image.hidden=false;
       }
       button.onclick=()=>{
         if (locked) {
@@ -4556,7 +4908,7 @@
       list.append(button);
     }
     list.scrollTop=0;
-    (list.children[focusIndex] ?? list.firstElementChild)?.focus({preventScroll:true});
+    (list.children[focusIndex] ?? $('level-back')).focus({preventScroll:true});
   }
   function classicStylePreview(style) {
     if (style===introCourse.style) return introCourse;
@@ -4754,7 +5106,8 @@
   ];
   const defaultBindings=Object.fromEntries(bindingGroups.flatMap(group=>group.actions.map(([id,,code])=>[id,code])));
   const bindingButtons=new Map();
-  const settingsDialog=$('settings');
+  const settingsScreen=$('settings');
+  let settingsWalletWasVisible=false;
   const bindingPrompt=()=>tr('Выберите действие и нажмите новую клавишу.','Choose an action, then press a new key.');
   const sliders=[['ragdoll','ragdoll'],['music-volume','music'],['effects-volume','effects']];
   const settings=loadSettings();
@@ -4884,14 +5237,16 @@
     }
     $('settings-open').onclick=()=>{
       clearControls();
+      clearMenuTransition();
       updateBindingButtons();
-      settingsDialog.showModal();
+      settingsWalletWasVisible=!$('pass-wallet').hidden;
+      updatePassWallet(false);
+      $('intro').hidden=true;
+      settingsScreen.hidden=false;
+      $('settings-body').scrollTop=0;
+      $('settings-close').focus({preventScroll:true});
     };
-    $('settings-close').onclick=()=>settingsDialog.close();
-    settingsDialog.addEventListener('close',()=>{
-      pendingBinding=null;
-      $('settings-open').focus({preventScroll:true});
-    });
+    $('settings-close').onclick=closeSettings;
     $('reset-bindings').onclick=()=>{
       settings.bindings={...defaultBindings};
       pendingBinding=null;
@@ -4905,6 +5260,13 @@
     updateBindingButtons();
     updateControlHints();
     updateSoundControls();
+  }
+  function closeSettings() {
+    pendingBinding=null;
+    settingsScreen.hidden=true;
+    $('intro').hidden=false;
+    updatePassWallet(settingsWalletWasVisible);
+    $('settings-open').focus({preventScroll:true});
   }
   function captureBinding(event) {
     const {code}=event;
@@ -4949,8 +5311,12 @@
   window.addEventListener('keydown',event => {
     const {code}=event;
     if ($('pass-reward').open || passIsOpen() || revealingResultXP) return;
-    if (settingsDialog.open) {
+    if (!settingsScreen.hidden) {
       if (pendingBinding) captureBinding(event);
+      else if (code==='Escape' && !event.repeat && !event.defaultPrevented) {
+        event.preventDefault();
+        closeSettings();
+      }
       return;
     }
     if (event.altKey || event.ctrlKey || event.metaKey) return;
@@ -5858,6 +6224,7 @@
     return tr(`${name} победил!`,`${name} wins!`);
   }
   function finish(a) {
+    if (previewPhysics) { respawnPreviewBot(a); return; }
     if (a.rank) return;
     a.rank=finishers.length+1;
     a.finishTime=raceTime;
@@ -6043,6 +6410,7 @@
     spark(a.x,a.y+.4,a.z,a.color,16,3);
   }
   function fallOut(a) {
+    if (previewPhysics) { respawnPreviewBot(a); return; }
     if (!a.human) {
       spawn(a);
       a.ghost=.7;
@@ -6219,14 +6587,14 @@
     tab.sway+=tab.swaySpeed*dt;
     tab.lift+=tab.liftSpeed*dt;
   }
-  function arenaBotControl(a,dt) {
+  function arenaBotControl(a,dt,floors=arenaFloors) {
     const ground=a.ground,reach=5.9;
     let target=a.arenaTarget;
     if (ground) {
       if (raceTime<a.ready) return;
       const close=target && length(target.x-a.x,target.z-a.z)<.42;
       if (!target || target.floor!==ground.floor || !solid(target) || close) {
-        const floor=arenaFloors[ground.floor];
+        const floor=floors[ground.floor];
         let best=-Infinity;
         target=null;
         for (let j=ground.j-2;j<=ground.j+2;j++) for (let i=ground.i-2;i<=ground.i+2;i++) {
@@ -6244,7 +6612,7 @@
       }
       if (target && raceTime>=a.arenaJumpCheck) {
         a.arenaJumpCheck=raceTime+(a.fastBot ? .076 : .19)+(a.id%4)*.02;
-        const between=arenaTileAt(arenaFloors[ground.floor],mix(a.x,target.x,.47),mix(a.z,target.z,.47));
+        const between=arenaTileAt(floors[ground.floor],mix(a.x,target.x,.47),mix(a.z,target.z,.47));
         if ((!between || !solid(between) || ground.alpha<.30) && random()<(a.fastBot ? .85 : .65)) jump(a);
       }
     }
@@ -6252,8 +6620,8 @@
       target=null;
       const centerI=Math.round(a.x/arenaStep),centerJ=Math.round(a.z/arenaStep);
       const radius=Math.ceil(reach/arenaStep);
-      for (let f=a.from.floor+1;f<arenaFloors.length;f++) {
-        const floor=arenaFloors[f];
+      for (let f=a.from.floor+1;f<floors.length;f++) {
+        const floor=floors[f];
         if (floor.y>a.y) continue;
         let nearest=reach;
         for (let j=centerJ-radius;j<=centerJ+radius;j++) for (let i=centerI-radius;i<=centerI+radius;i++) {
@@ -6272,7 +6640,7 @@
     drive(a,dx*speed/(distance||1),dz*speed/(distance||1),dt);
   }
 
-  function advanceArenaRunner(a,dt) {
+  function advanceArenaRunner(a,dt,floors=arenaFloors) {
     const speed=length(a.vx,a.vz),oldY=a.y;
     if (speed>.5) {
       const face=Math.atan2(a.vx,a.vz);
@@ -6281,7 +6649,7 @@
     }
     a.x+=a.vx*dt; a.z+=a.vz*dt;
     if (a.ground) {
-      const p=arenaTileAt(arenaFloors[a.ground.floor],a.x,a.z);
+      const p=arenaTileAt(floors[a.ground.floor],a.x,a.z);
       if (p && solid(p)) {
         a.ground=a.from=p;
         return;
@@ -6293,7 +6661,7 @@
     a.vy=Math.max(-TERMINAL_FALL_SPEED,a.vy-G*dt);
     a.y+=a.vy*dt;
     if (a.vy>=0) return;
-    for (const floor of arenaFloors) {
+    for (const floor of floors) {
       if (floor.y>oldY || floor.y<a.y) continue;
       const p=arenaTileAt(floor,a.x,a.z);
       if (!p || !solid(p)) continue;
@@ -6340,7 +6708,7 @@
   }
   function chooseSpinnerTarget(a) {
     let target=null,best=Infinity;
-    for (const other of actors) {
+    for (const other of (previewPhysics?.runners ?? actors)) {
       if (!canTargetSpinner(a,other)) continue;
       const distance=length(other.x-a.x,other.z-a.z);
       const nearEdge=Math.max(0,length(other.x,other.z)-9);
@@ -6353,7 +6721,7 @@
   }
   function spinnerThreat(a) {
     let threat=null,earliest=.32+(a.id%5)*.023;
-    for (const other of actors) {
+    for (const other of (previewPhysics?.runners ?? actors)) {
       if (!canTargetSpinner(a,other) || other.ragdoll || Math.abs(a.y-other.y)>.9) continue;
       const dx=a.x-other.x,dz=a.z-other.z;
       const distance=length(dx,dz);
@@ -7940,14 +8308,14 @@
     const {y,w,d}=p,x=0,z=0;
     if (p.spin) { drawSpinner(p,top,base,below); return; }
     const draw=platformPainter(p);
-    if (!solid(p)) {
+    if (!solidAt(p,time)) {
       const hint=palette[p.lane]?.[3] ?? base;
       draw(p.radius ? deckFineRing : deckBlinkLights,0,y-.049,0,w*.968,1,d*.968,hint,0,.52);
       return;
     }
-    const shaking=p.breakAt ? (reduced ? 0 : Math.sin(raceTime*75)*.055) : 0;
+    const shaking=p.breakAt ? (reduced ? 0 : Math.sin(time*75)*.055) : 0;
     const yy=y+shaking;
-    const warning=p.kind==='blink' && blinkPhase(p,raceTime)>3.24;
+    const warning=p.kind==='blink' && blinkPhase(p,time)>3.24;
     const specialDeck=specialCourses.get(p.theme)?.deck;
     if (specialDeck) specialDeck(p,draw,yy,time);
     else if (p.theme==='books') drawBookDeck(draw,p,yy);
@@ -7987,7 +8355,7 @@
       draw(levelDeckShell,0,y+.018,0,w*.84,.048,d*.80,'#35465f',0,1,0,material.metalTread);
       draw(levelDeckShell,0,y+.033,0,w*.76,.044,d*.736,'#354368',0,1,0,material.rubber);
       const direction=Math.sign(beltSpeed(p));
-      const span=w*.58, moving=raceTime*direction*1.9;
+      const span=w*.58, moving=time*direction*1.9;
       for (let i=0;i<6;i++) {
         const u=((moving+i*span/6)%span+span)%span-span/2;
         draw(levelDeckShell,u,y+.055,0,.15,.022,d*.59,'#718fb1',0,1,0,material.rubber);
@@ -8042,11 +8410,11 @@
     else if (p.kind==='gate' || p.kind==='finish') arch(draw,p,p.kind==='finish');
     else if (p.kind==='laser') drawObservatoryLaser(draw,p,y,time);
     else if (p.kind==='sweep') {
-      const o=obstacle(p,raceTime);
+      const o=obstacle(p,time);
       paintFixtureModel(draw,fixtureModels.bearing,0,y,0);
       rail(draw,0,y+o.height,0,o.reach*2,-o.angle);
     } else if (p.kind==='punch') {
-      const o=obstacle(p,raceTime);
+      const o=obstacle(p,time);
       const capY=y+.34+o.lift*1.24;
       paintFixtureModel(draw,fixtureModels.punchSocket,o.x,y,o.z);
       draw(slab,o.x,y+.17+o.lift*.62,o.z,1.48,.26+o.lift*1.24,1.46,'#50627d',0,1,0,material.metalTread);
@@ -8058,14 +8426,14 @@
         o.lift>.1 ? '#ff7a4c' : '#f8da8a',0,1,0,material.visor);
       paintFixtureModel(draw,fixtureModels.punchCap,o.x,capY,o.z);
     } else if (p.kind==='shutter') {
-      const o=obstacle(p,raceTime);
+      const o=obstacle(p,time);
       if (o.roller) { drawSugarRoller(draw,p,o); return; }
       for (const side of [-1,1]) paintFixtureModel(draw,fixtureModels.post,side*w*.466,y,o.z,.42,1.94,.54);
       paintFixtureModel(draw,fixtureModels.girder,0,y+1.82,o.z,w*.95,.24,.44);
       draw(slab,o.x,y+1.683,o.z,.96,.205,.32,'#566981',0,1,0,material.frame);
       paintFixtureModel(draw,fixtureModels.shutter,o.x,y+.88,o.z);
     } else if (p.kind==='pendulum') {
-      const o=obstacle(p,raceTime);
+      const o=obstacle(p,time);
       const pivot=3.56;
       for (const side of [-1,1]) paintFixtureModel(draw,fixtureModels.post,side*w*.433,y,o.z,.56,3.45,.69);
       paintFixtureModel(draw,fixtureModels.girder,0,y+pivot,o.z,w*.93,.23,.52);
@@ -8081,13 +8449,13 @@
         paintFixtureModel(draw,fixtureModels.hurdleBeam,u,y+.47,v,w*.455);
       }
     } else if (p.kind==='wind') {
-      if (p.theme==='magnet') { drawMagnetField(draw,p,raceTime); return; }
-      const side=windSide(p),strength=gust(p,raceTime);
+      if (p.theme==='magnet') { drawMagnetField(draw,p,time); return; }
+      const side=windSide(p),strength=gust(p,time);
       const u=-side*w*.42,angle=side*Math.PI/2;
       paintFixtureModel(draw,fixtureModels.fanMount,u,y+.88,0,1,.985,1,angle);
-      paintFixtureModel(draw,fixtureModels.fanRotor,u,y+.88,0,1,1,1,angle,reduced ? 0 : raceTime*10.4+p.r);
+      paintFixtureModel(draw,fixtureModels.fanRotor,u,y+.88,0,1,1,1,angle,reduced ? 0 : time*10.4+p.r);
       if (!reduced) for (let i=0;i<5;i++) {
-        const flow=(raceTime*1.75+i*.21)%1;
+        const flow=(time*1.75+i*.21)%1;
         const fanSpread=.42+flow*.34,z=Math.cos(i*1.82)*fanSpread;
         draw(ball,u+side*(.41+flow*w*.76),y+.87+Math.sin(i*2.2)*fanSpread,z,
           .34+.52*strength,.065,.12,'#eafbf6',0,.18+strength*.68);
@@ -8237,30 +8605,30 @@
     gl.stencilMask(0xff);
     gl.disable(gl.STENCIL_TEST);
   }
-  function runner(a,cam,inkScale=1) {
+  function runner(a,cam,inkScale=1,modelScale=1) {
     if (a.rank && !a.human) return;
     if (!a.human && a.ghost>0 && Math.floor(wallTime*15)%2) return;
-    if (a.style==='comic') setInkPitch(a.x,a.y+1.15,a.z,inkScale);
-    drawOutlinedModel(silhouette=>runnerModel(a,cam,silhouette),a.id+1,outlineX,outlineY);
+    if (a.style==='comic') setInkPitch(a.x,a.y+1.15*modelScale,a.z,inkScale*modelScale);
+    drawOutlinedModel(silhouette=>runnerModel(a,cam,silhouette,modelScale),a.id+1,outlineX,outlineY);
   }
   const standingPivot=.23, standingSwayShare=.5;
   const standingSwayHeight=bunTop-costumeDrop-standingPivot;
   const sausageSwayShare=1-standingSwayShare*(sausageTip-costumeDrop-standingPivot)/standingSwayHeight;
-  function standingLeanFrame(x,y,z,c,s,bend) {
+  function standingLeanFrame(x,y,z,c,s,bend,scale) {
     // The top of the shell travels half as far as the original sausage spring.
     // Rotate around the ankles so the shell and arms share the same pose.
     const ux=bend.x*standingSwayShare/standingSwayHeight,uz=bend.z*standingSwayShare/standingSwayHeight;
     const uy=Math.sqrt(1-ux*ux-uz*uz),factor=1/(1+uy);
     const xx=1-ux*ux*factor,xz=-ux*uz*factor,zz=1-uz*uz*factor;
-    const upX=c*ux+s*uz,upZ=c*uz-s*ux;
+    const upX=c*ux+s*uz,upZ=c*uz-s*ux,pivot=standingPivot*scale;
     return new Float32Array([
       c*xx+s*xz,-ux,c*xz-s*xx,0,
       upX,uy,upZ,0,
       c*xz+s*zz,-uz,c*zz-s*xz,0,
-      x-standingPivot*upX,y+standingPivot*(1-uy),z-standingPivot*upZ,1
+      x-pivot*upX,y+pivot*(1-uy),z-pivot*upZ,1
     ]);
   }
-  function runnerModel(a,cam,silhouette) {
+  function runnerModel(a,cam,silhouette,scale=1) {
     const body=a.ragdoll,x=a.x,z=a.z;
     const comic=a.style==='comic',banana=a.style==='banana';
     const crafted=craftedCostumes[a.style];
@@ -8268,10 +8636,10 @@
     const bend=body?.bend ?? (reduced ? restSausage : a.sausage ?? restSausage);
     const speed=Math.min(1,length(a.vx,a.vz)/6);
     const y=a.y+(a.ground && !reduced ? .036*Math.abs(Math.sin(a.step))*speed : 0);
-    const yaw=a.previewYaw ?? (mode==='intro' ? a.human ? -.19 : (a.id%7-3)*.29 : a.face);
+    const yaw=a.previewYaw ?? a.face;
     const c=Math.cos(yaw),s=Math.sin(yaw);
     const sway=bend.x || bend.z;
-    const standingFrame=sway && !body ? standingLeanFrame(x,y,z,c,s,bend) : null;
+    const standingFrame=sway && !body ? standingLeanFrame(x,y,z,c,s,bend,scale) : null;
     const motion=sway ? sausagePose(standingFrame ? {x:bend.x*sausageSwayShare,z:bend.z*sausageSwayShare} : bend) : null;
     const stretch=body ? 1 : a.ground ? 1-a.squash*.10 : 1.043;
     const distance=length(x-cam[0],y-cam[1],z-cam[2]);
@@ -8281,8 +8649,11 @@
       const look=comic && !effect ? finishEffect.paper : effect;
       const innerLine=comic && !silhouette && look===finishEffect.paper && inkEdge;
       if (body) draw(shape,ox,oy-drop,oz,sx,sy,sz,color,0,1,roll,finish,pitch,bend,body.frame,curved ? body.waist : null,look,innerLine);
-      else if (pose) draw(shape,ox,oy*vertical-drop,oz,sx,sy*vertical,sz,color,0,1,roll,finish,pitch,bend,pose,null,look,innerLine);
-      else draw(shape,x+c*ox+s*oz,y+oy*vertical-drop,z-s*ox+c*oz,sx,sy*vertical,sz,color,yaw,1,roll,finish,pitch,bend,null,null,look,innerLine);
+      else {
+        const dx=ox*scale,dy=(oy*vertical-drop)*scale,dz=oz*scale;
+        const wx=pose ? dx : x+c*dx+s*dz,wy=pose ? dy : y+dy,wz=pose ? dz : z-s*dx+c*dz;
+        draw(shape,wx,wy,wz,sx*scale,sy*vertical*scale,sz*scale,color,pose ? 0 : yaw,1,roll,finish,pitch,bend,pose,null,look,innerLine);
+      }
     }
     const legPart=drawPart.bind(null,stretch,0,false,standingFrame);
     const bootPart=drawPart.bind(null,stretch,0,false,a.ground ? null : standingFrame);
@@ -8490,65 +8861,138 @@
   let width=0,height=0,hudFrame=0;
   const skinVP=new Float32Array(16);
   const sceneBuffers=gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT|(hasStencil ? gl.STENCIL_BUFFER_BIT : 0);
-  let thumbnailsReady=false;
+  let renderedThumbnailSize=0;
+  const passCosmeticThumbnails=new Map();
+  function fitSkinThumbnail(source,destination,fill=.94) {
+    const {width:w,height:h}=source;
+    const context=source.getContext('2d');
+    const pixels=context.getImageData(0,0,w,h).data;
+    let left=w,top=h,right=0,bottom=0;
+    for (let y=0;y<h;y++) for (let x=0;x<w;x++) {
+      if (pixels[(y*w+x)*4+3]<24) continue;
+      left=Math.min(left,x); right=Math.max(right,x+1);
+      top=Math.min(top,y); bottom=Math.max(bottom,y+1);
+    }
+    if (right<=left || bottom<=top) return;
+    const itemWidth=right-left,itemHeight=bottom-top;
+    const scale=fill*Math.min(destination.width/itemWidth,destination.height/itemHeight);
+    const ink=destination.getContext('2d'),scaledWidth=itemWidth*scale,scaledHeight=itemHeight*scale;
+    ink.clearRect(0,0,destination.width,destination.height);
+    ink.imageSmoothingQuality='high';
+    ink.drawImage(source,left,top,itemWidth,itemHeight,(destination.width-scaledWidth)/2,
+      (destination.height-scaledHeight)/2,scaledWidth,scaledHeight);
+  }
   function renderSkinThumbnails() {
-    if (thumbnailsReady) return;
-    const first=skinCarousels[0].cards.values().next().value.thumbnail;
-    const w=first.width,h=first.height;
-    if (width<w || height<h) return;
-    gl.enable(gl.SCISSOR_TEST);
-    gl.viewport(0,0,w,h);
-    gl.scissor(0,0,w,h);
-    setRunnerOutline(w,h,1.05);
-    gl.uniform1f(uniform.rainbowPhase,.18);
-    gl.clearColor(.86,.94,.92,1);
-    for (const {key,cards} of skinCarousels) {
-      const faceView=key==='expression';
-      const styleView=key==='style';
-      for (const [id,{thumbnail}] of cards) {
-        const hat=styleView ? (id==='comic' ? 'baseball' : 'none') : faceView ? 'none' : id;
-        const y=mix(sausageTip,headwearHeight(hat),.38)-.068;
-        const eye=styleView ? [.97,1.87,3.88] : faceView ? [0,faceCenter-costumeDrop+.035,1.61] : [.71,y-costumeDrop+.52,2.22];
-        const target=styleView ? [0,1.23,.10] : faceView ? [0,faceCenter-costumeDrop,.43] : [0,y-costumeDrop,sausageCenterZ];
-        const lens=perspective(styleView ? .68 : faceView ? .54 : .53,w/h,.12,16);
-        multiply(lens,view(eye,target),skinVP);
-        setSceneProjection(skinVP,h,lens[5]);
-        gl.uniform3fv(uniform.eye,eye);
-        gl.clear(sceneBuffers);
-        runner({id:0,human:1,...defaultSausagePalette,x:0,y:0,z:0,vx:0,vz:0,step:0,squash:0,ground:true,previewYaw:0,
-          sausage:restSausage,headwear:hat,expression:faceView ? id : defaultExpression,style:styleView ? id : 'none'},eye);
-        thumbnail.getContext('2d').drawImage(canvas,0,height-h,w,h,0,0,w,h);
+    // Sample the actual hat model at up to 512px before fitting it into a card.
+    // Refresh only when a larger window can materially improve an earlier small capture.
+    const size=Math.min(512,width,height);
+    if (size<80 || size<=renderedThumbnailSize || size<512 && size<renderedThumbnailSize*1.45) return;
+    const artwork=document.createElement('canvas');
+    artwork.width=artwork.height=size;
+    artwork.getContext('2d',{willReadFrequently:true});
+    for (const {key,cards} of skinCatalogs) for (const [id,{thumbnail}] of cards) {
+      if (!thumbnail) continue;
+      if (key==='headwear') {
+        renderPassModel(artwork,'hat',id,size,.36,false,false,true);
+        fitSkinThumbnail(artwork,thumbnail);
+      } else {
+        renderPassModel(thumbnail,'style',id,size,.25,true);
       }
     }
-    gl.clearColor(0,0,0,0);
-    thumbnailsReady=true;
+    renderedThumbnailSize=size;
+    syncPassCosmeticThumbnails();
   }
-  function renderSkinPreview(ratio) {
+  function syncPassCosmeticThumbnails() {
+    for (const [reward,preview] of passCosmeticThumbnails) {
+      const key=reward.kind==='hat' ? 'headwear' : 'style';
+      const {thumbnail}=skinCatalogs.find(catalog=>catalog.key===key).cards.get(reward.id);
+      const pen=preview.getContext('2d');
+      pen.clearRect(0,0,preview.width,preview.height);
+      pen.drawImage(thumbnail,0,0,preview.width,preview.height);
+    }
+  }
+  const displayDeck={radius:1.82,w:3.64,d:3.64};
+  const displayDeckSlots=levelBoxParts(Array.from({length:8},(_,i)=>{
+    const angle=(i+.5)*TAU/8;
+    return [-2,-1,0,1,2].map(slot=>{
+      const a=angle+slot*.051;
+      return [1.821*Math.sin(a),-.347,1.821*Math.cos(a),.048,.087,.042,a];
+    });
+  }).flat());
+  const displayDeckBrackets=levelBoxParts(Array.from({length:8},(_,i)=>{
+    const a=i*TAU/8;
+    return [1.64*Math.sin(a),-.608,1.64*Math.cos(a),.28,.257,.29,a];
+  }));
+  const displayDeckInlays=levelBoxParts(Array.from({length:24},(_,i)=>{
+    const a=i*TAU/24;
+    return [1.64*Math.sin(a),.004,1.64*Math.cos(a),i%3 ? .088 : .153,.012,.031,a];
+  }));
+  function drawDisplayPlatform() {
+    // Match the starting deck in Triple Spiral, including its three material colors.
+    const palette=paint[introCourse.rows[0][0].lane];
+    drawLevelDeck(draw,displayDeck,0,...palette,material.grip);
+    draw(displayDeckBrackets,0,0,0,1,1,1,palette[2],0,1,0,material.metalTread);
+    draw(displayDeckSlots,0,0,0,1,1,1,'#344c67',0,1,0,material.frame);
+    draw(deckFineRing,0,.005,0,3.53,1,3.53,CREAM,0,1,0,material.enamel);
+    draw(displayDeckInlays,0,0,0,1,1,1,'#fff0c1',0,1,0,material.enamel);
+    for (let i=0;i<8;i++) {
+      const a=i*TAU/8;
+      draw(roundDeck,1.51*Math.sin(a),.008,1.51*Math.cos(a),.096,.021,.096,palette[0],0,1,0,material.copper);
+    }
+  }
+  const displayRunnerScale=1.5, displayFloatingScale=1.18;
+  const displayStageEye=[0,3.5,20], displayStageVP=new Float32Array(16);
+  const displayStageLens=perspective(.287,1,.12,32);
+  // Shared camera leaves space for the tallest hat while keeping the entire deck in view.
+  multiply(displayStageLens,view(displayStageEye,[0,1.51,0]),displayStageVP);
+
+  function prepareDisplayStage(size) {
+    setSceneProjection(displayStageVP,size,displayStageLens[5]);
+    gl.uniform3fv(uniform.eye,displayStageEye);
+    return {eye:displayStageEye,vp:displayStageVP};
+  }
+  const skinDisplayVP=new Float32Array(16);
+  function renderSkinPreview(ratio,dt) {
     const bounds=$('skin-preview').getBoundingClientRect();
-    const left=Math.round(bounds.left*ratio), bottom=height-Math.round(bounds.bottom*ratio);
-    const w=Math.round(bounds.right*ratio)-left, h=Math.round(bounds.bottom*ratio)-Math.round(bounds.top*ratio);
-    if (w<=0 || h<=0 || bottom>=height || bottom+h<=0) return;
-    gl.viewport(left,bottom,w,h);
-    gl.scissor(left,bottom,w,h);
-    gl.clearColor(.70,.89,.92,1);
-    gl.clear(sceneBuffers);
-    gl.clearColor(0,0,0,0);
-    const eye=[.15,2.62,5.55],target=[0,1.36,.14];
-    const lens=perspective(.615,w/h,.12,32);
-    multiply(lens,view(eye,target),skinVP);
-    setSceneProjection(skinVP,h,lens[5]);
-    gl.uniform3fv(uniform.eye,eye);
-    drawCloud({x:-2.18,y:1.9,z:-2.55,s:1.37});
-    drawCloud({x:1.85,y:.73,z:-2.38,s:1.18});
-    draw(slab,0,-.22,0,2.75,.34,1.98,'#398b91',-.10,1,0,material.frame);
-    draw(slab,0,-.03,0,2.87,.12,2.07,'#83e1c5',-.10,1,0,material.grip);
+    const x=Math.round(bounds.left*ratio),right=Math.round(bounds.right*ratio);
+    const bottom=height-Math.round(bounds.bottom*ratio);
+    const viewportWidth=right-x,viewportHeight=Math.round(bounds.bottom*ratio)-Math.round(bounds.top*ratio);
+    if (viewportWidth<1 || viewportHeight<1) return;
+    gl.viewport(x,bottom,viewportWidth,viewportHeight);
+    gl.scissor(x,bottom,viewportWidth,viewportHeight);
+    gl.clear(gl.DEPTH_BUFFER_BIT | (hasStencil ? gl.STENCIL_BUFFER_BIT : 0));
+
     const playerSkin=skinRunners[skinSlot];
-    draw(disk,0,.035,0,1.31,1,1.0,'#397674',0,.45);
+    const hatView=skinPreviewFocus==='headwear',faceView=skinPreviewFocus==='expression';
+    const focused=hatView || faceView;
+    const aim=faceView ? (faceCenter-costumeDrop)*displayRunnerScale : 1.51;
+    const ease=menuMotion.matches ? 1 : 1-Math.exp(-12*dt);
+    skinPreviewAim=mix(skinPreviewAim,aim,ease);
+    skinPreviewZoom=mix(skinPreviewZoom,focused ? 2 : 1,ease);
+    skinPreviewHatShift=mix(skinPreviewHatShift,hatView ? 1 : 0,ease);
+    const roomy=bounds.width>360 && bounds.height>300;
+    const frameSize=roomy ? Math.min(viewportWidth/.72,viewportHeight*.98) : Math.min(viewportWidth,viewportHeight);
+    const lens=perspective(.287,viewportWidth/viewportHeight,.12,32);
+    const magnification=frameSize/viewportHeight*skinPreviewZoom;
+    lens[0]*=magnification;
+    lens[5]*=magnification;
+    // Anchor the top of the character, independent of the selected hat.
+    const projectTop=y=>(displayStageVP[5]*y+displayStageVP[13])/(displayStageVP[7]*y+displayStageVP[15]);
+    const baseTop=projectTop((sausageTip-costumeDrop)*displayRunnerScale)*frameSize/viewportHeight;
+    const tallest=Math.max(...headwearIds.map(id=>headwearHeight(id)));
+    const tallTop=projectTop((tallest-costumeDrop)*displayRunnerScale)*frameSize/viewportHeight;
+    lens[9]=skinPreviewHatShift*Math.max(baseTop+.20,2*tallTop-.94);
+    const eye=[0,displayStageEye[1]+skinPreviewAim-1.51,displayStageEye[2]];
+    multiply(lens,view(eye,[0,skinPreviewAim,0]),skinDisplayVP);
+    setSceneProjection(skinDisplayVP,viewportHeight,lens[5]);
+    gl.uniform3fv(uniform.eye,eye);
+    drawDisplayPlatform();
+
     const sausage=reduced ? restSausage : {x:.07*Math.sin(wallTime*2.1),z:.03*Math.cos(wallTime*2.1)};
-    const avatar={...playerSkin,x:0,y:.042,z:0,vx:0,vz:0,ground:true,step:0,squash:0,sausage,
+    const avatar={...playerSkin,x:0,y:0,z:0,vx:0,vz:0,ground:true,step:0,squash:0,sausage,
       previewYaw:reduced ? .17 : .12+.66*Math.sin(wallTime*.85)};
-    setRunnerOutline(w,h,ratio);
-    runner(avatar,eye);
+    setRunnerOutline(viewportWidth,viewportHeight,clamp(frameSize*.0038,1.55,3.2));
+    runner(avatar,eye,1,displayRunnerScale);
   }
   function updatePreviewPlatforms(map,time) {
     if (!specialCourses.get(map.theme)?.position) return;
@@ -8592,17 +9036,150 @@
   const menuMotion=matchMedia('(prefers-reduced-motion: reduce)');
   const menuTransition=$('menu-transition'),menuVP=new Float32Array(16);
   let menuStyleIndex=0,menuScene=null,menuFadeElapsed=0;
+  let passBackdrop=null,previewPhysics=null;
 
-  function createMenuScene(map) {
+  function setPassBackdrop(reward) {
+    const map=reward.kind==='map' ? classicStylePreview(reward.id)
+      : reward.kind==='mode' ? (reward.id==='tiles' ? arena : spinnerArena) : null;
+    if (map===passBackdrop?.source || !map && !passBackdrop) return;
+    passBackdrop=map ? createMenuScene(map) : null;
+    clearMenuTransition();
+  }
+
+  function respawnPreviewBot(a,first=false) {
+    const {source,map,focusRow,floors}=previewPhysics;
+    const lane=a.previewSlot;
+    if (source===spinnerArena) {
+      const angle=(lane/3)*TAU+raceTime*.21;
+      const x=8*Math.sin(angle),z=8*Math.cos(angle);
+      spawn(a,true,{x,z,y:spinnerDeck.y});
+      a.ground=a.from=spinnerDeck;
+      const profile=spinnerTemperaments[(a.id-1)%spinnerTemperaments.length];
+      a.speed=profile.speed;
+      a.spinnerAI={profile,heading:a.face,target:null,flank:lane%2 ? -1 : 1,
+        goalX:x,goalZ:z,reconsiderAt:raceTime,jumpCheckAt:raceTime,noticeAt:raceTime,
+        dodgeAt:0,dodgeUntil:0,dodgeReady:0,dodgeX:0,dodgeZ:0};
+    } else if (floors) {
+      const grid=[[-4,-2],[4,-3],[-2,4]][lane];
+      let tile=arenaTileAtCell(floors[0],...grid);
+      if (!solid(tile)) {
+        tile=[...floors[0].tiles.values()].find(p=>p.alpha===1 && length(p.x,p.z)<12);
+      }
+      if (!tile) {
+        for (const floor of floors) for (const p of floor.tiles.values()) p.alpha=1;
+        previewPhysics.fading.clear();
+        tile=arenaTileAtCell(floors[0],...grid);
+      }
+      spawn(a,true,tile);
+      a.tileStyle=['rusher','cautious','steady'][lane];
+      a.speed=5.8-lane*.36;
+    } else {
+      const row=Math.max(0,focusRow-(first ? [2,0,4][lane] : 5-lane));
+      const decks=map.rows[row].filter(p=>p.walkable!==false && solid(p) && p.next.length);
+      const deck=decks[lane%decks.length] ?? map.rows[0][0];
+      spawn(a,true,null,lane);
+      a.x=deck.x+(lane-1)*deck.c*.46;
+      a.z=deck.z+(lane-1)*deck.s*.46;
+      a.y=a.launchY=surfaceHeight(deck,a.x,a.z);
+      a.ground=a.from=deck;
+      a.stage=deck.r;
+      a.lane=lane===1 ? 'mint' : 'plum';
+      a.face=Math.atan2(Math.sin(map.centers[deck.r].heading),-Math.cos(map.centers[deck.r].heading));
+      a.raceAI.style=['rusher','cautious','rusher'][lane];
+    }
+    a.ready=raceTime+(first ? .07+lane*.21 : .19+lane*.15);
+    a.previewStarted=raceTime;
+    a.arenaJumpCheck=raceTime;
+  }
+
+  function advanceMenuBots(scene,dt) {
+    // The race helpers read the current level. Supply the preview's own
+    // course, clock and random stream for this synchronous simulation step.
+    const saved={level,course,rows,centers,lastRow,hazards,raceTime,randomState};
+    previewPhysics=scene;
+    level=scene.source===spinnerArena ? spinnerArena : scene.map;
+    ({course,rows,centers}=scene.map);
+    lastRow=rows ? rows.length-1 : 0;
+    hazards=scene.hazards;
+    raceTime=scene.time;
+    randomState=scene.randomState;
+    try {
+      if (!scene.started) {
+        scene.runners.forEach(a=>respawnPreviewBot(a,true));
+        scene.started=true;
+      }
+      scene.accumulator+=dt;
+      while (scene.accumulator>=STEP) {
+        scene.accumulator-=STEP;
+        raceTime+=STEP;
+        if (!scene.floors && scene.source!==spinnerArena) updateCourse(STEP);
+        for (const a of scene.runners) {
+          if (scene.source===spinnerArena) {
+            a.knock=Math.max(0,a.knock-STEP);
+            a.squash=Math.max(0,a.squash-STEP*4.7);
+            advanceSpinnerRunner(a,STEP);
+            hitSpinner(a);
+          } else if (scene.floors) {
+            a.squash=Math.max(0,a.squash-STEP*4.7);
+            if (a.ground && !solid(a.ground)) { a.ground=null; a.launchY=a.y; }
+            arenaBotControl(a,STEP,scene.floors);
+            advanceArenaRunner(a,STEP,scene.floors);
+            if (a.ground) scene.fading.add(a.ground);
+          } else {
+            if (a.ground && (!solid(a.ground) || !onTop(a.ground,a.x,a.z,.13))) leavePlatform(a);
+            if (a.ragdoll) {
+              const contact=ragdollSupport(a);
+              if (contact && raceTime>=a.ragdoll.botJumpAt) recoverBody(a,contact);
+            } else botControl(a,STEP);
+            advanceActor(a,STEP);
+          }
+          const arenaFall=(scene.floors || scene.source===spinnerArena) && a.y<arenaFallBoundary;
+          const passedView=rows && a.stage>scene.focusRow+4 && raceTime-a.previewStarted>2;
+          if (arenaFall || passedView || raceTime-a.previewStarted>19+a.previewSlot*3) respawnPreviewBot(a);
+          if (!a.ragdoll) updateCostumeMotion(a,STEP);
+        }
+        for (const tile of scene.fading) {
+          tile.alpha=Math.max(0,tile.alpha-STEP/arenaFadeSeconds);
+          if (!tile.alpha) scene.fading.delete(tile);
+        }
+      }
+      scene.time=raceTime;
+      scene.randomState=randomState;
+    } finally {
+      ({level,course,rows,centers,lastRow,hazards,raceTime,randomState}=saved);
+      previewPhysics=null;
+    }
+  }
+
+  function createMenuScene(source) {
+    const map=structuredClone(source);
+    const runners=[2,8,14].map((index,previewSlot)=>({...bots[index],previewSlot}));
+    const scene={source,map,runners,elapsed:0,time:0,accumulator:0,randomState:734057,
+      hazards:map.course.filter(p=>trapKinds.has(p.kind) || p.stormVent!==undefined),fading:new Set()};
+    if (source===arena) {
+      scene.floors=arenaFloors.map(floor=>({...floor,tiles:new Map([...floor.tiles].map(([key,tile])=>[key,{...tile,alpha:1}]))}));
+      map.course=scene.floors.flatMap(floor=>[...floor.tiles.values()]);
+      scene.anchor=scene.portraitAnchor=[0,arenaFloors[0].y-4,0];
+      scene.yaw=.17;
+      return scene;
+    }
+    if (source===spinnerArena) {
+      // Spinner physics and rendering share the static deck shape.
+      map.course=source.course;
+      scene.anchor=scene.portraitAnchor=[0,0,0];
+      scene.yaw=.26;
+      return scene;
+    }
     const fork=map.forks[0];
     const middle=fork ? Math.floor((fork.start+fork.end)/2) : Math.floor(map.rows.length/2);
     const slide=map.slides[0];
-    const row=slide?.r ?? map.previewRow ?? middle;
-    const heading=map.centers[row].heading;
-    const anchor=slide ? slidePose(slide,.48) : [map.centers[row].x,map.rows[row][0].y+.4,map.centers[row].z];
-    const stands=slide ? [slide,slide.slideTo] : [map.rows[row-1][0],map.rows[row].at(-1)];
-    const foreground=stands[1],portraitAnchor=slide ? anchor : [foreground.x,foreground.y+.5,foreground.z];
-    return {map,anchor,portraitAnchor,yaw:heading,stands,elapsed:0};
+    const row=clamp(slide?.r ?? map.previewRow ?? middle,1,map.rows.length-2);
+    scene.focusRow=row;
+    scene.yaw=map.centers[row].heading;
+    scene.anchor=slide ? slidePose(slide,.48) : [map.centers[row].x,map.rows[row][0].y+.4,map.centers[row].z];
+    const foreground=map.rows[row].at(-1);
+    scene.portraitAnchor=slide ? scene.anchor : [foreground.x,foreground.y+.5,foreground.z];
+    return scene;
   }
   function updateMenuSceneLabel() {
     const label=$('menu-scene');
@@ -8635,23 +9212,26 @@
       menuScene=createMenuScene(introCourse);
       updateMenuSceneLabel();
     }
-    const {map,yaw,stands}=menuScene;
+    const editing=passIsOpen() || skinOpen || !$('level-screen').hidden;
+    const scene=passIsOpen() && passBackdrop ? passBackdrop : menuScene;
+    const {map,yaw}=scene;
+    $('world-sky').classList.remove('duo');
     if ($('world-sky').dataset.course!==(map.theme ?? '')) setCourseAtmosphere(map);
     const portrait=w<=635 && (h>=w || h>460);
-    const anchor=portrait ? menuScene.portraitAnchor : menuScene.anchor;
-    const moving=!menuMotion.matches && !settingsDialog.open;
-    if (moving) menuScene.elapsed+=dt;
+    const anchor=portrait ? scene.portraitAnchor : scene.anchor;
+    const moving=!menuMotion.matches;
+    if (moving) scene.elapsed+=dt;
     else if (menuMotion.matches) clearMenuTransition();
-    const time=menuScene.elapsed,progress=clamp(time/menuSceneDuration,0,1);
-    updatePreviewPlatforms(map,time);
+    if (moving || !scene.started) advanceMenuBots(scene,moving ? dt : 0);
+    const time=scene.time,progress=clamp(scene.elapsed/menuSceneDuration,0,1);
     const angle=yaw-1.0+progress*.27;
-    const radius=portrait ? 45 : 38;
+    const radius=scene.source===arena ? 54 : portrait ? 45 : 38;
     const [x,y,z]=anchor;
     const eye=[x-Math.sin(angle)*radius,y+23+progress*2,z+Math.cos(angle)*radius];
     const lens=perspective(portrait ? 1.06 : .94,w/h,.12,160);
     // Place the subject in the portion of the world that the menu leaves open.
-    lens[8]=portrait ? 0 : -.34;
-    lens[9]=portrait ? -.34 : -.08;
+    lens[8]=editing || portrait ? 0 : -.34;
+    lens[9]=editing ? .20 : portrait ? -.34 : -.08;
     multiply(lens,view(eye,anchor),menuVP);
     gl.viewport(0,0,width,height);
     gl.scissor(0,0,width,height);
@@ -8669,18 +9249,20 @@
       if (inView(cloud.x,cloud.y,cloud.z,cloud.s*1.53)) drawCloud(cloud);
     }
     for (const p of map.course) {
-      if (!inView(p.x,p.y+1,p.z,p.deckRadius+2)) continue;
+      if (!inView(p.x,p.y+1,p.z,(p.deckRadius ?? p.w*.72)+2)) continue;
+      if (scene.floors) {
+        if (p.alpha>0 && (p.floor===0 || p.floor===1 && length(p.x,p.z)<21)) drawArenaTile(p);
+        continue;
+      }
       drawPlatform(p,time);
       if (hasFixture(p)) drawFixture(p,time);
     }
-    for (const p of map.slides) {
+    for (const p of map.slides ?? []) {
       if (inView(...slidePose(p,.5),13)) drawCourseSlide(p);
     }
-    for (const [index,p] of stands.entries()) {
-      const model=index ? bots[6] : player;
-      const facing=Math.atan2(eye[0]-p.x,eye[2]-p.z)+(index ? -.24 : .24);
-      runner({...model,rank:0,ragdoll:null,ghost:0,x:p.x,y:p.y,z:p.z,ground:p,
-        vx:0,vz:0,step:0,squash:0,sausage:restSausage,previewYaw:facing},eye);
+    if (scene.source===spinnerArena) drawSpinnerBar(time);
+    for (const a of scene.runners) {
+      if (inView(a.x,a.y+1,a.z,2.6)) runner(a,eye);
     }
     if (!moving) return;
     if (!menuTransition.hidden) {
@@ -8689,7 +9271,7 @@
       if (t===1) clearMenuTransition();
       else menuTransition.style.opacity=String(1-t*t*(3-2*t));
     }
-    if (menuScene.elapsed>=menuSceneDuration) advanceMenuScene();
+    if (menuScene.elapsed>=menuSceneDuration && !editing) advanceMenuScene();
   }
 
   let dynamicShadowSurface;
@@ -8840,17 +9422,19 @@
       clearMenuTransition();
       width=canvas.width=nextWidth; height=canvas.height=nextHeight;
     }
-    if (skinOpen) renderSkinThumbnails();
+    if (skinOpen || passIsOpen()) renderSkinThumbnails();
     if (pendingPreviews.size) renderLevelPreviews();
     renderPassRewardVisuals();
     gl.uniform1f(uniform.rainbowPhase,reduced ? .18 : (wallTime*.31)%1);
     gl.disable(gl.SCISSOR_TEST);
     gl.clear(sceneBuffers);
     gl.enable(gl.SCISSOR_TEST);
-    if (skinOpen) {
-      renderSkinPreview(ratio);
+    if (skinOpen && !passIsOpen()) {
+      renderMenuScene(dt,w,h,ratio);
+      renderSkinPreview(ratio,dt);
       return;
     }
+    if (passIsOpen()) { renderMenuScene(dt,w,h,ratio); return; }
     if (mode==='intro') {
       renderMenuScene(dt,w,h,ratio);
       return;
@@ -9935,7 +10519,7 @@
     requestAnimationFrame(frame);
   }
   let passReturnScreen,passReturnFocus;
-  let passClaiming=false,passFrame=0;
+  let passClaiming=false,passFrame=0,passSelected=null;
   const passCardNodes=new Map(),animatedPassGains=new WeakSet();
   const passNumber=value=>value.toLocaleString(language==='en' ? 'en' : 'ru');
 
@@ -9950,7 +10534,19 @@
 
   function passIsOpen() { return !$('pass-screen').hidden; }
 
+  function updatePassBadges() {
+    const count=passRewards.filter(reward=>passCanReach(reward) && !passHasReward(reward)).length;
+    for (const id of ['pass-open','result-pass']) {
+      const button=$(id),badge=button.querySelector('.pass-badge');
+      badge.hidden=count===0;
+      badge.textContent=count ? passNumber(count) : '';
+      if (count) button.setAttribute('aria-label',tr(`Пропуск: наград к получению — ${count}`,`Pass: ${count} unclaimed rewards`));
+      else button.removeAttribute('aria-label');
+    }
+  }
+
   function updatePassWallet(show=true) {
+    updatePassBadges();
     const value=passBalance();
     $('pass-wallet').hidden=!show;
     $('pass-wallet-count').textContent=passNumber(value);
@@ -9967,6 +10563,8 @@
     $('pass-screen').hidden=false;
     updatePassWallet();
     renderPassCards(gained,target);
+    const next=passRewards.findIndex(reward=>reward.xp>passProfile.xp);
+    selectPassReward(target ?? (next<0 ? passRewards.at(-1) : passRewards[Math.max(0,next-1)]));
     (target ? $('pass-scroll') : $('pass-close')).focus({preventScroll:true});
   }
 
@@ -9974,6 +10572,11 @@
     if (!passIsOpen() || passClaiming) return;
     stopPassProgress();
     $('pass-screen').hidden=true;
+    passBackdrop=null;
+    if (mode!=='intro' && !skinOpen) {
+      setCourseAtmosphere(level);
+      $('world-sky').classList.toggle('duo',split);
+    }
     if (passReturnScreen.id==='level-screen') {
       const list=$('level-list'),scrollTop=list.scrollTop;
       const index=[...list.children].indexOf(passReturnFocus);
@@ -10000,6 +10603,12 @@
       decoratePassDog(art);
     } else if (kind==='face') {
       art.textContent=expressions[id].name;
+    } else if (kind==='hat' || kind==='style') {
+      const thumbnail=document.createElement('canvas');
+      thumbnail.width=thumbnail.height=cosmeticThumbnailSize;
+      if (kind==='hat') thumbnail.className='reward-hat-art';
+      art.append(thumbnail);
+      passCosmeticThumbnails.set(reward,thumbnail);
     } else {
       const preview=document.createElement('img');
       preview.alt='';
@@ -10014,9 +10623,9 @@
 
   function initializePass() {
     for (const {kind,id} of passRewards) {
-      if (kind==='dogs' || kind==='face') continue;
+      if (kind!=='map' && kind!=='mode') continue;
       const preview=new Image();
-      preview.src=passImagePath(kind==='map' || kind==='mode' ? id : `${kind}-${id}`);
+      preview.src=passImagePath(id);
       preview.decode().catch(()=>{});
     }
     decoratePassDog($('pass-wallet').querySelector('.pass-wallet-art'));
@@ -10031,7 +10640,7 @@
         event.preventDefault();
         event.stopPropagation();
         passClose();
-      } else if (event.key==='ArrowLeft' || event.key==='ArrowRight') {
+      } else if (event.target!==$('pass-scrubber') && (event.key==='ArrowLeft' || event.key==='ArrowRight')) {
         event.preventDefault();
         movePass(event.key==='ArrowLeft' ? -1 : 1);
       }
@@ -10043,6 +10652,10 @@
       stopPassProgress();
       scroll.scrollLeft+=event.deltaY*scale;
     },{passive:false});
+    $('pass-scrubber').addEventListener('input',event=>{
+      stopPassProgress();
+      scroll.scrollLeft=Number(event.target.value)/1000*Math.max(0,scroll.scrollWidth-scroll.clientWidth);
+    });
     scroll.addEventListener('pointerdown',stopPassProgress);
     scroll.addEventListener('scroll',updatePassArrows,{passive:true});
     window.addEventListener('resize',()=>{
@@ -10060,13 +10673,18 @@
 
   function updatePassArrows() {
     const scroll=$('pass-scroll');
+    const last=Math.max(0,scroll.scrollWidth-scroll.clientWidth);
     $('pass-prev').disabled=scroll.scrollLeft<=1;
-    $('pass-next').disabled=scroll.scrollLeft+scroll.clientWidth>=scroll.scrollWidth-1;
+    $('pass-next').disabled=scroll.scrollLeft>=last-1;
+    const scrubber=$('pass-scrubber');
+    scrubber.disabled=last<=1;
+    scrubber.value=last ? Math.round(1000*scroll.scrollLeft/last) : 0;
   }
 
   function renderPassCards(gained,target) {
     const list=$('pass-cards'),bundle=document.createDocumentFragment();
     passCardNodes.clear();
+    passCosmeticThumbnails.clear();
     for (const reward of passRewards) {
       const {xp,kind}=reward;
       const li=document.createElement('li'),threshold=document.createElement('span'),node=document.createElement('span');
@@ -10085,7 +10703,7 @@
       label.textContent=passRewardName(reward);
       state.className='pass-item-state';
       card.type='button';
-      card.onclick=()=>collectPassReward(reward);
+      card.onclick=()=>selectPassReward(reward);
       card.append(art,label,state);
       li.append(threshold,node,card);
       bundle.append(li);
@@ -10093,6 +10711,7 @@
       passCardArt(art,reward);
     }
     list.replaceChildren(bundle);
+    if (renderedThumbnailSize) syncPassCosmeticThumbnails();
     measurePassRail();
     const actual=passProfile.xp;
     const animate=gained?.after===actual && gained.before<actual && !menuMotion.matches && !animatedPassGains.has(gained);
@@ -10136,19 +10755,20 @@
 
   function setPassProgress(xp) {
     const value=Math.floor(xp),label=tr('опыта','XP');
-    $('pass-xp').textContent=passProfile.allClaimable ? tr('Вся лента доступна','Full pass available')
-      : `${passNumber(value)} / ${passNumber(passMaxXP)} ${label}`;
-    $('pass-fill').style.transform=`scaleX(${passProfile.allClaimable ? 1 : passProgressIndex(xp)/(passRewards.length-1)})`;
+    const meter=`${passNumber(value)} / ${passNumber(passMaxXP)} ${label}`;
+    $('pass-xp').textContent=passProfile.allClaimable ? `${meter} · ${tr('Вся лента доступна','Full pass available')}` : meter;
+    $('pass-fill').style.transform=`scaleX(${passProgressIndex(xp)/(passRewards.length-1)})`;
     for (const [reward,{li,card,state}] of passCardNodes) {
       const reached=passCanReach(reward,xp),canClaim=reached && !passHasReward(reward,xp);
       const status=reached ? canClaim ? 'ready' : 'collected' : 'locked';
-      card.disabled=!canClaim || passClaiming;
+      const label=reached ? canClaim ? tr('Забрать','Claim') : tr('Получено','Claimed') : tr('Закрыто','Locked');
+      card.disabled=passClaiming;
+      card.setAttribute('aria-label',`${passRewardName(reward)} — ${label}`);
+      card.setAttribute('aria-pressed',String(reward===passSelected));
       if (li.dataset.state===status) continue;
       li.dataset.reached=String(reached);
       li.dataset.state=status;
-      state.textContent=reached
-        ? canClaim ? tr('Забрать','Claim') : tr('Получено','Claimed')
-        : tr('Закрыто','Locked');
+      state.textContent=label;
     }
   }
 
@@ -10166,6 +10786,42 @@
       passFrame=t<1 ? requestAnimationFrame(tick) : 0;
     }
     passFrame=requestAnimationFrame(tick);
+  }
+
+  function selectPassReward(reward) {
+    if (!reward) return;
+    passSelected=reward;
+    for (const [item,{li,card}] of passCardNodes) {
+      li.toggleAttribute('data-selected',item===reward);
+      card.setAttribute('aria-pressed',String(item===reward));
+    }
+    $('pass-selected-name').textContent=passRewardName(reward);
+    const kinds={dogs:tr('Валюта','Currency'),hat:tr('Головной убор','Hat'),face:tr('Лицо','Face'),style:tr('Стиль','Style'),map:tr('Карта','Map'),mode:tr('Режим','Mode')};
+    $('pass-selected-kind').textContent=kinds[reward.kind];
+    $('pass-count').textContent=tr(`Открыто наград: ${passRewards.filter(r=>passHasReward(r)).length}`,`Rewards unlocked: ${passRewards.filter(r=>passHasReward(r)).length}`);
+    setPassBackdrop(reward);
+    if (reward.kind==='map' || reward.kind==='mode') preparePassMap(reward.id);
+    updatePassAction(reward);
+  }
+
+  function updatePassAction(reward) {
+    const action=$('pass-action'),owned=passHasReward(reward);
+    const claim=!owned && passCanReach(reward);
+    const key={hat:'headwear',face:'expression',style:'style'}[reward.kind];
+    const slot=passReturnScreen.id==='skin-screen' ? skinSlot : 0;
+    const equipped=owned && key && skins[slot][key]===reward.id;
+    action.hidden=!claim && !(key && owned);
+    action.disabled=passClaiming || Boolean(equipped);
+    action.textContent=claim ? tr('Забрать','Claim') : equipped ? tr('Надето','Equipped') : tr('Надеть','Equip');
+    action.onclick=()=>{
+      if (claim) collectPassReward(reward);
+      else if (owned && key && !equipped) {
+        skins[slot][key]=reward.id;
+        applySkin(slot);
+        saveSkins();
+      }
+      if (passSelected===reward) selectPassReward(reward);
+    };
   }
 
   function collectPassReward(reward) {
@@ -10206,17 +10862,19 @@
       passClaiming=false;
       updatePassWallet();
       setPassProgress(passProfile.xp);
+      if (passSelected===reward) selectPassReward(reward);
       $('pass-scroll').focus({preventScroll:true});
     }
   }
   const passRewardDialog=$('pass-reward');
   const passRewardModel=$('pass-reward-model');
-  const passRewardMap=$('pass-reward-map');
   const passRewardCamera=new Float32Array(16);
   // Static previews are rendered from the same models as the game and bundled locally.
-  const passImagePath=id=>`assets/pass/${id}.webp`;
-  const passDogArt="data:image/png;base64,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";
-  let passDogModel,passRewardPresentation,passDogFlightOrigin;
+  // Data URLs keep the same captures usable by images and WebGL on local file:// builds.
+  const worldPhotos=window.runHotDogWorldPhotos ?? {};
+  const passImagePath=id=>worldPhotos[id] ?? `assets/pass/${id}.webp`;
+  let passDogModel,passDogArt,passRewardPresentation,passDogFlightOrigin;
+  const passMapArt=new Map();
 
   function buildPassDog() {
     const rollHalf=1.025,sausageHalf=1.075*1.2*.9;
@@ -10296,7 +10954,28 @@
       });
     }
 
-    return [
+    // Ink ribbons follow a single visible side of the curved surfaces. Pinch their
+    // ends and build pressure through the middle, as on the comic costume's seams.
+    const ink=[];
+    appendSurface(ink,3,44,(u,t)=>{
+      const height=mix(.21,.80,t);
+      const pressure=Math.pow(Math.sin(t*Math.PI),.84)*(.63+.37*Math.sin(t*2.7));
+      const section=11.83+.73*(t-.5)**2+(u-.5)*.64*pressure;
+      const point=rollPoint(section,height);
+      const along=difference(rollPoint(section,height+.001),rollPoint(section,height-.001));
+      const across=difference(rollPoint(section+.001,height),rollPoint(section-.001,height));
+      const normal=unit(cross(along,across));
+      return point.map((v,i)=>v+.009*normal[i]);
+    },true);
+    appendSurface(ink,3,68,(u,t)=>{
+      const v=mix(.32,.80,t),y=mix(-.882,.909,v);
+      const pressure=Math.pow(Math.sin(t*Math.PI),.76);
+      const angle=sauceAngle(v)+(u-.5)*.23*pressure;
+      const [x,,z]=sausage(angle,y);
+      return [x+.023*Math.sin(angle),y,z+.023*Math.cos(angle)];
+    });
+
+    const pieces=[
       [breadSurface(.16,12.8),'#d68a47',material.crust],
       [breadSurface(12.8,14.25),'#ecad68',material.crust],
       [breadSurface(14.25,21.65),'#ffe0a6',material.bunCrumb],
@@ -10306,6 +10985,7 @@
       [mesh(sesame[0]),'#ffe3a0',material.crumb,true],
       [mesh(sesame[1]),'#f5c77d',material.crumb,true]
     ];
+    return {pieces,ink:mesh(ink)};
   }
 
   function passModelPose(yaw,tilt,center) {
@@ -10318,58 +10998,302 @@
     ]);
   }
 
-  const passDogRestPose=passModelPose(-Math.PI/4,-Math.PI*.38,0);
-
-  function passDogPose(spin) {
-    const c=Math.cos(spin),s=Math.sin(spin);
-    const horizontalSpin=[1,0,0,0, 0,c,s,0, 0,-s,c,0, 0,0,0,1];
+  function passDogPose(spin,tilt=-Math.PI/4) {
     const pose=new Float32Array(16);
-    multiply(horizontalSpin,passDogRestPose,pose);
+    // Tilt the model first, then turn the whole tilted pose around the scene's upright axis.
+    multiply(passModelPose(spin,0,0),passModelPose(-.32,tilt,0),pose);
     return pose;
   }
 
-  function renderPassModel(output,kind,id,size,angle,portrait=false) {
+  function drawPassDog(pose,silhouette=false,comicMask=false) {
+    passDogModel ??=buildPassDog();
+    for (const [shape,color,finish,detail] of passDogModel.pieces) {
+      if ((silhouette || comicMask) && detail) continue;
+      draw(shape,0,0,0,1,1,1,comicMask ? WHITE : color,0,1,0,finish,0,null,pose,null,comicMask ? finishEffect.patternPaper : 0);
+    }
+    if (comicMask) draw(passDogModel.ink,0,0,0,1,1,1,'#000000',0,1,0,material.plain,0,null,pose,null,finishEffect.ink);
+  }
+
+  function setPassRewardView(eye,target,size,fov) {
+    const lens=perspective(fov,1,.12,32);
+    multiply(lens,view(eye,target),passRewardCamera);
+    setSceneProjection(passRewardCamera,size,lens[5]);
+    gl.uniform3fv(uniform.eye,eye);
+  }
+
+  function preparePassRewardSurface(size) {
     gl.enable(gl.SCISSOR_TEST);
     gl.viewport(0,0,size,size);
     gl.scissor(0,0,size,size);
     gl.clear(sceneBuffers);
-    const dog=kind==='dogs',style=kind==='style';
-    const eye=dog ? [0,0,4.65] : style
-      ? portrait ? [.10,1.65,3.65] : [.24,1.69,4.65]
-      : [.08,.38,2.45];
-    const target=style ? [0,portrait ? 1.62 : 1.30,.08] : [0,0,0];
-    const lens=perspective(style ? .62 : .66,1,.12,16);
-    multiply(lens,view(eye,target),passRewardCamera);
-    setSceneProjection(passRewardCamera,size,lens[5]);
-    gl.uniform3fv(uniform.eye,eye);
-    const outline=clamp(size*.0038,1.55,3.2);
-    if (style) {
-      gl.uniform1f(uniform.rainbowPhase,(.18+angle/TAU+1)%1);
-      setRunnerOutline(size,size,outline);
-      const avatar={id:0,human:1,...defaultSausagePalette,x:0,y:0,z:0,vx:0,vz:0,step:0,squash:0,ground:true,
-        previewYaw:angle,sausage:restSausage,headwear:'none',expression:'grin',style:id};
-      runner(avatar,eye);
-    } else {
-      const pose=dog ? passDogPose(angle) : passModelPose(angle,-.18,headwear[id].top*.35);
-      function drawRewardGeometry(silhouette) {
-        if (dog) {
-          passDogModel ??=buildPassDog();
-          for (const [shape,color,finish,detail] of passDogModel) {
-            if (silhouette && detail) continue;
-            draw(shape,0,0,0,1,1,1,color,0,1,0,finish,0,null,pose);
-          }
-        } else {
-          headwear[id].draw((x,y,z,sx,sy,sz,color,shape=ball,roll=0,finish=material.plain)=>{
-            draw(shape,x,y,z,sx,sy,sz,color,0,1,roll,finish,0,null,pose);
-          },ball,defaultSausagePalette,true);
-        }
-      }
-      const expansion=2*outline/size;
-      drawOutlinedModel(drawRewardGeometry,1,expansion,expansion);
-    }
+  }
+
+  function copyPassRewardSurface(output,size) {
     const pen=output.getContext('2d');
     pen.clearRect(0,0,output.width,output.height);
     pen.drawImage(canvas,0,height-size,size,size,0,0,output.width,output.height);
+  }
+
+  function writePassDogPattern(source) {
+    const size=source.width,pen=source.getContext('2d');
+    const {data:mask}=pen.getImageData(0,0,size,size);
+    const pattern=pen.createImageData(size,size);
+    // Expand the outside of the projected silhouette, a little more on its
+    // lower-right edge to emulate pen pressure. The white mask stays clear.
+    const radius=size*.019;
+    const taps=Array.from({length:20},(_,i)=>{
+      const theta=i*TAU/20,c=Math.cos(theta),s=Math.sin(theta);
+      const reach=radius*(1-.24*c-.17*s);
+      return [Math.round(c*reach),Math.round(s*reach)];
+    });
+    const margin=Math.ceil(radius*1.5)+1;
+    for (let y=margin;y<size-margin;y++) for (let x=margin;x<size-margin;x++) {
+      const i=(y*size+x)*4,alpha=mask[i+3];
+      let outer=0;
+      if (alpha<255) {
+        for (const [dx,dy] of taps) outer=Math.max(outer,mask[i+(dy*size+dx)*4+3]);
+      }
+      const outside=outer*(255-alpha)/255;
+      const inside=alpha*(255-mask[i])/255;
+      pattern.data[i+3]=Math.round(.33*Math.max(outside,inside));
+    }
+    pen.putImageData(pattern,0,0);
+    document.documentElement.style.setProperty('--pass-dog-pattern',`url("${source.toDataURL()}")`);
+  }
+
+  function buildPassDogArt() {
+    const size=Math.min(320,width,height);
+    if (size<80 || passDogArt) return;
+    const source=document.createElement('canvas');
+    source.width=source.height=size;
+    source.getContext('2d',{willReadFrequently:true});
+    const icon=document.createElement('canvas');
+    icon.width=icon.height=size;
+
+    // The coin icons and the pattern share the exact same projection and pose.
+    const pose=passDogPose(0,-Math.PI*2/9);
+    preparePassRewardSurface(size);
+    setPassRewardView([0,.12,4.08],[0,0,0],size,.66);
+    drawPassDog(pose);
+    copyPassRewardSurface(source,size);
+    fitSkinThumbnail(source,icon,.94);
+    passDogArt=icon.toDataURL();
+    for (const image of document.querySelectorAll('.pass-dog-icon')) image.src=passDogArt;
+
+    gl.clear(sceneBuffers);
+    gl.uniform1f(uniform.inkPitch,size/17);
+    drawPassDog(pose,false,true);
+    copyPassRewardSurface(source,size);
+    writePassDogPattern(source);
+  }
+
+  function preparePassMap(id) {
+    const existing=passMapArt.get(id);
+    if (existing) {
+      if (existing.preview && !existing.texture && !levelPreviews.has(existing.map)) pendingPreviews.set(existing.preview,existing.map);
+      return;
+    }
+    if (worldPhotos[id]) {
+      const picture=new Image();
+      passMapArt.set(id,{picture,texture:null});
+      picture.onerror=()=>{
+        passMapArt.delete(id);
+        preparePassMapFallback(id);
+      };
+      picture.src=worldPhotos[id];
+      return;
+    }
+    preparePassMapFallback(id);
+  }
+
+  function preparePassMapFallback(id) {
+    const map=id==='tiles' ? arena : id==='spinner' ? spinnerArena : classicStylePreview(id);
+    const preview=levelPreviews.get(map) ?? document.createElement('canvas');
+    if (!levelPreviews.has(map)) {
+      preview.width=preview.height=384;
+      pendingPreviews.set(preview,map);
+    }
+    passMapArt.set(id,{preview,map,texture:null});
+  }
+
+  function paintPassMapSky(pen,id,size) {
+    const probe=document.createElement('span');
+    probe.className='course-sky';
+    probe.dataset.course=id;
+    probe.hidden=true;
+    document.body.append(probe);
+    const sky=getComputedStyle(probe).getPropertyValue('--sky');
+    probe.remove();
+    // Share the sky colors and position of the sun, moon and stars with the course CSS.
+    const layers=[...sky.matchAll(/(radial|linear)-gradient\(([^)]+)\)/g)].reverse();
+    for (const [_,type,values] of layers) {
+      const stops=[...values.matchAll(/(#[0-9a-f]+|transparent)((?:\s+\d+(?:\.\d+)?(?:%|px)?)*)/gi)];
+      if (type==='linear') {
+        const gradient=pen.createLinearGradient(0,0,0,size);
+        for (const [i,[,color,at]] of stops.entries()) {
+          gradient.addColorStop(at ? parseFloat(at)/100 : i/(stops.length-1),color);
+        }
+        pen.fillStyle=gradient;
+        pen.fillRect(0,0,size,size);
+      } else {
+        const center=values.match(/at (\d+)% (\d+)%/);
+        if (!center || !stops.length) continue;
+        const x=+center[1]*size/100,y=+center[2]*size/100;
+        const stopScale=at=>at.endsWith('px') ? parseFloat(at)*size/384 : parseFloat(at)*size/100;
+        const radius=stopScale(stops.at(-1)[2]);
+        if (!(radius>0)) continue;
+        const gradient=pen.createRadialGradient(x,y,0,x,y,radius);
+        for (const [,color,offsets] of stops) {
+          for (const offset of offsets.trim().split(/\s+/)) {
+            gradient.addColorStop(offset ? clamp(stopScale(offset)/radius,0,1) : 0,color);
+          }
+        }
+        pen.fillStyle=gradient;
+        pen.fillRect(x-radius,y-radius,radius*2,radius*2);
+      }
+    }
+  }
+
+  function passMapTexture(id) {
+    preparePassMap(id);
+    const art=passMapArt.get(id);
+    if (art.texture || pendingPreviews.has(art.preview)) return art.texture;
+    if (art.picture) {
+      if (art.picture.complete && art.picture.naturalWidth) art.texture=uploadPassCardTexture(art.picture);
+      return art.texture;
+    }
+    const image=document.createElement('canvas');
+    const size=image.width=image.height=384,pen=image.getContext('2d');
+    paintPassMapSky(pen,id,size);
+    pen.drawImage(art.preview,0,0,size,size);
+    art.texture=uploadPassCardTexture(image);
+    return art.texture;
+  }
+
+  function uploadPassCardTexture(image) {
+    gl.activeTexture(gl.TEXTURE2);
+    const texture=gl.createTexture();
+    gl.bindTexture(gl.TEXTURE_2D,texture);
+    gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,image);
+    gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);
+    gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);
+    gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);
+    gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);
+    gl.activeTexture(gl.TEXTURE0);
+    return texture;
+  }
+
+  function passCardRing(w,h,r,z) {
+    const corners=[[1,1],[-1,1],[-1,-1],[1,-1]];
+    return corners.flatMap(([x,y],corner)=>Array.from({length:7},(_,segment)=>{
+      const angle=(corner+segment/6)*Math.PI/2;
+      return [x*(w/2-r)+r*Math.cos(angle),y*(h/2-r)+r*Math.sin(angle),z];
+    }));
+  }
+
+  function buildPassCard() {
+    const vertices=[],art=[];
+    function triangle(to,a,b,c,n) {
+      to.push(...a,...n,...b,...n,...c,...n);
+    }
+    const layers=[
+      passCardRing(2.16,1.91,.15,.105),
+      passCardRing(2.28,2.03,.18,.052),
+      passCardRing(2.28,2.03,.18,-.052),
+      passCardRing(2.16,1.91,.15,-.105)
+    ];
+    for (let k=0;k<layers.length-1;k++) {
+      const [front,back]=[layers[k],layers[k+1]];
+      for (let i=0;i<front.length;i++) {
+        const j=(i+1)%front.length;
+        const n=unit(cross(difference(back[i],front[i]),difference(back[j],front[i])));
+        triangle(vertices,front[i],back[i],back[j],n);
+        triangle(vertices,front[i],back[j],front[j],n);
+      }
+    }
+    const back=layers.at(-1);
+    for (let i=0;i<back.length;i++) {
+      triangle(vertices,[0,0,-.105],back[(i+1)%back.length],back[i],[0,0,-1]);
+    }
+    const front=layers[0],face=passCardRing(...passCardFaceSize,.133,.109);
+    for (let i=0;i<front.length;i++) {
+      const j=(i+1)%front.length;
+      triangle(vertices,[0,0,.105],front[i],front[j],[0,0,1]);
+      triangle(art,[0,0,.109],face[i],face[j],[0,0,1]);
+    }
+    return {shell:mesh(vertices),face:mesh(art)};
+  }
+
+  let passCardModel;
+  function placePassReward(pose,lift,scale=1) {
+    // Match the apparent size of hovering rewards under the shared display camera.
+    for (let col=0;col<12;col+=4) {
+      pose[col]*=scale;
+      pose[col+1]*=scale;
+      pose[col+2]*=scale;
+    }
+    pose[13]=lift*scale;
+  }
+
+  function drawPassMap(id,angle,lift,scale) {
+    const yaw=.34*Math.sin(angle),tilt=-.065+.035*Math.cos(angle);
+    const pose=passModelPose(yaw,tilt,0);
+    placePassReward(pose,lift,scale);
+    drawWorldCard(id,pose,.76+1.62*yaw);
+  }
+
+  function drawWorldCard(id,pose,shine) {
+    passCardModel ??=buildPassCard();
+    draw(passCardModel.shell,0,0,0,1,1,1,'#edce8a',0,1,0,material.enamel,0,null,pose);
+    const texture=passMapTexture(id);
+    if (!texture) return;
+    gl.activeTexture(gl.TEXTURE2);
+    gl.bindTexture(gl.TEXTURE_2D,texture);
+    gl.uniform1i(uniform.passCardTexture,2);
+    gl.uniform1f(uniform.passCardShine,shine);
+    draw(passCardModel.face,0,0,0,1,1,1,WHITE,0,1,0,material.plain,0,null,pose,null,finishEffect.mapCard);
+    gl.activeTexture(gl.TEXTURE0);
+  }
+
+  function renderPassModel(output,kind,id,size,angle,portrait=false,character=false,hatThumbnail=false) {
+    preparePassRewardSurface(size);
+    const dog=kind==='dogs',map=kind==='map' || kind==='mode';
+    const runnerReward=kind==='style' || character && (kind==='hat' || kind==='face');
+    let eye;
+    if (character) {
+      ({eye}=prepareDisplayStage(size));
+      drawDisplayPlatform();
+    } else {
+      eye=dog || map ? [0,.13,4.3] : runnerReward
+        ? portrait ? [.10,1.65,3.65] : [.24,1.69,4.65]
+        : hatThumbnail ? [.08,.58,2.85] : [.08,.38,2.45];
+      const target=runnerReward ? [0,portrait ? 1.62 : 1.30,.08] : [0,0,0];
+      setPassRewardView(eye,target,size,runnerReward ? .62 : .66);
+    }
+
+    const outline=clamp(size*.0038,1.55,3.2),expansion=2*outline/size;
+    if (runnerReward) {
+      gl.uniform1f(uniform.rainbowPhase,(.18+angle/TAU+1)%1);
+      setRunnerOutline(size,size,outline);
+      const avatar={id:0,human:1,...defaultSausagePalette,x:0,y:0,z:0,vx:0,vz:0,step:0,squash:0,ground:true,
+        previewYaw:angle,sausage:restSausage,headwear:kind==='hat' ? id : 'none',expression:kind==='face' ? id : 'grin',style:kind==='style' ? id : 'none'};
+      runner(avatar,eye,1,character ? displayRunnerScale : 1);
+    } else if (map) {
+      drawPassMap(id,angle,character ? 1.37+.07*Math.sin(angle) : 0,character ? displayFloatingScale : 1);
+    } else if (dog) {
+      const pose=passDogPose(angle);
+      if (character) placePassReward(pose,1.42+.07*Math.sin(angle*1.6),displayFloatingScale);
+      drawOutlinedModel(silhouette=>drawPassDog(pose,silhouette),1,expansion,expansion);
+    } else {
+      const pose=passModelPose(angle,-.18,headwear[id].top*.35);
+      function drawRewardGeometry() {
+        headwear[id].draw((x,y,z,sx,sy,sz,color,shape=ball,roll=0,finish=material.plain)=>{
+          draw(shape,x,y,z,sx,sy,sz,color,0,1,roll,finish,0,null,pose);
+        },ball,defaultSausagePalette,true);
+      }
+      drawOutlinedModel(drawRewardGeometry,1,expansion,expansion);
+    }
+    copyPassRewardSurface(output,size);
   }
 
   function decoratePassDog(container) {
@@ -10377,7 +11301,7 @@
     icon.alt='';
     icon.className='pass-dog-icon';
     icon.draggable=false;
-    icon.src=passDogArt;
+    if (passDogArt) icon.src=passDogArt;
     container.replaceChildren(icon);
   }
 
@@ -10387,8 +11311,19 @@
   }
 
   function renderPassRewardVisuals() {
+    buildPassDogArt();
+    if (passIsOpen() && passSelected && Math.min(width,height)>=80) {
+      const output=$('pass-preview-model');
+      const size=Math.round(Math.min(width,height,Math.min(output.clientWidth,output.clientHeight)*Math.min(devicePixelRatio||1,1.6)));
+      if (output.width!==size || output.height!==size) output.width=output.height=size;
+      const {kind,id}=passSelected;
+      const angle=menuMotion.matches ? -.28 : kind==='map' || kind==='mode'
+        ? wallTime*.92 : .12+.66*Math.sin(wallTime*.85);
+      if (size>0) renderPassModel(output,kind,id,size,angle,false,true);
+    }
+
     const presentation=passRewardPresentation;
-    if (!presentation || !passRewardMap.hidden || Math.min(width,height)<80) return;
+    if (!presentation || Math.min(width,height)<80) return;
     const motion=menuMotion.matches;
     const size=Math.max(1,Math.round(Math.min(width,height,passRewardModel.clientWidth*Math.min(devicePixelRatio||1,1.6))));
     if (passRewardModel.width!==size || passRewardModel.height!==size) {
@@ -10398,29 +11333,25 @@
     if (motion && presentation.stillFrame) return;
     const time=motion ? 0 : (performance.now()-presentation.started)*.001;
     const {kind,id}=presentation.reward;
-    const angle=time*(kind==='style' ? .63 : .76)+(kind==='dogs' ? 0 : -.42);
+    const map=kind==='map' || kind==='mode';
+    const angle=kind==='dogs' ? .12+.66*Math.sin(time*.85) : time*(map ? .92 : kind==='style' ? .63 : .76)-.42;
     renderPassModel(passRewardModel,kind,id,size,angle);
-    presentation.stillFrame=motion;
+    presentation.stillFrame=motion && (!map || Boolean(passMapArt.get(id)?.texture));
   }
 
   function hasPassRewardPreview({kind}) {
     return kind==='map' || kind==='mode' || kind==='hat' || kind==='style';
   }
 
-  function showPassReward(reward,onClose) {
-    const map=reward.kind==='map' || reward.kind==='mode';
+  function showPassReward(reward,onClose,buttonLabel=tr('Продолжить','Continue')) {
     passRewardPresentation={reward,onClose,started:performance.now(),stillFrame:false};
     passRewardDialog.dataset.kind=reward.kind;
-    passRewardMap.hidden=!map;
-    passRewardModel.hidden=map;
-    if (map) {
-      decoratePassMap(passRewardMap,reward.id);
-      passRewardMap.classList.toggle('mode-shot',reward.kind==='mode');
-    }
-    else passRewardModel.getContext('2d').clearRect(0,0,passRewardModel.width,passRewardModel.height);
+    passRewardModel.hidden=false;
+    passRewardModel.getContext('2d').clearRect(0,0,passRewardModel.width,passRewardModel.height);
+    if (reward.kind==='map' || reward.kind==='mode') preparePassMap(reward.id);
     $('pass-reward-title').textContent=reward.kind==='dogs' ?
       tr(`+${reward.id} Догов`,`+${reward.id} Dogs`) : passRewardName(reward);
-    $('pass-reward-dismiss').textContent=tr('Продолжить','Continue');
+    $('pass-reward-dismiss').textContent=buttonLabel;
     if (!passRewardDialog.open) passRewardDialog.showModal();
     playRewardChime(reward.kind);
   }
@@ -10439,10 +11370,10 @@
   }
 
   function showPassRewards(rewards,onDone) {
-    const queue=rewards.filter(reward=>reward.kind!=='mode' && hasPassRewardPreview(reward))
+    const queue=rewards.filter(reward=>passHasReward(reward) && hasPassRewardPreview(reward))
       .sort((a,b)=>a.xp-b.xp);
     if (!queue.length) {
-      const unlock=rewards.find(reward=>reward.kind!=='dogs');
+      const unlock=rewards.find(reward=>passHasReward(reward));
       if (unlock) playRewardChime(unlock.kind);
     }
     function nextReward() {
@@ -10503,9 +11434,8 @@
         const eased=t*t*(3-2*t), fan=Math.sin(t*Math.PI);
         const x=mix(fromX,toX,eased)+fan*((index-2)*36-25);
         const y=mix(fromY,toY,eased)-fan*(62+index*12);
-        const twist=(index-2)*18+90*t;
         particle.icon.style.opacity=String(Math.min(1,t*8));
-        particle.icon.style.transform=`translate3d(${x-28}px,${y-28}px,0) rotate(${twist}deg) scale(${mix(1.12,.40,eased)})`;
+        particle.icon.style.transform=`translate3d(${x-25.76}px,${y-25.76}px,0) scale(${mix(1.12,.40,eased)})`;
       }
       if (left) requestAnimationFrame(fly);
       else {
@@ -10522,11 +11452,11 @@
   initializePass();
   bindInterfaceSounds();
   updatePassWallet();
-  window.prygSkokPassCommand=(command,requestId)=>{
+  window.runHotDogPassCommand=(command,requestId)=>{
     if (passCommandApplied(requestId)) return true;
     if (!applyPassCommand(command,requestId)) return false;
-    if (command==='reset') {
-      localStorage.removeItem(skinStorage);
+    if (command==='reset' || command==='reset-unlock') {
+      try { localStorage.removeItem(skinStorage); } catch {}
       skins.splice(0,skins.length,...loadSkins());
       skinRunners.forEach((_,slot)=>applySkin(slot));
       menuScene=null;
