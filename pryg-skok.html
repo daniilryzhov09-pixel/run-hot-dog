@@ -82,16 +82,17 @@
   .settings-key button { min-width:5ch; min-height:29px; max-width:100%; padding:3px 7px; overflow-wrap:anywhere; }
   .settings-status { min-height:2.6em; margin:8px 0 5px; font-size:13px; line-height:1.3; }
   @media (max-width:380px) { .settings-bindings { grid-template-columns:1fr; } }
-  .level-screen { position:absolute; inset:0; display:grid; place-items:center; padding:clamp(12px,4vw,36px); background:#32476891; }
-  .level-picker { width:min(100%,470px); height:min(100%,720px); display:grid; grid-template-rows:auto minmax(0,1fr); overflow:hidden; border:2px solid var(--line); border-radius:24px; background:var(--paper); box-shadow:6px 8px 0 var(--line); }
+  .level-screen { position:absolute; inset:0; display:grid; grid-template-rows:minmax(0,1fr); place-items:center; padding:clamp(10px,3vw,32px); background:#32476891; }
+  .level-picker { width:min(100%,740px); max-height:100%; min-height:0; display:grid; grid-template-rows:auto minmax(0,1fr); overflow:hidden; border:2px solid var(--line); border-radius:24px; background:var(--paper); box-shadow:6px 8px 0 var(--line); }
   .level-picker header { display:flex; align-items:center; justify-content:space-between; gap:12px; padding:14px clamp(12px,4vw,22px); border-bottom:1px solid #27375433; }
   .level-picker h2 { margin:0; font-size:clamp(24px,6vw,34px); letter-spacing:-.055em; }
-  .level-list { display:flex; flex-direction:column; align-items:center; gap:20px; overflow:auto; overscroll-behavior:contain; padding:16px 14px 24px; scrollbar-gutter:stable both-edges; }
-  .level-card { flex:none; display:grid; grid-template-rows:minmax(0,1fr) auto; width:min(100%,360px); aspect-ratio:1; padding:0; overflow:hidden; border:2px solid var(--line); border-radius:20px; background:#fff7df; box-shadow:3px 4px 0 var(--line); }
+  .level-list { display:grid; grid-template-columns:repeat(auto-fill,minmax(min(100%,clamp(105px,24vw,152px)),1fr)); grid-auto-rows:max-content; align-content:start; align-items:start; gap:clamp(9px,1.6vw,15px); overflow-x:hidden; overflow-y:auto; overscroll-behavior:contain; padding:clamp(10px,2.4vw,20px); scrollbar-gutter:stable both-edges; }
+  .level-card { display:grid; grid-template-rows:minmax(0,1fr) auto; min-width:0; width:100%; aspect-ratio:1; padding:0; overflow:hidden; border:2px solid var(--line); border-radius:20px; background:#fff7df; box-shadow:3px 4px 0 var(--line); }
   .level-card:focus-visible { outline-offset:-5px; }
   .level-card canvas { display:block; width:100%; height:100%; min-height:0; object-fit:cover; background:linear-gradient(#9cdce9,#e9f7ea); }
-  .level-card span { padding:10px 12px; border-top:2px solid var(--line); font-size:clamp(17px,4vw,23px); font-weight:1000; }
-  .level-card:hover span,.level-card:focus-visible span { background:var(--sun); }
+  .level-card .level-question { display:grid; place-items:center; min-height:0; padding:0; border:0; background:radial-gradient(circle at 50% 42%,#d7eeff,#aea4ef); color:#fff6d5; font-size:clamp(32px,9vw,91px); line-height:1; -webkit-text-stroke:2px var(--line); paint-order:stroke fill; text-shadow:3px 4px 0 var(--line); }
+  .level-card span { padding:clamp(6px,1.5vw,10px) 5px; border-top:2px solid var(--line); font-size:clamp(12px,2vw,16px); line-height:1.12; font-weight:1000; }
+  .level-card:hover span:last-child,.level-card:focus-visible span:last-child { background:var(--sun); }
   .skin-screen { position:absolute; inset:0; display:grid; place-items:center; align-items:safe center; overflow:auto; overscroll-behavior:contain; padding:24px; }
   .skin-shell { display:grid; grid-template-columns:minmax(0,1.06fr) minmax(0,1fr); width:min(805px,100%); overflow:hidden; border:2px solid var(--line); border-radius:22px; box-shadow:6px 8px 0 var(--line); }
   .skin-stage { position:relative; min-height:235px; }
@@ -262,7 +263,7 @@
     mask:'#edb38e',faceInk:'#211618',seed:'#a87355',wing:'#f2d499',mustard:'#f5cb59',
     hands:'#edb38e',sleeveEdge:'#c78348',pants:'#f1bb39'};
   const bananaColors={casing:'#ffe28b',rim:'#d3a553',mask:'#fff1c4'};
-  const finishEffect={paper:1,ink:2,rainbow:3,rainbowFace:4,rainbowRim:5};
+  const finishEffect={paper:1,ink:2,rainbow:3,rainbowFace:4,rainbowRim:5,arenaTile:6};
   let randomState = 734057;
   function random() {
     randomState = (Math.imul(randomState, 1664525) + 1013904223) >>> 0;
@@ -397,7 +398,20 @@
         gl_FragColor = vec4(0.0, 0.0, 0.0, tint.a);
         return;
       }
-      if (costumeFinish >= ${finishEffect.rainbow}) {
+      if (costumeFinish == ${finishEffect.arenaTile}) {
+        vec2 corner = abs(surfacePoint.xz);
+        float edge = max(corner.x, corner.y) + max(0.0, min(corner.x, corner.y) - 0.99) * 0.87;
+        if (surfaceNormal.y > 0.9) {
+          float border = smoothstep(1.035, 1.055, edge) - smoothstep(1.083, 1.105, edge);
+          float fastener = 1.0 - smoothstep(0.041, 0.068, length(corner - vec2(0.89)));
+          color = mix(color, vec3(1.0, 0.97, 0.82), (0.60 * border + 0.77 * fastener) * (0.55 + 0.45 * detail));
+        } else {
+          float frame = smoothstep(-0.12, -0.075, surfacePoint.y);
+          float edgeBand = 1.0 - smoothstep(0.018, 0.040, abs(surfacePoint.y - 0.11));
+          color *= mix(vec3(0.46, 0.53, 0.64), vec3(0.80, 0.82, 0.89), frame);
+          color = mix(color, vec3(1.0, 0.90, 0.71), edgeBand * 0.32);
+        }
+      } else if (costumeFinish >= ${finishEffect.rainbow}) {
         vec3 point = surfacePoint - vec3(0.0, 0.0, ${sausageCenterZ});
         float hue = point.y * 0.80 + point.x * 0.48 + point.z * 0.36 + rainbowPhase;
         hue += 0.053 * sin(point.y * 8.0 + rainbowPhase * 6.283);
@@ -596,21 +610,31 @@
     gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(vertices),gl.STATIC_DRAW);
     return {buffer, count:vertices.length / 6};
   }
-  function geometryBox(bevel) {
+  function geometryBox(bevel,profile=[[.5,1],[-.5,1]]) {
     const h = 0.5, c = h - bevel;
-    const vertices = [];
     const ring = [[-c,-h],[c,-h],[h,-c],[h,c],[c,h],[-c,h],[-h,c],[-h,-c]];
+    return geometryPrism(ring,profile);
+  }
+  function geometryPrism(ring,profile) {
+    const vertices=[];
     function face(points, n) {
       for (let i = 1; i < points.length - 1; i++) {
         for (const point of [points[0],points[i],points[i+1]]) vertices.push(...point,...n);
       }
     }
-    face(ring.map(([x,z]) => [x,h,z]).reverse(),[0,1,0]);
-    face(ring.map(([x,z]) => [x,-h,z]),[0,-1,0]);
-    for (let i = 0; i < ring.length; i++) {
-      const [ax,az] = ring[i], [bx,bz] = ring[(i+1)%ring.length];
-      const d = length(bz-az,bx-ax);
-      if (d) face([[ax,h,az],[bx,h,bz],[bx,-h,bz],[ax,-h,az]],[(bz-az)/d,0,(ax-bx)/d]);
+    const layers=profile.map(([y,scale])=>ring.map(([x,z])=>[x*scale,y,z*scale]));
+    face([...layers[0]].reverse(),[0,1,0]);
+    face(layers.at(-1),[0,-1,0]);
+    for (let layer=0;layer<layers.length-1;layer++) {
+      const top=layers[layer],bottom=layers[layer+1];
+      for (let i=0;i<ring.length;i++) {
+        const j=(i+1)%ring.length;
+        const side=difference(top[j],top[i]);
+        if (side[0] || side[2]) {
+          const normal=unit(cross(side,difference(bottom[i],top[i])));
+          face([top[i],top[j],bottom[j],bottom[i]],normal);
+        }
+      }
     }
     return mesh(vertices);
   }
@@ -1262,6 +1286,9 @@
   const mapleSeeds=geometryMapleSeeds();
   const slabBevel=.08;
   const box = geometryBox(0), slab = geometryBox(slabBevel), ball = geometryBall(18,12);
+  const roundDeck=geometryPrism(Array.from({length:96},(_,i)=>[.5*Math.cos(i*TAU/96),.5*Math.sin(i*TAU/96)]),
+    [[.5,.994],[.32,1],[-.30,1],[-.5,.975]]);
+  const arenaSlab=geometryBox(.054,[[.5,.944],[.32,1],[-.16,1],[-.27,.88],[-.5,.86]]);
   const botBall = geometryBall(13,8), cloudBall = geometryBall(12,7), disk=geometryDisk(28);
   function hatProfile(profile,segments=32) {
     const vertices=[];
@@ -1558,6 +1585,10 @@
     33,42,49,63,85,110,135,159,183,206,230,254,279,304,328,350,367,378,383,372,352,330
   ].map(degrees=>degrees*Math.PI/180);
   function row(y,spacing,descriptions) {
+    appendCourseRow({course,rows,centers,headings},y,spacing,descriptions);
+  }
+  function appendCourseRow(layout,y,spacing,descriptions) {
+    const {course,rows,centers,headings}=layout;
     const r = rows.length;
     const incoming=headings[Math.max(0,r-1)], outgoing=headings[r] ?? incoming;
     const previous=centers[r-1] || {x:0,z:0};
@@ -1638,12 +1669,13 @@
     });
     row(y,6.4+(stage%4)*.12+(clearance?.spacing ?? 0),panels);
   }
-  function linkCourse() {
+  function linkCourse(layout={course,rows,centers}) {
+    const {course,rows}=layout;
     for (const p of course) {
       p.next=(rows[p.r+1] || []).filter(q=>p.lane==='gold' || q.lane==='gold' || p.lane===q.lane);
       if (p.kind==='spring') p.shortcut=rows[p.r+2]?.find(q=>q.lane==='gold' || q.lane===p.lane);
     }
-    return {course,rows,centers};
+    return layout;
   }
   const spiral={...linkCourse(),name:'Три витка',record:'pryg-skok-66-best'};
   course=[]; rows=[]; centers=[];
@@ -1664,37 +1696,174 @@
     }));
   }
   const ridge={...linkCourse(),name:'Облачный гребень',record:'pryg-skok-ridge-best'};
+  const randomCourseCard={name:'Генератор трасс',randomCourse:true};
+  const generatedLayouts=[
+    {kind:'single',name:'Одиночная тропа',sections:[5,6]},
+    {kind:'forks',name:'Разветвлённый маршрут',sections:[5,6]},
+    {kind:'spiral',name:'Спиральный подъём',sections:[6,7]},
+    {kind:'switchbacks',name:'Серпантин',sections:[6,7]}
+  ];
+  const generatedSurfaces=['plain','plain','ice','moving','plain','belt'];
+  const generatedObstacles=['hurdles','bumper','wind','sweep','punch','pendulum','shutter'];
+  const generatedSideRoutes=['crumble','blink','belt','mud','spring',...generatedObstacles];
+
+  function canGenerateJump(p,q) {
+    const rise=q.y0-p.y0;
+    if (rise>JUMP*JUMP/(2*G) || q.w<4.75 || q.d<4.7) return false;
+    const drift=p=>p.motion ? length(p.motion[0],p.motion[1]) : 0;
+    const span=length(q.x0-p.x0,q.z0-p.z0)+drift(p)+drift(q);
+    return span<=9.65*flightSeconds(rise,JUMP)*.96;
+  }
+  function sectionHasRoutes(section,start) {
+    let previous=[start], reachable=previous;
+    const connects=(p,q)=>(p.lane==='gold' || q.lane==='gold' || p.lane===q.lane) && canGenerateJump(p,q);
+    for (const panels of section) {
+      if (previous.some(p=>!panels.some(q=>connects(p,q))) || panels.some(q=>!previous.some(p=>connects(p,q)))) return false;
+      reachable=panels.filter(q=>q.kind!=='blink' && q.kind!=='crumble' && reachable.some(p=>connects(p,q)));
+      if (!reachable.length) return false;
+      previous=panels;
+    }
+    return true;
+  }
+  function sectionPattern(kind,index,next) {
+    const choose=list=>list[Math.floor(next()*list.length)];
+    const rows=[];
+    const addSingles=count=>{
+      for (let i=0;i<count;i++) rows.push([choose(i%2===0 ? generatedObstacles : generatedSurfaces)]);
+    };
+    const twoLanes=(kind==='forks' && (index%2===0 || next()<.73)) ||
+      (kind==='switchbacks' && index%2===1) || (kind==='spiral' && index>0 && index%3===1);
+    if (twoLanes) {
+      if (index>0 && next()<.70) addSingles(1+Math.floor(next()*3));
+      const count=kind==='forks' ? 2+Math.floor(next()*4) : 2+Math.floor(next()*2);
+      const safeLane=next()<.5 ? 0 : 1;
+      for (let i=0;i<count;i++) {
+        const safe=choose(generatedSurfaces),risky=choose(generatedSideRoutes);
+        rows.push(safeLane===0 ? [safe,risky] : [risky,safe]);
+      }
+    } else {
+      const base=kind==='single' ? 5 : 3;
+      addSingles(base+Math.floor(next()*3));
+    }
+    rows.push(['gate']);
+    return rows;
+  }
+  function generateCourse(seed=crypto.getRandomValues(new Uint32Array(1))[0],previousLayout) {
+    let state=seed;
+    const next=()=>((state=(Math.imul(state,1664525)+1013904223)>>>0)/4294967296);
+    const choices=generatedLayouts.filter(layout=>layout.name!==previousLayout);
+    const type=choices[Math.floor(next()*choices.length)];
+    const {kind}=type,curving=kind==='spiral',switching=kind==='switchbacks';
+    const degrees=Math.PI/180, handedness=next()<.5 ? -1 : 1;
+    const spiralTurn=mix(17,20,next())*handedness;
+    const count=type.sections[0]+Math.floor(next()*(type.sections[1]-type.sections[0]+1));
+    const layout={course:[],rows:[],centers:[],headings:[]};
+    const append=(y,spacing,heading,panels)=>{
+      layout.headings.push(heading);
+      appendCourseRow(layout,y,spacing,panels);
+    };
+    append(0,0,0,[[0,17,10,'gold','start']]);
+    append(1.05,8.25,0,[[0,8,5.3,'gold']]);
+    append(2.12,6.15,0,[[0,10,5.8,'gold','gate']]);
+
+    for (let i=0;i<count;i++) {
+      const rowStart=layout.rows.length,courseStart=layout.course.length;
+      const start=layout.rows.at(-1)[0],heading=layout.centers.at(-1).heading;
+      const direction=switching ? handedness*(i%2===0 ? 1 : -1) : next()<.5 ? -1 : 1;
+      const turn=(curving ? spiralTurn : direction*(switching ? mix(12,19,next()) : mix(1,8,next())))*degrees;
+      const limit=(switching ? 53 : kind==='single' ? 24 : 44)*degrees;
+      const pattern=sectionPattern(kind,i,next);
+      let accepted=false;
+      for (let attempt=0;attempt<5 && !accepted;attempt++) {
+        let y=start.y0,yaw=heading;
+        const step=curving ? 5.55 : 6.08;
+        const splitCount=pattern.filter(row=>row.length===2).length;
+        const spread=(kind==='forks' ? mix(.55,1.15,next()) : .45)*(1-attempt*.16);
+        let splitRow=0;
+        for (const kinds of pattern) {
+          y+=curving ? mix(1.05,1.33,next()) : mix(.97,1.23,next());
+          yaw+=turn;
+          if (!curving) yaw=clamp(yaw,-limit,limit);
+          if (kinds.length===2) splitRow++;
+          const span=2.98+spread*Math.sin(Math.PI*splitRow/(splitCount+1));
+          const panels=kinds.map((surface,j)=>{
+            const motion=surface==='moving' ? [mix(.34,.57,next()),.12,1.23,next()*TAU] : null;
+            if (kinds.length===1) {
+              const width=surface==='gate' ? 10.2 : mix(7.8,9.4,next());
+              return [0,width,mix(5.18,5.8,next()),'gold',surface,motion];
+            }
+            return [j===0 ? -span : span,mix(5.12,5.55,next()),mix(5.08,5.55,next()),
+              j===0 ? 'mint' : 'plum',surface,motion];
+          });
+          append(y,step+next()*.38-attempt*.07,yaw,panels);
+        }
+        accepted=sectionHasRoutes(layout.rows.slice(rowStart),start);
+        if (!accepted) {
+          layout.rows.length=layout.centers.length=layout.headings.length=rowStart;
+          layout.course.length=courseStart;
+        }
+      }
+      if (!accepted) {
+        for (let row=0;row<pattern.length;row++) {
+          const surface=row===pattern.length-1 ? 'gate' : row%2===0 ? 'hurdles' : 'plain';
+          const yaw=heading+turn*(row+1);
+          append(start.y0+row+1,5.9,curving ? yaw : clamp(yaw,-limit,limit),[[0,8.8,5.6,'gold',surface]]);
+        }
+      }
+    }
+    const last=layout.rows.at(-1)[0];
+    append(last.y0+1,6.25,layout.centers.at(-1).heading,[[0,11.4,6.15,'gold','finish']]);
+    return {...linkCourse(layout),name:type.name,generated:true,seed};
+  }
   const arenaColors=['#ffcf62','#83e2ac','#6bcfee','#bb9aee','#ff9aaf'];
-  const arenaStep=2.6,arenaGap=.075,arenaFloorHeight=5.4,arenaBreakDelay=.68,arenaDropTime=.54;
+  const arenaRadii=[10,10.8,11.6,12.4,13.2];
+  const arenaStep=2.6,arenaTileWidth=arenaStep-.075,arenaFloorHeight=5.4;
+  const arenaFadeSeconds=.68, fadingArenaTiles=new Set();
+  const arenaGridRadius=Math.floor(arenaRadii.at(-1));
+  const arenaTileKey=(i,j)=>j*(2*arenaGridRadius+1)+i;
   const arenaFloors=arenaColors.map((color,floor)=>{
-    const radius=[5,5.4,5.8,6.2,6.6][floor];
+    const radius=arenaRadii[floor],bound=Math.floor(radius);
     const y=(arenaColors.length-1-floor)*arenaFloorHeight;
     const tiles=new Map();
-    for (let j=-6;j<=6;j++) for (let i=-6;i<=6;i++) {
+    for (let j=-bound;j<=bound;j++) for (let i=-bound;i<=bound;i++) {
       if (length(i,j)>radius) continue;
-      const w=arenaStep-arenaGap;
-      tiles.set(j*17+i,{i,j,x:i*arenaStep,z:j*arenaStep,y,w,d:w,c:1,s:0,
-        floor,color,kind:'arena',breakAt:0,opacity:[1,1]});
+      tiles.set(arenaTileKey(i,j),{i,j,x:i*arenaStep,z:j*arenaStep,y,w:arenaTileWidth,d:arenaTileWidth,c:1,s:0,
+        floor,color,kind:'arena',alpha:1});
     }
     return {y,tiles};
   });
   const arena={name:'Падающие плитки',course:arenaFloors.flatMap(({tiles})=>[...tiles.values()])};
-  const modes=[
-    {name:'Классика',maps:[spiral,ridge]},
-    {name:arena.name,maps:[arena]}
+  const spinnerRadius=19, spinnerHeight=.90, spinnerHalfWidth=.34, spinnerRagdollImpulse=11;
+  const spinnerDeck={kind:'survival-spinner',r:0,x:0,y:0,z:0,x0:0,y0:0,z0:0,w:spinnerRadius*2,d:spinnerRadius*2,
+    radius:spinnerRadius,deckRadius:spinnerRadius,c:1,s:0,heading:0,next:[],opacity:[1,1],fixtureOpacity:[1,1],
+    deckSlabs:[{radius:spinnerRadius,hx:spinnerRadius,hz:spinnerRadius,bottom:-.82,top:0}]};
+  const spinnerTemperaments=[
+    {style:'evader',speed:7.15,turn:2.85,reaction:.19},
+    {style:'fighter',speed:7.55,turn:2.45,reaction:.27},
+    {style:'balanced',speed:6.85,turn:2.65,reaction:.23}
   ];
-  let level=spiral, lastRow=spiral.rows.length-1;
+  const spinnerArena={name:'Вертушка',course:[spinnerDeck]};
+  const isSurvival=map=>map===arena || map===spinnerArena;
+  const modes=[
+    {name:'Классика',maps:[spiral,ridge,randomCourseCard]},
+    {name:arena.name,maps:[arena]},
+    {name:spinnerArena.name,maps:[spinnerArena]}
+  ];
+  let level=spiral, lastRow=spiral.rows.length-1, lastGeneratedLayout;
   ({course,rows,centers}=spiral);
   const arenaFallBoundary=-6;
 
+  function arenaTileAtCell(floor,i,j) {
+    if (Math.abs(i)>arenaGridRadius || Math.abs(j)>arenaGridRadius) return;
+    return floor.tiles.get(arenaTileKey(i,j));
+  }
   function arenaTileAt(floor,x,z) {
-    const i=Math.round(x/arenaStep),j=Math.round(z/arenaStep);
-    return Math.abs(i)<=6 && Math.abs(j)<=6 ? floor.tiles.get(j*17+i) : undefined;
+    return arenaTileAtCell(floor,Math.round(x/arenaStep),Math.round(z/arenaStep));
   }
   function selectLevel(map) {
     level=map;
     course=map.course;
-    if (map!==arena) {
+    if (!isSurvival(map)) {
       ({rows,centers}=map);
       lastRow=rows.length-1;
       hazards=course.filter(p=>trapKinds.has(p.kind));
@@ -1713,7 +1882,7 @@
   }
   const blinkPhase=(p,t)=>(t+p.r*.43)%4.4;
   function solidAt(p,t) {
-    if (p.kind==='arena') return !p.breakAt || t<p.breakAt;
+    if (p.kind==='arena') return p.alpha>0;
     return (!p.returnAt || t<p.breakAt || t>=p.returnAt) && (p.kind!=='blink' || blinkPhase(p,t)<3.75);
   }
   function solid(p) { return solidAt(p,raceTime); }
@@ -1730,6 +1899,7 @@
     return p.spin ? p.y-local(p,x,z)[1]*p.tiltSin/p.tiltCos : p.y;
   }
   function onTop(p,x,z,margin=0) {
+    if (p.radius) return length(x-p.x,z-p.z)<=p.radius+margin;
     const [u,v]=local(p,x,z);
     const dx=Math.abs(u)/(p.w/2+margin), dz=Math.abs(v)/(p.d/2*(p.tiltCos ?? 1)+margin);
     return dx<=1 && dz<=1 && dx+dz<=1.84;
@@ -1778,6 +1948,16 @@
     });
   }
   function slabDistance(s,x,y,z) {
+    if (s.radius) {
+      const radius=length(x,z),side=radius-s.radius;
+      const bottom=s.bottom-y,top=y-s.top;
+      const dx=x/(radius||1),dz=z/(radius||1);
+      const radial=Math.max(0,side),vertical=y-clamp(y,s.bottom,s.top);
+      const gap=length(radial,vertical);
+      if (gap>1e-9) return {distance:gap,u:dx*radial/gap,h:vertical/gap,v:dz*radial/gap};
+      if (side>Math.max(top,bottom)) return {distance:side,u:dx,h:0,v:dz};
+      return {distance:Math.max(top,bottom),u:0,h:top>=bottom ? 1 : -1,v:0};
+    }
     const u=Math.abs(x),v=Math.abs(z),sx=Math.sign(x)||1,sz=Math.sign(z)||1;
     let cu=Math.min(u,s.hx),cv=Math.min(v,s.hz);
     const cy=clamp(y,s.bottom,s.top);
@@ -2523,28 +2703,39 @@
       particles.push({x,y,z,vx:Math.cos(a)*s,vy:random()*force+.5,vz:Math.sin(a)*s,color,life:.35+random()*.6,size:.08+random()*.12});
     }
   }
-  function spawn(a, initial=false, tile=null) {
-    const i=initial || a.human ? a.id-1 : (spawnCount++ % bots.length);
-    const x=tile?.x ?? (a.human ? (split ? (a.human===1 ? -1.58 : 1.58) : 0) : (i%8-3.5)*1.72);
-    const z=tile?.z ?? (a.human ? 1.6 : Math.floor(i/8)*1.22-2.65);
+  const raceTemperaments=['cautious','cautious','cautious','rusher','cautious','aggressive','cautious','cautious'];
+  const defaultRaceStyle=a=>raceTemperaments[(a.id-1)%raceTemperaments.length];
+  function spawn(a, initial=false, tile=null, slot, raceStyle) {
+    if (slot!==undefined && a.human) a.classicSlot=slot;
+    const place=slot ?? a.classicSlot;
+    const i=place ?? (initial || a.human ? a.id-1 : spawnCount++%bots.length);
+    const grid=!a.human || place!==undefined;
+    const x=tile?.x ?? (grid ? (i%8-3.5)*1.72 : 0);
+    const z=tile?.z ?? (grid ? Math.floor(i/8)*1.22-2.65 : 1.6);
     const ground=tile ?? rows[0][0], y=ground.y;
     const yaw=tile ? Math.atan2(-x,z) : 0;
     Object.assign(a,{x,z,y,vx:0,vy:0,vz:0,ground,from:ground,target:null,
-      stage:0,rank:0,finishTime:0,launchY:y,ghost:0,knock:0,buffer:0,impact:0,step:0,face:tile ? Math.atan2(-x,-z) : 0,squash:0,
-      arenaYaw:yaw,arenaTarget:null,
+      stage:0,rank:0,finishTime:0,respawnAt:0,launchY:y,ghost:0,knock:0,buffer:0,impact:0,step:0,face:tile ? Math.atan2(-x,-z) : 0,squash:0,
+      arenaYaw:yaw,arenaTarget:null,barHitAt:0,
       ragdoll:null,movingContacts:new Set(), sausage:{x:0,z:0,dx:0,dz:0,vx:0,vz:0,onGround:true},
       zipper:{sway:0,lift:0,swaySpeed:0,liftSpeed:0},
       lane:a.id%2 ? 'plum' : 'mint',ready:initial ? (a.id%8)*.071+Math.floor((a.id-1)/8)*.104 : raceTime+.36+(a.id%5)*.06,
       speed:a.human ? 9.65 : 8.6+(a.id%7)*.23,
       offset:a.human ? 0 : ((a.id*7)%13-6)*.19,
       special:a.id%4!==0,jumped:false});
+    if (!tile && !a.human) {
+      const style=raceStyle ?? a.raceAI?.style ?? defaultRaceStyle(a);
+      a.raceAI={style,checkedPlatform:null,waitUntil:0,missOffset:0,attackAt:a.ready+1.1+(a.id%5)*.2,attackUntil:0,attackTarget:null};
+      if (style==='rusher') a.speed*=1.05;
+      if (style==='novice') a.speed*=.89;
+    }
   }
   actors.forEach(a => spawn(a,true));
 
   function resetCamera(a) {
     a.camera.yaw=a.arenaYaw;
     a.camera.drop=0;
-    if (level===arena) {
+    if (isSurvival(level)) {
       const {eye,aim}=arenaCameraPose(a,a.arenaYaw);
       a.camera.eye.splice(0,3,...eye);
       a.camera.aim.splice(0,3,...aim);
@@ -2584,14 +2775,45 @@
       const button=$('level-card').content.firstElementChild.cloneNode(true);
       const preview=button.querySelector('canvas'), map=entry.maps?.[0] ?? entry;
       button.querySelector('span').textContent=entry.name;
-      const cached=levelPreviews.get(map);
-      if (cached) preview.getContext('2d').drawImage(cached,0,0);
-      else pendingPreviews.set(preview,map);
+      if (map.randomCourse) {
+        const mark=document.createElement('span');
+        mark.className='level-question';
+        mark.textContent='?';
+        mark.setAttribute('aria-hidden','true');
+        preview.replaceWith(mark);
+      } else {
+        const cached=levelPreviews.get(map);
+        if (cached) preview.getContext('2d').drawImage(cached,0,0);
+        else pendingPreviews.set(preview,map);
+      }
       button.onclick=()=>entry.maps?.length>1 ? showPicker(two,entry.maps) : startRace(map);
       list.append(button);
     }
     list.scrollTop=0;
     list.firstElementChild?.focus({preventScroll:true});
+  }
+  function movePickerFocus(event) {
+    const list=$('level-list');
+    const cards=[...list.children];
+    const index=cards.indexOf(document.activeElement);
+    if (index<0) {
+      event.preventDefault();
+      cards[0]?.focus();
+      return;
+    }
+    const columns=getComputedStyle(list).gridTemplateColumns.split(' ').length;
+    const row=Math.floor(index/columns);
+    const rowStart=row*columns;
+    const rowEnd=Math.min(rowStart+columns,cards.length)-1;
+    let next=index;
+    if (event.code==='ArrowLeft') next=Math.max(rowStart,index-1);
+    if (event.code==='ArrowRight') next=Math.min(rowEnd,index+1);
+    if (event.code==='ArrowUp' && row>0) next=index-columns;
+    if (event.code==='ArrowDown' && rowStart+columns<cards.length) next=Math.min(index+columns,cards.length-1);
+    if (next!==index) {
+      event.preventDefault();
+      cards[next].focus();
+    }
   }
   function backFromPicker() {
     if (pickerPage!==modes) {
@@ -2609,11 +2831,19 @@
     clearControls();
     pickerPage=null;
     pendingPreviews.clear();
+    if (map.randomCourse) {
+      map=generateCourse(undefined,lastGeneratedLayout);
+      lastGeneratedLayout=map.name;
+    }
     selectLevel(map);
     configureRace(selectedDuo);
     soundReady();
     updateSoundControls();
     reset();
+  }
+  function playAgain() {
+    if (level.generated) startRace(randomCourseCard);
+    else reset();
   }
   function assignBotStyles() {
     const available=bots.slice();
@@ -2624,31 +2854,62 @@
       bot.style=botStyleIds[Math.floor(Math.random()*botStyleIds.length)];
     }
   }
-  function spawnArena() {
+  function spawnClassic() {
+    const slots=bots.slice(),available=slots.map((_,i)=>i);
+    for (const a of humans) {
+      const [index]=available.splice(Math.floor(Math.random()*available.length),1);
+      slots[index]=a;
+    }
+    const candidates=slots.filter(a=>!a.human && defaultRaceStyle(a)==='cautious');
+    const novices=new Set();
+    while (novices.size<5 && candidates.length) {
+      const [bot]=candidates.splice(Math.floor(Math.random()*candidates.length),1);
+      novices.add(bot);
+    }
+    actors.splice(0,actors.length,...slots);
+    slots.forEach((a,index)=>spawn(a,true,null,index,novices.has(a) ? 'novice' : defaultRaceStyle(a)));
+  }
+  function spawnSurvival() {
     const slots=[player,...bots];
     if (split) slots[1+Math.floor(Math.random()*bots.length)]=second;
     actors.splice(0,actors.length,...slots);
-    const edge=[...arenaFloors[0].tiles.values()].filter(p=>length(p.i,p.j)>=3.85);
+    const radius=arenaRadii[0];
+    const edge=[...arenaFloors[0].tiles.values()].filter(p=>length(p.i,p.j)>=radius-1.15);
     for (const [index,a] of actors.entries()) {
       const angle=index/actors.length*TAU;
-      const x=Math.sin(angle)*arenaStep*4.65,z=Math.cos(angle)*arenaStep*4.65;
+      if (level===spinnerArena) {
+        const x=Math.sin(angle)*(spinnerRadius-4),z=Math.cos(angle)*(spinnerRadius-4);
+        spawn(a,true,{x,z,y:spinnerDeck.y});
+        a.ground=a.from=spinnerDeck;
+        a.ready=.08+Math.random()*.48;
+        if (!a.human) {
+          const profile=spinnerTemperaments[(a.id-1)%spinnerTemperaments.length];
+          a.speed=profile.speed+(a.id%4)*.11;
+          a.spinnerAI={profile,heading:a.face,target:null,flank:a.id%2 ? -1 : 1,
+            goalX:x,goalZ:z,reconsiderAt:.08+(a.id%5)*.055,chargeUntil:0,
+            noticeAt:.20+(a.id%7)*.047,dodgeAt:0,dodgeUntil:0,dodgeReady:0,dodgeX:0,dodgeZ:0};
+        }
+        continue;
+      }
+      const x=Math.sin(angle)*arenaStep*radius,z=Math.cos(angle)*arenaStep*radius;
       let closest=0;
       for (let i=1;i<edge.length;i++) {
         if (length(edge[i].x-x,edge[i].z-z)<length(edge[closest].x-x,edge[closest].z-z)) closest=i;
       }
       const [tile]=edge.splice(closest,1);
       spawn(a,true,tile);
-      a.speed=a.human ? 8.5 : 5.4+Math.random()*1.7;
+      a.tileStyle=['rusher','cautious','steady'][(a.id-1)%3];
+      a.speed=a.human ? 8.5 : (a.tileStyle==='rusher' ? 6.2 : 5.2)+Math.random()*1.35;
       a.ready=.05+Math.random()*.24;
     }
   }
   function resetLevel() {
     raceTime=0; spawnCount=0;
     finishers.length=particles.length=0;
+    fadingArenaTiles.clear();
     for (const p of course) {
       if (p.kind==='arena') {
-        p.breakAt=0;
-        p.opacity.fill(1);
+        p.alpha=1;
         continue;
       }
       [p.x,p.z]=positionAt(p,0);
@@ -2659,22 +2920,22 @@
       p.opacity.fill(1); p.fixtureOpacity.fill(1);
     }
     assignBotStyles();
-    if (level===arena) spawnArena();
-    else actors.forEach(a=>spawn(a,true));
+    if (isSurvival(level)) spawnSurvival();
+    else spawnClassic();
   }
   function reset(retry=false) {
     mode='countdown';
     countdown=retry ? 1.26 : 2.8;
     resetLevel();
     $('intro').hidden=$('level-screen').hidden=$('result').hidden=true;
-    $('again').textContent=level===arena ? 'Ещё раунд' : 'Ещё забег';
+    $('again').textContent=isSurvival(level) ? 'Ещё раунд' : 'Ещё забег';
     $('hud').hidden=false;
     document.activeElement?.blur();
     for (const a of humans) {
       resetCamera(a);
       a.ui.count.hidden=false;
       a.ui.count.textContent=Math.ceil(countdown);
-      if (retry) toast(a,level===arena ? 'Новый раунд!' : 'Снова на старт!');
+      if (retry) toast(a,isSurvival(level) ? 'Новый раунд!' : 'Снова на старт!');
       else { a.ui.toast.hidden=true; a.toastUntil=0; }
     }
     updateHud();
@@ -2853,8 +3114,8 @@
   }
   function queueJump(a) {
     if (mode==='intro' && a===player) showPicker(false);
-    else if (mode==='finished' && a===player) reset();
-    else if (!a.rank && (mode==='running' || mode==='countdown')) {
+    else if (mode==='finished' && a===player) playAgain();
+    else if (!a.rank && !a.respawnAt && (mode==='running' || mode==='countdown')) {
       if (a.ragdoll) a.ragdoll.jumpRequested=a.ragdoll.supportedFor>=ragdollGetUpDelay-1e-9 && Boolean(ragdollSupport(a));
       else a.buffer=.17;
     }
@@ -2879,15 +3140,14 @@
       return;
     }
     if (pickerPage) {
-      if (code==='Escape' || code===bindings.sound || code==='ArrowDown' || code==='ArrowUp') {
+      if (code==='Escape' || code===bindings.sound) {
         event.preventDefault();
-        if (code==='Escape' && !event.repeat) backFromPicker();
-        else if (code===bindings.sound && !event.repeat) toggleSound();
-        else if (code==='ArrowDown' || code==='ArrowUp') {
-          const cards=[...$('level-list').children];
-          const index=cards.indexOf(document.activeElement);
-          cards[clamp(index+(code==='ArrowDown' ? 1 : -1),0,cards.length-1)]?.focus();
+        if (!event.repeat) {
+          if (code==='Escape') backFromPicker();
+          else toggleSound();
         }
+      } else if (code.startsWith('Arrow')) {
+        movePickerFocus(event);
       }
       return;
     }
@@ -2946,7 +3206,7 @@
   bindSettings();
   $('intro-sound').onclick=toggleSound;
   $('intro-sound').hidden=!window.AudioContext;
-  $('again').onclick=()=>reset();
+  $('again').onclick=playAgain;
   $('result-menu').onclick=showMenu;
 
   // The pelvis and upper body frame the spring at the waist. These particles
@@ -3188,7 +3448,7 @@
   function spinnerSlip(p) {
     return clamp((Math.abs(p.tilt)-.23)/.35,0,1);
   }
-  function drive(a,vx,vz,dt) {
+  function drive(a,vx,vz,dt,gripScale=1) {
     let grip=a.ground?.kind==='ice' ? 12 : a.ground ? 65 : 29;
     if (a.ground?.spin) {
       const slip=spinnerSlip(a.ground);
@@ -3200,7 +3460,7 @@
       const [x,z]=local(a.ground,a.x,a.z);
       if (Math.abs(x)<a.ground.w*.29 && Math.abs(z)<a.ground.d*.37) { vx*=.51; vz*=.51; }
     }
-    const accel=grip*(a.knock>0 ? .25 : 1)*dt;
+    const accel=grip*gripScale*(a.knock>0 ? .25 : 1)*dt;
     const dx=vx-a.vx, dz=vz-a.vz;
     const t=Math.min(1,accel/(length(dx,dz)||1));
     a.vx+=dx*t; a.vz+=dz*t;
@@ -3233,7 +3493,7 @@
     if (p.next.length===2) {
       const switchLane=(Math.floor(a.id/5)+p.r+Math.floor(raceTime/19))%3===0;
       const lane=switchLane ? (a.lane==='mint' ? 'plum' : 'mint') : a.lane;
-      return p.next.find(q => q.lane===lane && solid(q)) || p.next.find(solid) || p.next[0];
+      return p.next.find(q => q.lane===lane && (a.raceAI?.style==='rusher' || solid(q))) || p.next.find(solid) || p.next[0];
     }
     return p.next[0];
   }
@@ -3254,50 +3514,115 @@
       const swinging=obstacle(p,t);
       u=(Math.abs(swinging.x)>.72 ? -Math.sign(swinging.x) : side)*p.w*.25;
       v=-.67;
+    } else if (p.kind==='sweep') {
+      u=side*Math.min(p.w*.30,1.74);
+      v=.76;
     } else if (p.kind==='bumper') {
       u*=.41;
     }
     return [x+p.c*u-p.s*v,z+p.s*u+p.c*v];
   }
+  function raceBotAttack(a,p,dt) {
+    const ai=a.raceAI;
+    if (ai.style!=='aggressive' || p.kind==='start') return false;
+    if (ai.attackUntil<=raceTime) {
+      if (ai.attackAt>raceTime) return false;
+      ai.attackAt=raceTime+.25;
+      ai.attackTarget=null;
+      let best=3.45;
+      for (const other of actors) {
+        if (other===a || other.rank || other.ragdoll || other.respawnAt || other.ground!==p) continue;
+        const dx=other.x-a.x,dz=other.z-a.z,d=length(dx,dz);
+        if (d<.65 || d>4 || !onTop(p,a.x+dx/d*.64,a.z+dz/d*.64)) continue;
+        const leavesPlatform=!onTop(p,other.x+dx/d*1.45,other.z+dz/d*1.45);
+        const score=d-(leavesPlatform ? .75 : 0);
+        if (score<best) { ai.attackTarget=other; best=score; }
+      }
+      if (!ai.attackTarget) return false;
+      ai.attackUntil=raceTime+.44;
+      ai.attackAt=raceTime+1.8+(a.id%6)*.24;
+    }
+    const target=ai.attackTarget;
+    const dx=target.x-a.x,dz=target.z-a.z,d=length(dx,dz);
+    if (target.ground!==p || target.rank || target.ragdoll || target.respawnAt || !d || d>4.2 ||
+        !onTop(p,a.x+dx/d*.64,a.z+dz/d*.64)) {
+      ai.attackUntil=0;
+      return false;
+    }
+    drive(a,dx/d*a.speed*1.18,dz/d*a.speed*1.18,dt);
+    return true;
+  }
+
+  function raceBotLandingIsClear(p,t,x,z) {
+    const o=obstacle(p,t);
+    if (!o) return true;
+    const [u,v]=local(p,x,z);
+    if (p.kind==='sweep') return Math.abs(-u*Math.sin(o.angle)+v*Math.cos(o.angle))>.61;
+    if (p.kind==='punch') return o.lift<.3 || length(u-o.x,v-o.z)>1.28;
+    if (p.kind==='shutter') return Math.abs(u-o.x)>1.18;
+    return o.y>1.2 || length(u-o.x,v-o.z)>1.06;
+  }
+
+  function holdRaceBot(a,p,dt) {
+    if (p.spin || !onTop(p,a.x+a.vx*.15,a.z+a.vz*.15,-.11)) {
+      const dx=p.x-a.x,dz=p.z-a.z,scale=Math.min(3.1,length(dx,dz)*3.7)/(length(dx,dz)||1);
+      drive(a,dx*scale,dz*scale,dt);
+    } else drive(a,0,0,dt);
+  }
+
   function botControl(a,dt) {
     if (a.rank || raceTime<a.ready) { drive(a,0,0,dt); return; }
+    const ai=a.raceAI,rushing=ai.style==='rusher',novice=ai.style==='novice';
     if (a.ground) {
       const p=a.ground;
       if (!a.target || a.target.r<=p.r) a.target=pickRoute(a,p);
       const q=a.target;
       if (!q) { drive(a,0,0,dt); return; }
+      if (raceBotAttack(a,p,dt)) return;
       const power=p.kind==='spring' ? SPRING : JUMP;
       const takeoffY=surfaceHeight(p,a.x,a.z);
       const guess=flightSeconds(q.y-takeoffY,power);
       const flight=flightSeconds(heightAt(q,raceTime+guess)-takeoffY,power);
-      const [px,pz]=botLanding(a,q,raceTime+flight);
-      const dx=px-a.x, dz=pz-a.z, d=length(dx,dz)||1;
       const arrival=raceTime+flight;
-      const canLand=solidAt(q,arrival);
-      const edge=!onTop(p,a.x+dx/d*.72,a.z+dz/d*.72);
-      const near=d<a.speed*flight+.18;
+      const [px,pz]=botLanding(a,q,arrival);
+      const dx=px-a.x,dz=pz-a.z,d=length(dx,dz)||1;
+      const approachingEdge=!onTop(p,a.x+dx/d*.76,a.z+dz/d*.76);
+      const near=d<a.speed*flight+(rushing ? .53 : .18);
       const heading=(dx*a.vx+dz*a.vz)/d;
-      if (canLand && ((near && heading>a.speed*.54) || edge)) {
-        a.vx=clamp(dx/flight,-a.speed,a.speed)*.77+a.vx*.23;
-        a.vz=clamp(dz/flight,-a.speed,a.speed)*.77+a.vz*.23;
-        jump(a,power);
-      } else if (!canLand && (near || edge) && p.kind!=='crumble' && p.kind!=='blink') {
-        if (p.spin) {
-          const cx=p.x-a.x,cz=p.z-a.z,scale=a.speed/Math.max(.8,length(cx,cz));
-          drive(a,cx*scale,cz*scale,dt);
-        } else drive(a,0,0,dt);
+      const linedUp=heading>a.speed*(rushing ? .43 : .50);
+      const wantsJump=near && linedUp || approachingEdge;
+      const unsafeSupport=p.kind==='crumble' || (p.kind==='blink' && blinkPhase(p,raceTime)>.95);
+      const risky=trapKinds.has(q.kind) || q.motion || q.spin || q.kind==='blink' || q.kind==='crumble';
+      if (wantsJump && ai.checkedPlatform!==p && !unsafeSupport) {
+        const pause=novice ? 1.72+(a.id%6)*.14 : rushing ? (risky && (p.r+a.id)%4===0 ? .29 : 0)
+          : risky ? .51+(a.id%5)*.11 : (p.r+a.id)%3!==0 ? .32+(a.id%4)*.09 : 0;
+        ai.checkedPlatform=p;
+        ai.waitUntil=raceTime+pause;
       }
-      else drive(a,dx/d*a.speed,dz/d*a.speed,dt);
+      const canLand=solidAt(q,arrival) && (rushing || (solidAt(q,arrival+.14) && raceBotLandingIsClear(q,arrival,px,pz)));
+      const waiting=ai.checkedPlatform===p && raceTime<ai.waitUntil;
+      if (!unsafeSupport && (waiting || !canLand && (near || approachingEdge))) {
+        holdRaceBot(a,p,dt);
+        return;
+      }
+      if (wantsJump && (canLand || unsafeSupport || rushing)) {
+        ai.checkedPlatform=null;
+        ai.missOffset=novice && random()<.28 ? (random()<.5 ? -1 : 1)*q.w*mix(.46,.62,random()) : 0;
+        const correction=rushing || novice ? .58 : .77;
+        a.vx=mix(a.vx,clamp((dx+q.c*ai.missOffset)/flight,-a.speed,a.speed),correction);
+        a.vz=mix(a.vz,clamp((dz+q.s*ai.missOffset)/flight,-a.speed,a.speed),correction);
+        jump(a,power);
+      } else drive(a,dx/d*a.speed,dz/d*a.speed,dt);
       return;
     }
     const q=a.target;
     if (!q || !a.jumped) return;
     const remaining=(a.vy+Math.sqrt(Math.max(0,a.vy*a.vy+2*G*(a.y-q.y))))/G;
     const [x,z]=botLanding(a,q,raceTime+Math.max(0,remaining));
-    const dx=x-a.x, dz=z-a.z;
-    const time=Math.max(.19,remaining*.91), speed=length(dx,dz)/time;
+    const dx=x+q.c*ai.missOffset-a.x,dz=z+q.s*ai.missOffset-a.z;
+    const time=Math.max(.19,remaining*.91),speed=length(dx,dz)/time;
     const scale=speed ? Math.min(1,a.speed*1.08/speed)/time : 0;
-    drive(a,dx*scale,dz*scale,dt);
+    drive(a,dx*scale,dz*scale,dt,rushing || novice ? .64 : 1);
   }
 
   function updateHeading(a,dt) {
@@ -3460,17 +3785,26 @@
       const recordKey=level.record;
       let best=a.finishTime;
       try {
-        best=Math.min(+localStorage.getItem(recordKey) || Infinity,best);
-        localStorage.setItem(recordKey,best);
+        if (recordKey) best=Math.min(+localStorage.getItem(recordKey) || Infinity,best);
+        if (recordKey) localStorage.setItem(recordKey,best);
       } catch {}
       $('result-title').textContent='Финиш!';
       $('summary').textContent=place(a);
-      $('best').textContent=`Лучшее время ${best.toFixed(1)} с`;
+      $('best').textContent=recordKey ? `Лучшее время ${best.toFixed(1)} с` : '';
     }
     $('result').hidden=false;
     $('again').focus();
   }
   function advanceActor(a,dt) {
+    if (a.respawnAt) {
+      const remaining=a.respawnAt-raceTime;
+      if (remaining<=1e-8) respawnClassicPlayer(a);
+      else {
+        const text=String(Math.ceil(remaining-1e-8));
+        if (a.ui.count.textContent!==text) a.ui.count.textContent=text;
+      }
+      return;
+    }
     a.ghost=Math.max(0,a.ghost-dt);
     a.knock=Math.max(0,a.knock-dt);
     a.impact=Math.max(0,a.impact-dt);
@@ -3591,20 +3925,29 @@
     const tipZ=speed>.35 ? a.vz*.45 : Math.cos(a.face);
     startRagdoll(a,tipX,tipZ);
   }
+  function respawnClassicPlayer(a) {
+    spawn(a);
+    a.ghost=.7;
+    resetCamera(a);
+    a.ui.count.hidden=true;
+    toast(a,'Возвращение на старт');
+    spark(a.x,a.y+.4,a.z,a.color,16,3);
+  }
   function fallOut(a) {
-    if (!a.human || split) {
-      spawn(a); a.ghost=.7;
-      if (a.human) {
-        resetCamera(a);
-        toast(a,'Возвращение на старт');
-        tone([[295,95,.4,0,'triangle']],.077);
-        spark(a.x,a.y+.4,a.z,a.color,16,3);
-      }
-    } else {
-      mode='fall'; countdown=.52;
-      tone([[295,95,.4,0,'triangle']],.077);
-      toast(a,'Ой, в облака!',.72);
+    if (!a.human) {
+      spawn(a);
+      a.ghost=.7;
+      return;
     }
+    tone([[295,95,.4,0,'triangle']],.077);
+    if (split) {
+      respawnClassicPlayer(a);
+      return;
+    }
+    a.respawnAt=raceTime+3;
+    a.ui.count.textContent='3';
+    a.ui.count.hidden=false;
+    toast(a,'Возвращение на старт',3);
   }
   function knock(a,x,z,power,vertical) {
     a.from=a.ground || a.from;
@@ -3649,7 +3992,7 @@
     }
     if (!pa) return;
     const closing=(pa.vx-pb.vx)*nx+(pa.vy-pb.vy)*ny+(pa.vz-pb.vz)*nz;
-    const impulse=clamp(closing*.78,0,13),depth=Math.min(.12,best*.52);
+    const impulse=clamp(closing*.78*(level===spinnerArena ? 2.5 : 1),0,level===spinnerArena ? 24 : 13),depth=Math.min(.12,best*.52);
     const incoming=a.vx*nx+a.vy*ny+a.vz*nz;
     if (!b.ragdoll && closing>0 && incoming>0 && length(a.vx,a.vy,a.vz)>a.speed*ragdollImpactSpeedRatio) {
       const y=clamp(pa.y,b.y+.32,b.y+1.82);
@@ -3662,14 +4005,36 @@
     pushActorAt(a,pa,-nx,-ny,-nz,depth,impulse);
     pushActorAt(b,pb,nx,ny,nz,depth,impulse);
   }
+  function spinnerPush(a,b,nx,nz) {
+    const alongA=a.vx*nx+a.vz*nz,alongB=b.vx*nx+b.vz*nz;
+    const closing=alongA-alongB;
+    if (closing<=0) return;
+    const attack=Math.max(0,alongA)-Math.max(0,-alongB);
+    const impulse=Math.min(Math.abs(attack),closing)*.97*2.5;
+    const cancelled=Math.min(Math.max(0,alongA),Math.max(0,-alongB));
+    a.vx-=nx*cancelled*.91; a.vz-=nz*cancelled*.91;
+    b.vx+=nx*cancelled*.91; b.vz+=nz*cancelled*.91;
+    if (impulse<.1) return;
+    const direction=Math.sign(attack),target=direction>0 ? b : a,source=direction>0 ? a : b;
+    const x=nx*direction,z=nz*direction;
+    source.vx-=x*impulse*.18; source.vz-=z*impulse*.18;
+    target.vx+=x*impulse; target.vz+=z*impulse;
+    target.knock=clamp(impulse*.04,.12,.60);
+    if (impulse>=spinnerRagdollImpulse) {
+      target.vy=Math.max(target.vy,3.3);
+      startRagdoll(target,x*2.5,z*2.5);
+      spark(target.x,target.y+.65,target.z,HOT,8,3);
+      if (target.human) tone([[188,85,.18,0,'triangle']],.085);
+    }
+  }
   function collide() {
     const diameter=.93;
     for (let i=0;i<actors.length;i++) {
       const a=actors[i];
-      if (a.ghost>0 || a.rank) continue;
+      if (a.ghost>0 || a.rank || a.respawnAt) continue;
       for (let j=i+1;j<actors.length;j++) {
         const b=actors[j];
-        if (b.ghost>0 || b.rank) continue;
+        if (b.ghost>0 || b.rank || b.respawnAt) continue;
         if (a.ragdoll || b.ragdoll) {
           if (a.ragdoll) collideBody(a,b);
           else collideBody(b,a);
@@ -3681,12 +4046,30 @@
         const d=Math.sqrt(squared), nx=d>.0001 ? dx/d : 1, nz=d>.0001 ? dz/d : 0;
         const separation=(diameter-d)*.51;
         a.x-=nx*separation; a.z-=nz*separation; b.x+=nx*separation; b.z+=nz*separation;
+        if (level===spinnerArena) {
+          spinnerPush(a,b,nx,nz);
+          continue;
+        }
         const closing=(a.vx-b.vx)*nx+(a.vz-b.vz)*nz;
         if (closing<=0) continue;
         const impulse=closing*.97;
         a.vx-=nx*impulse; a.vz-=nz*impulse;
         b.vx+=nx*impulse; b.vz+=nz*impulse;
         if (impulse>1.1) a.knock=b.knock=clamp(impulse*.036,.09,.33);
+        if (!isSurvival(level) && closing>2.8) {
+          const attackA=a.raceAI?.attackTarget===b && a.raceAI.attackUntil>raceTime;
+          const attackB=b.raceAI?.attackTarget===a && b.raceAI.attackUntil>raceTime;
+          if (attackA!==attackB) {
+            const attacker=attackA ? a : b,target=attackA ? b : a;
+            const shove=(attackA ? 1 : -1)*clamp(closing*.87,2.5,8);
+            attacker.raceAI.attackUntil=0;
+            target.vx+=nx*shove;
+            target.vz+=nz*shove;
+            target.knock=.48;
+            spark(target.x,target.y+.66,target.z,HOT,7,2.8);
+            if (target.human) toast(target,'Соперник толкнул!',.80);
+          }
+        }
         const rider=a.human ? a : b.human ? b : null;
         if (rider && impulse>2.6 && rider.impact<=0) {
           rider.impact=.19;
@@ -3740,12 +4123,8 @@
     tab.sway+=tab.swaySpeed*dt;
     tab.lift+=tab.liftSpeed*dt;
   }
-  function armArenaTile(p) {
-    if (!p.breakAt) p.breakAt=raceTime+arenaBreakDelay;
-  }
-
   function arenaBotControl(a,dt) {
-    const ground=a.ground;
+    const ground=a.ground,reach=5.9;
     let target=a.arenaTarget;
     if (ground) {
       if (raceTime<a.ready) return;
@@ -3755,30 +4134,34 @@
         let best=-Infinity;
         target=null;
         for (let j=ground.j-2;j<=ground.j+2;j++) for (let i=ground.i-2;i<=ground.i+2;i++) {
-          if (Math.abs(i)>6 || Math.abs(j)>6) continue;
-          const p=floor.tiles.get(j*17+i);
-          if (!p || p===ground) continue;
+          const p=arenaTileAtCell(floor,i,j);
+          if (!p || p===ground || !solid(p)) continue;
           const distance=length(p.x-a.x,p.z-a.z);
-          if (distance>5.9 || !solidAt(p,raceTime+distance/a.speed+.12)) continue;
+          if (distance>reach) continue;
           const toward=(p.x-a.x)*a.vx+(p.z-a.z)*a.vz;
-          const score=Math.random()*1.6-distance*.55-length(p.x,p.z)*.12+toward*.047-(p.breakAt ? 2 : 0);
+          const cautious=a.tileStyle==='cautious',rushing=a.tileStyle==='rusher';
+          const score=Math.random()*1.6-distance*(rushing ? .34 : .55)-length(p.x,p.z)*(cautious ? .19 : .10)+
+            toward*(rushing ? .076 : .047)+p.alpha*(cautious ? 3.2 : 1.45);
           if (score>best) { best=score; target=p; }
         }
         a.arenaTarget=target;
       }
       if (target) {
         const between=arenaTileAt(arenaFloors[ground.floor],mix(a.x,target.x,.47),mix(a.z,target.z,.47));
-        if ((!between || !solid(between) || ground.breakAt-raceTime<.15) && random()<.85) jump(a);
+        if ((!between || !solid(between) || ground.alpha<.30) && random()<.85) jump(a);
       }
     }
     if (!ground && (!target || !solid(target) || a.y<target.y-.08)) {
       target=null;
-      for (let i=a.from.floor+1;i<arenaFloors.length;i++) {
-        const floor=arenaFloors[i];
+      const centerI=Math.round(a.x/arenaStep),centerJ=Math.round(a.z/arenaStep);
+      const radius=Math.ceil(reach/arenaStep);
+      for (let f=a.from.floor+1;f<arenaFloors.length;f++) {
+        const floor=arenaFloors[f];
         if (floor.y>a.y) continue;
-        let nearest=5.9;
-        for (const p of floor.tiles.values()) {
-          if (!solidAt(p,raceTime+.17)) continue;
+        let nearest=reach;
+        for (let j=centerJ-radius;j<=centerJ+radius;j++) for (let i=centerI-radius;i<=centerI+radius;i++) {
+          const p=arenaTileAtCell(floor,i,j);
+          if (!p || !solid(p)) continue;
           const distance=length(p.x-a.x,p.z-a.z);
           if (distance<nearest) { nearest=distance; target=p; }
         }
@@ -3804,7 +4187,6 @@
       const p=arenaTileAt(arenaFloors[a.ground.floor],a.x,a.z);
       if (p && solid(p)) {
         a.ground=a.from=p;
-        armArenaTile(p);
         return;
       }
       a.ground=null;
@@ -3823,7 +4205,6 @@
       a.squash=clamp(-a.vy*.052,.1,.77);
       a.vy=0;
       a.jumped=false;
-      armArenaTile(p);
       if (a.human) spark(a.x,a.y+.04,a.z,CREAM,5,1.55);
       break;
     }
@@ -3853,7 +4234,180 @@
     $('again').focus();
   }
 
-  function simulateArena(dt) {
+  function spinnerAngle(t) {
+    t=Math.max(0,t-.85);
+    return Math.PI*.52+.56*t+.74*(t-8*(1-Math.exp(-t/8)));
+  }
+  function canTargetSpinner(a,other) {
+    return other && other!==a && !other.rank && other.y>=-.25 &&
+      Math.abs(a.y-other.y)<2.1 && onTop(spinnerDeck,other.x,other.z);
+  }
+  function chooseSpinnerTarget(a) {
+    let target=null,best=Infinity;
+    for (const other of actors) {
+      if (!canTargetSpinner(a,other)) continue;
+      const distance=length(other.x-a.x,other.z-a.z);
+      const nearEdge=Math.max(0,length(other.x,other.z)-9);
+      const wantsSpace=a.spinnerAI.profile.style==='evader';
+      const score=wantsSpace ? distance : distance-nearEdge*.26+(other.ragdoll ? 2 : 0)-
+        (other===a.spinnerAI.target ? .65 : 0);
+      if (score<best) { target=other; best=score; }
+    }
+    return target;
+  }
+  function spinnerThreat(a) {
+    let threat=null,earliest=.32+(a.id%5)*.023;
+    for (const other of actors) {
+      if (!canTargetSpinner(a,other) || other.ragdoll || Math.abs(a.y-other.y)>.9) continue;
+      const dx=a.x-other.x,dz=a.z-other.z;
+      const distance=length(dx,dz);
+      if (distance<.65 || distance>6.5) continue;
+      const speed=length(other.vx,other.vz);
+      if (speed<5.1 || dx*other.vx+dz*other.vz<distance*speed*.73) continue;
+      const vx=other.vx-a.vx,vz=other.vz-a.vz;
+      const time=(dx*vx+dz*vz)/(vx*vx+vz*vz || 1);
+      if (time<.055 || time>earliest || length(dx-vx*time,dz-vz*time)>1.12) continue;
+      threat=other; earliest=time;
+    }
+    return threat;
+  }
+  function beginSpinnerDodge(a,threat) {
+    const ai=a.spinnerAI,speed=length(threat.vx,threat.vz);
+    const x=-threat.vz/speed,z=threat.vx/speed;
+    const offset=(a.x-threat.x)*x+(a.z-threat.z)*z;
+    let side=Math.abs(offset)>.19 ? Math.sign(offset) : ai.flank;
+    if (!onTop(spinnerDeck,a.x+x*side*2.8,a.z+z*side*2.8,-.75)) side*=-1;
+    ai.dodgeX=x*side; ai.dodgeZ=z*side;
+    ai.dodgeAt=raceTime+ai.profile.reaction;
+    ai.dodgeUntil=ai.dodgeAt+.32+(a.id%3)*.045;
+    ai.dodgeReady=ai.dodgeUntil+1.1+(a.id%6)*.18;
+  }
+  function planSpinnerMove(a) {
+    const ai=a.spinnerAI,target=chooseSpinnerTarget(a);
+    ai.reconsiderAt=raceTime+.43+(a.id%6)*.047;
+    ai.goalX=0; ai.goalZ=0;
+    if (!target) { ai.target=null; return; }
+    const dx=target.x-a.x,dz=target.z-a.z;
+    const distance=Math.max(.05,length(dx,dz));
+    const {style}=ai.profile;
+    const fleeWithin=style==='evader' ? 7 : style==='balanced' ? 2.35 : 0;
+    if (distance<fleeWithin) {
+      ai.goalX=a.x-dx/distance*5.4;
+      ai.goalZ=a.z-dz/distance*5.4;
+      ai.target=target;
+      return;
+    }
+    if (style==='evader') return;
+    if (target!==ai.target) {
+      ai.target=target;
+      const side=a.x*target.z-a.z*target.x;
+      if (Math.abs(side)>.15) ai.flank=Math.sign(side);
+    }
+    const radius=length(target.x,target.z);
+    const nx=radius>1 ? target.x/radius : dx/distance;
+    const nz=radius>1 ? target.z/radius : dz/distance;
+    const approachX=nx*.72-nz*ai.flank*.69,approachZ=nz*.72+nx*ai.flank*.69;
+    const aligned=(dx*approachX+dz*approachZ)/distance;
+    if (distance<2.6 || (distance<5 && aligned>.64)) {
+      const correction=(a.id%5-2)*.18;
+      ai.goalX=target.x+target.vx*.065-nz*correction;
+      ai.goalZ=target.z+target.vz*.065+nx*correction;
+      ai.chargeUntil=ai.reconsiderAt;
+    } else {
+      ai.goalX=target.x-approachX*2.8;
+      ai.goalZ=target.z-approachZ*2.8;
+    }
+  }
+  function spinnerBotControl(a,dt) {
+    const ai=a.spinnerAI;
+    if (a.ground && a.knock<.15 && raceTime>=ai.noticeAt && raceTime>=ai.dodgeReady) {
+      ai.noticeAt=raceTime+.20+(a.id%6)*.037;
+      const threat=spinnerThreat(a);
+      if (threat) beginSpinnerDodge(a,threat);
+    }
+    const dodging=raceTime>=ai.dodgeAt && raceTime<ai.dodgeUntil;
+    if (dodging) ai.chargeUntil=0;
+    else if (raceTime>=ai.reconsiderAt) planSpinnerMove(a);
+    const dx=dodging ? ai.dodgeX : ai.goalX-a.x,dz=dodging ? ai.dodgeZ : ai.goalZ-a.z;
+    const charging=raceTime<ai.chargeUntil;
+    const distance=length(dx,dz)||1;
+    const speed=dodging ? a.speed*.84 : charging ? a.speed : Math.min(a.speed*.91,distance*3.4);
+    let vx=dx/distance*speed,vz=dz/distance*speed;
+    const radius=length(a.x,a.z)||1,nx=a.x/radius,nz=a.z/radius;
+    const outward=vx*nx+vz*nz;
+    const projected=radius+Math.max(0,a.vx*nx+a.vz*nz)*.27;
+    if (projected>spinnerRadius-2.7) {
+      const correction=Math.max(0,outward)+clamp((projected-spinnerRadius+2.7)*3.2,0,a.speed);
+      vx-=nx*correction; vz-=nz*correction;
+    }
+    const walkSpeed=length(vx,vz);
+    if (walkSpeed>.15) {
+      const turn=angleTo(ai.heading,Math.atan2(vx,vz));
+      const maxTurn=ai.profile.turn*dt*(a.ground ? 1 : .72);
+      ai.heading+=clamp(turn,-maxTurn,maxTurn);
+      const pace=walkSpeed*mix(.26,1,Math.max(0,Math.cos(turn)));
+      drive(a,Math.sin(ai.heading)*pace,Math.cos(ai.heading)*pace,dt,.42);
+    } else drive(a,0,0,dt,.42);
+    if (!a.ground || raceTime<a.ready || (charging && a.id%3===2)) return;
+    const delay=.12+(a.id%7)*.023;
+    const angle=spinnerAngle(raceTime+delay);
+    const x=a.x+a.vx*delay,z=a.z+a.vz*delay;
+    if (Math.abs(z*Math.cos(angle)-x*Math.sin(angle))<.82) {
+      jump(a);
+      a.ready=raceTime+1.15+(a.id%5)*.24;
+    }
+  }
+  function hitSpinner(a) {
+    if (raceTime<Math.max(.85,a.barHitAt)) return;
+    const angle=spinnerAngle(raceTime),ux=Math.cos(angle),uz=Math.sin(angle);
+    const node=a.ragdoll?.joints.hip;
+    const x=node?.x ?? a.x,z=node?.z ?? a.z;
+    const along=x*ux+z*uz;
+    const feet=node ? node.y-.42 : a.y;
+    if (Math.abs(along)>spinnerRadius+.42 || Math.abs(z*ux-x*uz)>spinnerHalfWidth+.40 ||
+        feet>spinnerHeight+.36 || feet+1.25<spinnerHeight-.34) return;
+    const side=Math.sign(along)||1,nx=-uz*side,nz=ux*side;
+    const power=clamp(6+Math.abs(along)*.95*(1.3-.74*Math.exp(-raceTime/8)),7,25);
+    a.barHitAt=raceTime+.65;
+    a.knock=.54;
+    if (node) pushActorAt(a,node,nx,.18,nz,.15,power);
+    else {
+      knock(a,nx,nz,power,2.8);
+      a.knock=.54;
+      if (power>=spinnerRagdollImpulse) startRagdoll(a,nx*2.2,nz*2.2);
+    }
+  }
+  function advanceSpinnerRunner(a,dt) {
+    if (a.ragdoll) {
+      const contact=ragdollSupport(a);
+      const ready=a.human ? a.ragdoll.supportedFor>=ragdollGetUpDelay-1e-9 && a.ragdoll.jumpRequested
+        : a.ragdoll.supportedFor>=ragdollGetUpDelay;
+      if (contact && ready) recoverBody(a,contact);
+      else {
+        a.ragdoll.jumpRequested=false;
+        advanceBody(a,dt);
+        return;
+      }
+    }
+    if (a.human) playerControl(a,dt);
+    else spinnerBotControl(a,dt);
+    const deck=spinnerDeck;
+    const speed=length(a.vx,a.vz);
+    if (speed>.5) {
+      a.face+=angleTo(a.face,Math.atan2(a.vx,a.vz))*(1-Math.exp(-dt*8.7));
+      if (a.ground) a.step+=speed*dt*2.6;
+    }
+    a.x+=a.vx*dt; a.z+=a.vz*dt;
+    if (a.ground && onTop(deck,a.x,a.z)) return;
+    const oldY=a.y;
+    a.ground=null;
+    a.vy=Math.max(-TERMINAL_FALL_SPEED,a.vy-G*dt);
+    a.y+=a.vy*dt;
+    if (a.vy<0 && oldY>=deck.y && a.y<=deck.y && onTop(deck,a.x,a.z)) {
+      a.y=deck.y; a.vy=0; a.ground=deck; a.jumped=false; a.squash=.42;
+    }
+  }
+  function simulateSurvival(dt) {
     const fallen=[];
     for (const a of actors) {
       if (a.rank) continue;
@@ -3861,21 +4415,35 @@
       a.impact=Math.max(0,a.impact-dt);
       a.squash=Math.max(0,a.squash-dt*4.7);
       a.buffer=Math.max(0,a.buffer-dt);
-      if (a.ground) {
-        armArenaTile(a.ground);
-        if (!solid(a.ground)) {
-          a.ground=null;
-          a.launchY=a.y;
-        }
-      }
-      if (a.human) playerControl(a,dt);
-      else arenaBotControl(a,dt);
       const oldY=a.y;
-      advanceArenaRunner(a,dt);
+      if (level===spinnerArena) {
+        if (a.human && length(a.x,a.z)>1.2) {
+          const inward=Math.atan2(-a.x,a.z);
+          a.camera.yaw+=angleTo(a.camera.yaw,inward)*(1-Math.exp(-dt*7));
+        }
+        advanceSpinnerRunner(a,dt);
+        hitSpinner(a);
+      } else {
+        if (a.ground) {
+          if (solid(a.ground)) fadingArenaTiles.add(a.ground);
+          else {
+            a.ground=null;
+            a.launchY=a.y;
+          }
+        }
+        if (a.human) playerControl(a,dt);
+        else arenaBotControl(a,dt);
+        advanceArenaRunner(a,dt);
+        if (a.ground) fadingArenaTiles.add(a.ground);
+      }
       if (a.y<arenaFallBoundary) {
         const fraction=clamp((oldY-arenaFallBoundary)/(oldY-a.y),0,1);
         fallen.push({a,time:raceTime-dt*(1-fraction)});
       } else if (!reduced) updateCostumeMotion(a,dt);
+    }
+    for (const p of fadingArenaTiles) {
+      p.alpha=Math.max(0,p.alpha-dt/arenaFadeSeconds);
+      if (p.alpha===0) fadingArenaTiles.delete(p);
     }
     if (fallen.length) {
       fallen.sort((a,b)=>a.time-b.time);
@@ -3901,19 +4469,19 @@
         for (const a of humans) { a.ui.count.hidden=true; toast(a,'Вперёд!',.78); }
         tone([[440,660,.18,0,'triangle']],.075);
       } else for (const a of humans) a.ui.count.textContent=Math.ceil(countdown);
-    } else if (mode==='running' && level===arena) {
+    } else if (mode==='running' && isSurvival(level)) {
       raceTime+=dt;
-      simulateArena(dt);
+      simulateSurvival(dt);
     } else if (mode==='running') {
       raceTime+=dt;
       // Check the support before moving the deck and carrying its riders along.
       for (const a of actors) {
-        if (a.rank || a.ragdoll || !a.ground) continue;
+        if (a.rank || a.respawnAt || a.ragdoll || !a.ground) continue;
         if (!solid(a.ground) || !onTop(a.ground,a.x,a.z,.13)) leavePlatform(a);
       }
       updateCourse(dt);
       for (const a of actors) {
-        if (a.rank) continue;
+        if (a.rank || a.respawnAt) continue;
         if (a.ragdoll) {
           const contact=ragdollSupport(a);
           const ready=a.human ? a.ragdoll.supportedFor>=ragdollGetUpDelay-1e-9 && a.ragdoll.jumpRequested
@@ -3931,11 +4499,8 @@
         if (mode!=='running') break;
       }
       if (mode==='running') collide();
-      if (!reduced) for (const a of actors) if (!a.rank && !a.ragdoll) updateCostumeMotion(a,dt);
-      for (const a of humans) updateHeading(a,dt);
-    } else if (mode==='fall') {
-      countdown-=dt;
-      if (countdown<=0) reset(true);
+      if (!reduced) for (const a of actors) if (!a.rank && !a.respawnAt && !a.ragdoll) updateCostumeMotion(a,dt);
+      for (const a of humans) if (!a.respawnAt) updateHeading(a,dt);
     }
     for (const a of humans) if (a.toastUntil<wallTime) a.ui.toast.hidden=true;
     for (let i=particles.length-1;i>=0;i--) {
@@ -4009,24 +4574,37 @@
       layer(slab,0,.018,side*d*.32,.16,.029,d*.26,WHITE);
     }
   }
-  function drawArenaTile(p,preview=false) {
-    const age=preview || !p.breakAt ? -Infinity : raceTime-p.breakAt;
-    if (age>=arenaDropTime) return;
-    const dropping=age>=0;
-    const shake=age<0 && Number.isFinite(age) && !reduced ? Math.sin(raceTime*53)*.038 : 0;
-    const drop=dropping ? 13*age*age : 0;
-    const y=p.y-.23+shake-drop;
-    const roll=dropping && !reduced ? age*(p.i%2 ? 1.9 : -1.9) : 0;
-    const warning=Number.isFinite(age) ? clamp(1+age/arenaBreakDelay,0,1) : 0;
-    draw(box,p.x,y,p.z,p.w,.46,p.d,p.color,0,1,roll,material.enamel);
-    if (warning>0 && !dropping) {
-      const color=warning>.66 ? '#a34957' : '#7a577f';
-      draw(box,p.x-.20,y+.244,p.z-.22,.074,.018,.91,color,.72);
-      draw(box,p.x+.23,y+.244,p.z+.43,.074,.018,.66,color,-.59);
+  function drawArenaTile(p) {
+    const thickness=.72;
+    draw(arenaSlab,p.x,p.y-thickness/2,p.z,p.w,thickness,p.d,p.color,0,1,0,material.grip,0,null,null,null,finishEffect.arenaTile);
+  }
+  function drawSpinnerArena() {
+    const w=spinnerRadius*2;
+    draw(roundDeck,0,-.62,0,w*.976,.82,w*.976,'#38798a',0,1,0,material.frame);
+    draw(roundDeck,0,-.23,0,w,.46,w,'#e99f53',0,1,0,material.enamel);
+    draw(disk,0,.012,0,w*.981,1,w*.981,'#fff1c0',0,1,0,material.enamel);
+    draw(disk,0,.022,0,w*.951,1,w*.951,'#63c9ba',0,1,0,material.grip);
+    draw(disk,0,.028,0,12,1,12,'#429e9b',0,1,0,material.grip);
+    draw(disk,0,.034,0,10.9,1,10.9,'#77d5c4',0,1,0,material.enamel);
+    for (let i=0;i<16;i++) {
+      const angle=i*TAU/16,r=spinnerRadius*.91;
+      draw(slab,Math.cos(angle)*r,.033,Math.sin(angle)*r,.72,.035,.16,'#c1f2d9',-angle,1,0,material.enamel);
     }
   }
+  function drawSpinnerBar(t) {
+    const angle=spinnerAngle(t),ux=Math.cos(angle),uz=Math.sin(angle);
+    const w=spinnerRadius*2;
+    draw(roundDeck,0,.34,0,1.62,.68,1.62,'#394f70',0,1,0,material.frame);
+    draw(slab,0,spinnerHeight,0,w,.59,spinnerHalfWidth*2,'#eb694e',-angle,1,0,material.enamel);
+    draw(slab,0,spinnerHeight+.23,0,w*.99,.20,.74,'#ffaf59',-angle,1,0,material.enamel);
+    for (let i=-8;i<=8;i++) {
+      const d=i*2.08;
+      draw(slab,ux*d,spinnerHeight+.341,uz*d,.31,.028,.66,'#fff1cb',-angle+.45,1,0,material.grip);
+    }
+    draw(ball,0,1.18,0,1.10,.58,1.10,'#ffe479',0,1,0,material.enamel);
+  }
   function drawPlatform(p) {
-    if (p.kind==='arena') { drawArenaTile(p); return; }
+    if (p===spinnerDeck) { drawSpinnerArena(); return; }
     const [top,base,below]=paint[p.kind==='spring' ? 'spring' : p.lane];
     const {y,w,d}=p,x=0,z=0;
     if (p.spin) { drawSpinner(p,top,base,below); return; }
@@ -4365,12 +4943,12 @@
   }
 
   function updateHud() {
-    if (level===arena) {
+    if (isSurvival(level)) {
       const active=actors.length-finishers.length+(finishers.some(a=>a.rank===1) ? 1 : 0);
       for (const a of humans) {
         a.ui.place.textContent=a.rank ? `${a.rank}/${actors.length}` : '—';
         a.ui.time.textContent=`${(a.rank ? a.finishTime : raceTime).toFixed(1)} с`;
-        a.ui.section.textContent=a.rank===1 ? 'Победа' : a.rank ? 'Выбыл' : `Этаж ${a.from.floor+1}`;
+        a.ui.section.textContent=a.rank===1 ? 'Победа' : a.rank ? 'Выбыл' : level===arena ? `Этаж ${a.from.floor+1}` : 'Вертушка';
         a.ui.stage.textContent=`В игре ${active}/${actors.length}`;
         a.ui.bar.style.transform=`scaleX(${active/actors.length})`;
       }
@@ -4386,7 +4964,7 @@
       p.ui.place.textContent=`${mode==='countdown' ? '—' : rank}/${actors.length}`;
       p.ui.time.textContent=`${(p.rank ? p.finishTime : raceTime).toFixed(1)} с`;
       p.ui.stage.textContent=`${p.stage} / ${lastRow}`;
-      p.ui.section.textContent=p.stage===lastRow ? 'Финиш' : level===ridge && p.stage>0 ? level.name : p.stage>=44 ? 'Третий виток' : p.stage>=22 ? 'Второй виток' : p.stage>0 ? 'Первый виток' : 'Старт';
+      p.ui.section.textContent=p.stage===lastRow ? 'Финиш' : (level.generated || level!==spiral && p.stage>0) ? level.name : p.stage>=44 ? 'Третий виток' : p.stage>=22 ? 'Второй виток' : p.stage>0 ? 'Первый виток' : 'Старт';
       p.ui.bar.style.transform=`scaleX(${p.stage/lastRow})`;
     }
   }
@@ -4532,8 +5110,8 @@
     gl.uniform1f(uniform.fogStrength,.04);
     for (const [thumbnail,map] of pendingPreviews) {
       const size=Math.min(thumbnail.width,width,height);
-      const eye=map===arena ? [37,40,46] : map===spiral ? [81,69,94] : [89,70,35];
-      const aim=map===arena ? [0,10,0] : map===spiral ? [17,39,-31] : [12,10,-49];
+      const eye=map===arena ? [69,51,84] : map===spinnerArena ? [45,45,53] : map===spiral ? [81,69,94] : [89,70,35];
+      const aim=map===arena ? [0,10,0] : map===spinnerArena ? [0,.5,0] : map===spiral ? [17,39,-31] : [12,10,-49];
       const lens=perspective(.72,1,.12,230);
       gl.viewport(0,0,size,size);
       gl.scissor(0,0,size,size);
@@ -4542,12 +5120,13 @@
       multiply(lens,view(eye,aim),skinVP);
       setSceneProjection(skinVP,size,lens[5]);
       gl.uniform3fv(uniform.eye,eye);
-      if (map===arena) for (const p of map.course) drawArenaTile(p,true);
+      if (map===arena) for (const p of map.course) drawArenaTile(p);
       else for (const p of map.course) {
         drawPlatform(p);
         if (hasFixture(p)) drawFixture(p);
       }
-      for (const cloud of clouds.slice(0,10)) drawCloud(cloud);
+      if (map===spinnerArena) drawSpinnerBar(1.2);
+      else if (map!==arena) for (const cloud of clouds.slice(0,10)) drawCloud(cloud);
       thumbnail.getContext('2d').drawImage(canvas,0,height-size,size,size,0,0,thumbnail.width,thumbnail.height);
       levelPreviews.set(map,thumbnail);
     }
@@ -4559,7 +5138,10 @@
   function arenaCameraPose(a,yaw) {
     const fx=Math.sin(yaw),fz=-Math.cos(yaw);
     const y=Math.max(arenaFallBoundary,a.y);
-    return {eye:[a.x-fx*12,y+15,a.z-fz*12],aim:[a.x+fx*3.2,y-1,a.z+fz*3.2]};
+    if (level===spinnerArena) {
+      return {eye:[a.x-fx*15,y+17+length(a.x,a.z)*.25,a.z-fz*15],aim:[0,.45,0]};
+    }
+    return {eye:[a.x-fx*14,y+17,a.z-fz*14],aim:[a.x+fx*3.8,y-1,a.z+fz*3.8]};
   }
 
   function render(dt) {
@@ -4581,7 +5163,7 @@
     }
     const shadows=new Map();
     for (const a of actors) {
-      if (a.rank && (level===arena || !a.human)) continue;
+      if (a.respawnAt || (a.rank && (isSurvival(level) || !a.human))) continue;
       const p=level===arena ? arenaFloors.map(floor=>arenaTileAt(floor,a.x,a.z)).find(q=>q && q.y<=a.y+.035 && solid(q))
         : a.ground || course.findLast(q=>onTop(q,a.x,a.z,.22) && surfaceHeight(q,a.x,a.z)<=a.y+.035 && solid(q));
       if (!p) continue;
@@ -4601,7 +5183,8 @@
 
   function renderView(viewer,w,h,dt,shadows) {
     const arenaView=level===arena;
-    const runnerView=arenaView && viewer.rank
+    const survivalView=isSurvival(level);
+    const runnerView=survivalView && viewer.rank
       ? humans.find(a=>!a.rank) ?? actors.find(a=>!a.rank) ?? viewer : viewer;
     const camera=viewer.camera;
     const {eye:cam,aim,yaw:cameraYaw,vp}=camera;
@@ -4621,8 +5204,11 @@
     const ahead=mix(5.8,3.45,drop),lookHeight=mix(narrow ? 1.4 : 1.58,-7.0,drop);
     let eyeTarget=intro ? (narrow ? [29,35,48] : [23,25,31]) : [runnerView.x-forwardX*back-forwardZ*side,focusY+eyeHeight,runnerView.z-forwardZ*back+forwardX*side];
     let lookTarget=intro ? (narrow ? [9,10,-22] : [-5.7,11.0,-20]) : [runnerView.x+forwardX*ahead,focusY+lookHeight,runnerView.z+forwardZ*ahead];
-    if (arenaView) {
-      const pose=arenaCameraPose(runnerView,runnerView.arenaYaw);
+    if (survivalView) {
+      const yaw=level===spinnerArena
+        ? runnerView.camera?.yaw ?? Math.atan2(-runnerView.x,runnerView.z)
+        : runnerView.arenaYaw;
+      const pose=arenaCameraPose(runnerView,yaw);
       eyeTarget=pose.eye;
       lookTarget=pose.aim;
     }
@@ -4638,7 +5224,7 @@
       const v=vp[1]*x+vp[5]*y+vp[9]*z+vp[13];
       return d>-radius && d<108+radius && Math.abs(u)<d+radius*lens[0] && Math.abs(v)<d+radius*lens[5];
     }
-    const visible=course.filter(p=>(!arenaView || !p.breakAt || raceTime-p.breakAt<arenaDropTime) && p.y<focusY+(intro ? 37 : 31) && p.y>focusY-25 && inView(p.x,p.y+.9,p.z,Math.max(p.w,p.d)*.74));
+    const visible=course.filter(p=>(!arenaView || (p.y<=runnerView.y && solid(p))) && p.y<focusY+(intro ? 37 : 31) && p.y>focusY-25 && inView(p.x,p.y+.9,p.z,Math.max(p.w,p.d)*.74));
 
     const targets=intro ? [] : [
       {x:runnerView.x,y:runnerView.y+.63,z:runnerView.z,platform:runnerView.ground},
@@ -4650,13 +5236,13 @@
           targets.push({x:runnerView.x,y:p.y+.4,z:runnerView.z,platform:p});
           break;
         }
-      } else if (!arenaView) {
+      } else if (!survivalView) {
         for (const p of (runnerView.ground || runnerView.from).next) targets.push({x:p.x,y:p.y+.47,z:p.z,platform:p});
       }
     }
     const transparent=[];
     const cloudTargets=intro ? [[runnerView.x,1,runnerView.z],...[3,7,12,17,22].map(r=>[centers[r].x,rows[r][0].y+1,centers[r].z])] : targets.map(t=>[t.x,t.y,t.z]);
-    for (const cloud of clouds) {
+    for (const cloud of survivalView ? [] : clouds) {
       const {x,y,z,s}=cloud;
       if (Math.abs(y-focusY)>34 || !inView(x,y,z,s*1.53)) continue;
       const min=[x-s*1.1,y-s*.25,z-s*.52],max=[x+s*1.22,y+s*.51,z+s*.57];
@@ -4667,35 +5253,41 @@
       else drawCloud(cloud);
     }
     function paintDeck(p) {
-      drawPlatform(p);
+      if (arenaView) drawArenaTile(p);
+      else drawPlatform(p);
       if (shadows.has(p)&&solid(p)) drawShadows(p,shadows.get(p));
     }
     for (const p of visible) {
-      if (!arenaView || p.y>runnerView.y+.1 || p.opacity[slot]<.995) fadePlatform(p,cam,slot,targets,dt);
-      if (p.opacity[slot]<.995) transparent.push({p,opacity:p.opacity[slot],paint:paintDeck});
+      if (!survivalView) fadePlatform(p,cam,slot,targets,dt);
+      const opacity=arenaView ? p.alpha : p.opacity[slot];
+      if (opacity<.995) transparent.push({p,opacity,paint:paintDeck});
       else paintDeck(p);
       if (hasFixture(p)) {
         if (p.fixtureOpacity[slot]<.995) transparent.push({p,opacity:p.fixtureOpacity[slot],paint:drawFixture});
         else drawFixture(p);
       }
     }
+    if (level===spinnerArena) drawSpinnerBar(raceTime);
     const inkScale=intro ? 1 : 2;
     for (const a of actors) {
-      if (arenaView && a.rank>1) continue;
+      if (a.respawnAt || (survivalView && a.rank>1)) continue;
       if (Math.abs(a.y-focusY)<27 && inView(a.x,a.y+1.30,a.z,1.54)) runner(a,cam,inkScale);
     }
     if (transparent.length) {
-      const distance=({p})=>length(p.x-cam[0],p.y-cam[1],p.z-cam[2]);
-      transparent.sort((a,b)=>distance(b)-distance(a));
+      for (const entry of transparent) {
+        const {x,y,z}=entry.p;
+        entry.distance=(x-cam[0])**2+(y-cam[1])**2+(z-cam[2])**2;
+      }
+      transparent.sort((a,b)=>b.distance-a.distance);
       gl.depthMask(false);
       for (const {p,opacity,paint} of transparent) { sceneOpacity=opacity; paint(p); }
       sceneOpacity=1;
       gl.depthMask(true);
     }
     for (const p of particles) if (inView(p.x,p.y,p.z,.3)) draw(box,p.x,p.y,p.z,p.size,p.size,p.size*.65,p.color,p.life*8,Math.min(1,p.life*5));
-    const markersActive=!intro && mode!=='fall';
-    const firstPoint=markersActive && (!arenaView || player.rank<2) ? projectMarker(player,vp,w,h) : null;
-    const secondPoint=markersActive && split && (!arenaView || second.rank<2) ? projectMarker(second,vp,w,h) : null;
+    const markersActive=!intro && !viewer.respawnAt;
+    const firstPoint=markersActive && (!survivalView || player.rank<2) ? projectMarker(player,vp,w,h) : null;
+    const secondPoint=markersActive && split && (!survivalView || second.rank<2) ? projectMarker(second,vp,w,h) : null;
     if (firstPoint && secondPoint && Math.abs(firstPoint.x-secondPoint.x)<23 && Math.abs(firstPoint.y-secondPoint.y)<23) {
       const [above,below]=firstPoint.y<=secondPoint.y ? [firstPoint,secondPoint] : [secondPoint,firstPoint];
       above.y=below.y-25;
