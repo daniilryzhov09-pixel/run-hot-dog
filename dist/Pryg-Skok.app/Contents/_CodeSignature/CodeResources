@@ -6,12 +6,21 @@
 	<dict>
 		<key>Resources/Pryg-Skok.icns</key>
 		<data>
-		01pWSivQWMq2dXHOSukzUJQPUlE=
+		CNEVYCB5f6ZPPKUE3EeIM1PsS1Y=
 		</data>
 		<key>Resources/pryg-skok.html</key>
 		<data>
-		L9UEXrcPA74BcEOJO2VEopXIk2k=
+		mg43Ri0Z1SfuR9gNiVLva2l1kwM=
 		</data>
+		<key>Resources/ru.lproj/InfoPlist.strings</key>
+		<dict>
+			<key>hash</key>
+			<data>
+			xK/4w6dQgpexZmolYZIubu096ds=
+			</data>
+			<key>optional</key>
+			<true/>
+		</dict>
 	</dict>
 	<key>files2</key>
 	<dict>
@@ -19,15 +28,24 @@
 		<dict>
 			<key>hash2</key>
 			<data>
-			1s79FjGbfbqR7RGRwZY1BYb1Y06vVsMJrp7E1WJlQmQ=
+			sXAorPY57CCvCI4ckJOPJOHta8PQnFle8SWOp2c56q8=
 			</data>
 		</dict>
 		<key>Resources/pryg-skok.html</key>
 		<dict>
 			<key>hash2</key>
 			<data>
-			NZm284DOWnnqYIyxPYwZp2EPHxR9pCJEbCihAlyFHhw=
+			deEnFCBhCy44Ehkg6EwYNMCE2WgaPfwVqHOQ6SjCoRg=
 			</data>
+		</dict>
+		<key>Resources/ru.lproj/InfoPlist.strings</key>
+		<dict>
+			<key>hash2</key>
+			<data>
+			fXTJ1ZDffwUYnT2BeGDHjFn+976lqXxdjRhWAZ9jEgs=
+			</data>
+			<key>optional</key>
+			<true/>
 		</dict>
 	</dict>
 	<key>rules</key>

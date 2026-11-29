@@ -1,25 +1,30 @@
 <!doctype html>
-<html lang="ru">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#b9e9ed">
-<title>Прыг-скок! — гонка в облаках</title>
+<title data-i18n="run, hot-dog!">Беги, Хот-дог!</title>
 <style>
   :root { color-scheme: light; --ink:#20294c; --paper:#fff9e8; --sun:#ffcc4d; --orange:#ff9a4a; --line:#253351; }
   * { box-sizing:border-box; }
   html,body { margin:0; width:100%; height:100%; overflow:hidden; }
   body { font-family:"Trebuchet MS",Arial,sans-serif; color:var(--ink); background:#b7e8ee; overscroll-behavior:none; }
+  body.mobile { position:relative; height:100dvh; }
   button { color:inherit; font:inherit; cursor:pointer; -webkit-tap-highlight-color:transparent; }
   button:focus-visible { outline:3px solid #5c50c3; outline-offset:5px; }
   [hidden] { display:none !important; }
-  #world { position:absolute; width:100%; height:100%; display:block; background:radial-gradient(ellipse at 78% 12%,#fff3c9 0,transparent 39%),linear-gradient(#95dce9,#c8f0ef 51%,#eff9e4); }
-  #world[data-course="clockwork"] { background:radial-gradient(ellipse at 82% 20%,#ffe4b8 0,transparent 36%),linear-gradient(#73a4b9,#afd2d2 56%,#ebd7ba); }
-  #world[data-course="books"] { background:radial-gradient(ellipse at 30% 32%,#f8e5c5 0,transparent 59%),linear-gradient(#af8798,#d4ab95 70%,#f3dbb6); }
-  #world[data-course="tide"] { background:radial-gradient(ellipse at 66% 12%,#fff4d3 0,transparent 39%),linear-gradient(#80bdcc,#acd9d5 57%,#d7ede0); }
-  #world[data-course="magnet"] { background:radial-gradient(ellipse at 70% 20%,#efb18f 0,transparent 47%),linear-gradient(#6d6d86,#bc8c84 59%,#e1bca1); }
-  #world[data-course="fungi"] { background:radial-gradient(ellipse at 23% 46%,#659689 0,transparent 50%),linear-gradient(#352c54,#564763 52%,#6f7d7a); }
-  #world[data-course="trucks"] { background:radial-gradient(ellipse at 78% 25%,#ffdeb3 0,transparent 40%),linear-gradient(#7695b1,#b7c5cf 56%,#e4c6ad); }
+  #world { position:absolute; width:100%; height:100%; display:block; }
+  #world-sky { position:absolute; inset:0; pointer-events:none; --sky:radial-gradient(ellipse at 78% 12%,#fff3c9 0,transparent 39%),linear-gradient(#95dce9,#c8f0ef 51%,#eff9e4); }
+  #world-sky[data-course="clockwork"] { --sky:radial-gradient(ellipse at 82% 20%,#ffe4b8 0,transparent 36%),linear-gradient(#73a4b9,#afd2d2 56%,#ebd7ba); }
+  #world-sky[data-course="books"] { --sky:radial-gradient(ellipse at 30% 32%,#f8e5c5 0,transparent 59%),linear-gradient(#af8798,#d4ab95 70%,#f3dbb6); }
+  #world-sky[data-course="tide"] { --sky:radial-gradient(ellipse at 66% 12%,#fff4d3 0,transparent 39%),linear-gradient(#80bdcc,#acd9d5 57%,#d7ede0); }
+  #world-sky[data-course="magnet"] { --sky:radial-gradient(ellipse at 70% 20%,#efb18f 0,transparent 47%),linear-gradient(#6d6d86,#bc8c84 59%,#e1bca1); }
+  #world-sky[data-course="fungi"] { --sky:radial-gradient(ellipse at 23% 46%,#659689 0,transparent 50%),linear-gradient(#352c54,#564763 52%,#6f7d7a); }
+  #world-sky[data-course="trucks"] { --sky:radial-gradient(ellipse at 78% 25%,#ffdeb3 0,transparent 40%),linear-gradient(#7695b1,#b7c5cf 56%,#e4c6ad); }
+  #world-sky::before, body.mobile #world-sky.duo::after { content:""; position:absolute; inset:0; background:var(--sky); }
+  body.mobile #world-sky.duo::before { top:50%; }
+  body.mobile #world-sky.duo::after { bottom:50%; transform:rotate(180deg); }
   #hud { position:absolute; inset:0; isolation:isolate; display:grid; grid-template-columns:minmax(0,1fr); pointer-events:none; }
   #hud.duo { grid-template-columns:repeat(2,minmax(0,1fr)); }
   #hud.duo::after { content:""; position:absolute; z-index:2; top:0; bottom:0; left:50%; width:3px; translate:-50% 0; background:var(--line); }
@@ -54,10 +59,20 @@
   .rider-marker { --marker-color:var(--sun); position:absolute; top:0; left:0; padding:3px 7px; border:1.5px solid var(--line); border-radius:6px; color:var(--ink); background:var(--marker-color); font-size:11px; font-weight:1000; will-change:transform; }
   .rider-marker[data-ui="tag2"] { --marker-color:var(--orange); }
   .rider-marker::after { content:""; position:absolute; left:calc(50% - 4px); bottom:-5px; width:7px; height:7px; rotate:45deg; border-right:1.5px solid var(--line); border-bottom:1.5px solid var(--line); background:var(--marker-color); }
+  body.mobile #hud.duo { grid-template-columns:minmax(0,1fr); grid-template-rows:repeat(2,minmax(0,1fr)); }
+  body.mobile #hud.duo::after { top:50%; right:0; bottom:auto; left:0; width:auto; height:3px; translate:0 -50%; }
+  body.mobile .duo .chrome[data-player="1"] { grid-row:2; padding-inline:max(9px,env(safe-area-inset-left)) max(9px,env(safe-area-inset-right)); }
+  body.mobile .duo .chrome[data-player="2"] { grid-row:1; transform:rotate(180deg); padding-inline:max(9px,env(safe-area-inset-right)) max(9px,env(safe-area-inset-left)); }
+  @media (min-width:560px) {
+    body.mobile .duo .top { grid-template-columns:minmax(max-content,1fr) minmax(100px,310px) minmax(max-content,1fr); }
+    body.mobile .duo .progress { grid-row:auto; grid-column:auto; }
+    body.mobile .duo [data-ui="toast"] { top:max(24%,62px); }
+  }
+  @media (max-height:500px) { body.mobile .duo [data-ui="count"] { font-size:clamp(42px,18vh,76px); } }
   .screen { position:absolute; inset:0; display:grid; align-items:center; padding:clamp(22px,7.5vw,116px); background:linear-gradient(90deg,#a4deebd9 0%,#c6efe8a0 29%,transparent 70%); }
   .intro { width:min(545px,100%); transform:translateY(-1vh); }
-  .intro h1 { margin:0 0 18px; font-family:"Arial Black","Trebuchet MS",sans-serif; font-size:clamp(59px,8.7vw,141px); line-height:.79; letter-spacing:-.095em; font-weight:1000; transform:rotate(-6deg); transform-origin:left center; color:var(--sun); -webkit-text-stroke:clamp(3px,.48vw,7px) var(--line); paint-order:stroke fill; text-shadow:4px 7px 0 var(--line),6px 10px 0 var(--line); }
-  .intro h1 span { display:block; padding-left:.34em; color:#fff7df; }
+  .intro h1 { margin:0 0 18px; font-family:"Arial Black","Trebuchet MS",sans-serif; font-size:clamp(42px,10vw,112px); line-height:.82; letter-spacing:-.075em; font-weight:1000; transform:rotate(-6deg); transform-origin:left center; color:var(--sun); -webkit-text-stroke:clamp(3px,.48vw,7px) var(--line); paint-order:stroke fill; text-shadow:4px 7px 0 var(--line),6px 10px 0 var(--line); }
+  .intro h1 span { display:block; padding-left:.20em; color:#fff7df; }
   .intro p { max-width:31ch; margin:28px 0 21px; color:#273754; line-height:1.38; font-size:clamp(17px,2.05vw,22px); font-weight:900; text-wrap:balance; }
   .cta { min-height:53px; padding:11px 23px; background:var(--sun); border:2px solid var(--line); border-radius:15px 12px 15px 10px; box-shadow:4px 5px 0 var(--line); font-size:20px; font-weight:1000; }
   .cta:hover { background:#ffdd68; transform:translateY(-2px); box-shadow:4px 7px 0 var(--line); }
@@ -76,6 +91,8 @@
   .settings-dialog header { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:9px; }
   .settings-dialog h2 { margin:0; font-size:clamp(27px,5vw,44px); line-height:1; letter-spacing:-.065em; }
   .settings-dialog h3 { margin:18px 0 8px; font-size:19px; }
+  .settings-language { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px 12px; margin-top:16px; font-size:14px; font-weight:900; }
+  .settings-language select { padding:6px 10px; border:1px solid var(--line); border-radius:8px; background:white; color:inherit; font:inherit; }
   .settings-slider { display:grid; grid-template-columns:1fr auto; gap:3px 12px; margin:8px 0; font-size:14px; font-weight:900; }
   .settings-slider input { grid-column:1/-1; width:100%; margin:0; accent-color:#6550b4; }
   .settings-slider output { min-width:4ch; text-align:right; font-variant-numeric:tabular-nums; }
@@ -152,42 +169,60 @@
   .finish-panel .actions { justify-content:center; }
   .finish-panel p { margin:9px 0 20px; font-weight:900; line-height:1.6; }
   #best { font-size:13px; color:#53607a; }
-  .touch { display:none; position:absolute; inset:auto 16px max(19px,env(safe-area-inset-bottom)); justify-content:space-between; align-items:end; }
-  .touch button { pointer-events:auto; touch-action:none; border:2px solid var(--line); border-radius:12px; background:#fff9e8e8; box-shadow:0 3px 0 var(--line); font-weight:1000; font-size:22px; width:48px; height:43px; }
-  .touch button:active,.touch button.active { transform:translateY(3px); box-shadow:none; background:var(--sun); }
-  .pad { display:grid; grid-template-columns:repeat(3,48px); gap:4px; }
-  .pad button:first-child { grid-column:2; }
-  .pad button:nth-child(2) { grid-column:1; }
-  .touch .jump { width:auto; padding:0 12px; background:var(--sun); font-size:15px; height:54px; }
-  .duo .touch { inset-inline:8px; }
-  .duo .touch .jump { background:var(--player-color); }
+  .touch { display:none; position:absolute; z-index:1; inset:auto max(12px,env(safe-area-inset-right)) max(14px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left)); justify-content:space-between; align-items:end; --stick-size:clamp(66px,min(22vw,26dvh),106px); }
+  .mobile .touch { display:flex; }
+  .mobile .help,.mobile .intro .controls { display:none; }
+  .mobile .duo .touch { --stick-size:clamp(48px,min(19vw,22dvh),88px); }
+  .mobile .duo [data-player="2"] .touch { right:max(12px,env(safe-area-inset-left)); bottom:max(14px,env(safe-area-inset-top)); left:max(12px,env(safe-area-inset-right)); }
+  .touch .joystick,.touch .jump { pointer-events:auto; touch-action:none; user-select:none; -webkit-user-select:none; border:2px solid var(--line); box-shadow:0 3px 0 #25335190; }
+  .joystick { position:relative; display:grid; place-items:center; width:var(--stick-size); height:var(--stick-size); border-radius:50%; background:#fff9e8c9; }
+  .joystick::before { content:""; position:absolute; inset:18%; border:1px solid #25335155; border-radius:50%; }
+  .joystick-knob { width:44%; height:44%; border:2px solid var(--line); border-radius:50%; background:var(--player-color); box-shadow:0 2px 0 #25335180; pointer-events:none; }
+  .touch .jump { min-width:56px; min-height:clamp(43px,9dvh,56px); padding:0 12px; border-radius:12px; background:var(--player-color); font-weight:1000; font-size:14px; }
+  .touch .jump:active,.touch .jump.active { transform:translateY(3px); box-shadow:none; }
   @media (max-width:620px) { .top { grid-template-columns:1fr auto; gap:9px; } .progress { grid-row:2; grid-column:1/-1; padding:7px 10px; } .stats { padding:6px 8px; } .progress-head { margin-bottom:4px; } .help { gap:8px; padding:7px; font-size:10px; } .screen { align-items:end; padding-bottom:clamp(32px,12vh,106px); background:linear-gradient(0deg,#b8e5eedf 0%,#b8e5ee91 44%,transparent 78%); } .finish { align-items:center; background:#28486b55; padding-bottom:22px; } }
   @media (max-width:620px) { .skin-screen { padding:12px 12px 22px; } .skin-shell { grid-template-columns:1fr; width:min(425px,100%); } .skin-editor { border-left:0; border-top:2px solid var(--line); } .skin-paint { grid-template-columns:minmax(100px,130px) minmax(85px,1fr); } }
   @media (max-width:820px) { .duo .stats { gap:5px; padding:5px; } .duo .stats strong { font-size:14px; } .duo .stat + .stat { padding-left:5px; } .duo .hud-button { width:24px; height:24px; font-size:13px; } .duo .hud-button + .hud-button { margin-left:0; } .duo .help { gap:6px; padding:6px; font-size:10px; } }
-  @media (max-width:540px) { .duo .top { gap:7px; } .duo .logo { padding:5px; } .duo .stats .stat-time { display:none; } .duo [data-ui="section"] { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; } .duo .touch button { width:27px; height:33px; font-size:15px; border-radius:7px; } .duo .touch .pad { grid-template-columns:repeat(3,27px); gap:3px; } .duo .touch .jump { width:auto; height:40px; font-size:11px; padding:0 6px; } }
-  @media (pointer:coarse) { .touch { display:flex; } .help,.intro .controls { display:none; } }
+  @media (max-width:540px) { .duo .top { gap:7px; } .duo .logo { padding:5px; } .duo .stats .stat-time { display:none; } .duo [data-ui="section"] { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; } }
+  @media (orientation:landscape) and (max-height:430px) {
+    body.mobile #intro { align-items:center; padding-block:max(10px,env(safe-area-inset-top)) max(14px,env(safe-area-inset-bottom)); }
+    body.mobile .intro h1 { font-size:clamp(39px,14dvh,64px); }
+    body.mobile .intro p { margin:18px 0 12px; }
+  }
   @media (prefers-reduced-motion:reduce) { [data-ui="bar"] { transition:none; } }
 </style>
 </head>
 <body>
-<canvas id="world" aria-label="Трёхмерное игровое поле"></canvas>
+<div id="world-sky" aria-hidden="true"></div>
+<canvas id="world" aria-label="Трёхмерное игровое поле" data-i18n-aria-label="3D game view"></canvas>
 <div id="hud" hidden></div>
 <template id="pane-template"><section class="chrome">
   <div class="top">
-    <div class="logo" data-ui="name">Прыг-скок!</div>
+    <div class="logo" data-ui="name">Беги, Хот-дог!</div>
     <div class="progress"><div class="progress-head"><span data-ui="section">Старт</span><span data-ui="stage"></span></div><div class="track"><div data-ui="bar"></div></div></div>
-    <div class="stats"><div class="stat"><small>Место</small><strong data-ui="place">—</strong></div><div class="stat stat-time"><small>Время</small><strong data-ui="time">0.0</strong></div><button data-ui="mute" class="hud-button" type="button" aria-label="Выключить звук" title="Звук (M)">♫</button><button data-ui="menu" class="hud-button" type="button" aria-label="Выбор режима" title="Выбор режима (Esc)">↩</button></div>
+    <div class="stats"><div class="stat"><small>Место</small><strong data-ui="place">—</strong></div><div class="stat stat-time"><small data-i18n="Time">Время</small><strong data-ui="time">0.0</strong></div><button data-ui="mute" class="hud-button" type="button" aria-label="Выключить звук" title="Звук (M)">♫</button><button data-ui="menu" class="hud-button" type="button" aria-label="Выбор режима" data-i18n-aria-label="Mode selection" title="Выбор режима (Esc)" data-i18n-title="Mode selection (Esc)">↩</button></div>
   </div>
-  <div class="help"><span><kbd data-ui="move">WASD / ↑↓←→</kbd> Движение</span><span><kbd data-ui="jump">Пробел</kbd> Прыжок</span><span><kbd data-ui="restart">R</kbd> Заново</span></div>
-  <div class="touch"><div class="pad"><button data-move="up" aria-label="Вперёд">↑</button><button data-move="left" aria-label="Влево">←</button><button data-move="down" aria-label="Назад">↓</button><button data-move="right" aria-label="Вправо">→</button></div><button data-move="jump" class="jump">Прыжок</button></div>
+  <div class="help"><span><kbd data-ui="move">WASD / ↑↓←→</kbd> <span data-i18n="Move">Движение</span></span><span><kbd data-ui="jump">Пробел</kbd> <span data-i18n="Jump">Прыжок</span></span><span><kbd data-ui="restart">R</kbd> <span data-i18n="Restart">Заново</span></span></div>
+  <div class="touch"><div class="joystick" role="group" aria-label="Движение" data-i18n-aria-label="Move"><span class="joystick-knob" aria-hidden="true"></span></div><button type="button" class="jump" data-i18n="Jump">Прыжок</button></div>
   <div class="rider-marker" data-ui="tag1" aria-hidden="true" hidden>1</div><div class="rider-marker" data-ui="tag2" aria-hidden="true" hidden>2</div><div data-ui="toast" hidden></div><div data-ui="count" hidden></div>
 </section></template>
 <div class="screen" id="intro">
-  <div class="intro"><h1>Прыг<span>скок!</span></h1><p>Гонки над облаками и битва на ломающихся плитках.</p><div class="actions"><button class="cta" id="start" type="button">Один игрок</button><button class="cta duo-start" id="start-duo" type="button">Два игрока</button><button class="menu-audio" id="skin-open" type="button" aria-haspopup="dialog">Скины</button><button class="menu-audio" id="settings-open" type="button" aria-haspopup="dialog">Настройки</button><button class="menu-audio" id="intro-sound" type="button" aria-pressed="false" title="Включить музыку (M)">♫ Музыка</button></div><div class="controls"><span><kbd id="intro-move-1">WASD</kbd> + <kbd id="intro-jump-1">Пробел</kbd></span><span><kbd id="intro-move-2">↑↓←→</kbd> + <kbd id="intro-jump-2">0</kbd> для второго игрока</span></div></div>
+  <div class="intro">
+    <h1><b data-i18n="run,">Беги,</b> <span data-i18n="hot-dog!">Хот-дог!</span></h1>
+    <p data-i18n="Race above the clouds and battle on crumbling tiles.">Гонки над облаками и битва на ломающихся плитках.</p>
+    <div class="actions">
+      <button class="cta" id="start" type="button" data-i18n="One Player">Один игрок</button>
+      <button class="cta duo-start" id="start-duo" type="button" data-i18n="Two Players">Два игрока</button>
+      <button class="menu-audio" id="skin-open" type="button" aria-haspopup="dialog" data-i18n="Skins">Скины</button>
+      <button class="menu-audio" id="settings-open" type="button" aria-haspopup="dialog" data-i18n="Settings">Настройки</button>
+      <button class="menu-audio" id="intro-sound" type="button" aria-pressed="false" title="Включить музыку (M)" data-i18n="♫ Music">♫ Музыка</button>
+    </div>
+    <div class="controls"><span><kbd id="intro-move-1">WASD</kbd> + <kbd id="intro-jump-1">Пробел</kbd></span><span><kbd id="intro-move-2">↑↓←→</kbd> + <kbd id="intro-jump-2">0</kbd> <span data-i18n="for Player 2">для второго игрока</span></span></div>
+  </div>
 </div>
 <div id="level-screen" class="level-screen" hidden>
   <section class="level-picker" aria-labelledby="level-title">
-    <header><h2 id="level-title">Режимы</h2><button class="menu-audio" id="level-back" type="button">← Назад</button></header>
+    <header><h2 id="level-title">Режимы</h2><button class="menu-audio" id="level-back" type="button" data-i18n="← Back">← Назад</button></header>
     <div id="level-list" class="level-list"></div>
   </section>
 </div>
@@ -196,59 +231,89 @@
   <section class="skin-shell" role="dialog" aria-modal="true" aria-labelledby="skin-title">
     <div id="skin-preview" class="skin-stage" aria-hidden="true"><span id="skin-preview-name">Игрок 1</span></div>
     <div class="skin-editor">
-      <header><h2 id="skin-title">Скины</h2><button id="skin-close" class="skin-done" type="button">Готово</button></header>
-      <div class="skin-players" role="group" aria-label="Чей скин настроить">
-        <button type="button" class="skin-choice" data-skin-player="0" aria-pressed="true">Игрок 1</button>
-        <button type="button" class="skin-choice" data-skin-player="1" aria-pressed="false">Игрок 2</button>
+      <header><h2 id="skin-title" data-i18n="Skins">Скины</h2><button id="skin-close" class="skin-done" type="button" data-i18n="Done">Готово</button></header>
+      <div class="skin-players" role="group" aria-label="Чей скин настроить" data-i18n-aria-label="Choose a player to customize">
+        <button type="button" class="skin-choice" data-skin-player="0" aria-pressed="true" data-i18n="Player 1">Игрок 1</button>
+        <button type="button" class="skin-choice" data-skin-player="1" aria-pressed="false" data-i18n="Player 2">Игрок 2</button>
       </div>
-      <fieldset><legend>На голову</legend><div id="skin-headwear" class="skin-carousel"></div></fieldset>
-      <fieldset><legend>Лицо</legend><div id="skin-expression" class="skin-carousel"></div></fieldset>
-      <fieldset><legend>Стили</legend><div id="skin-style" class="skin-carousel"></div></fieldset>
+      <fieldset><legend data-i18n="Headwear">На голову</legend><div id="skin-headwear" class="skin-carousel"></div></fieldset>
+      <fieldset><legend data-i18n="Face">Лицо</legend><div id="skin-expression" class="skin-carousel"></div></fieldset>
+      <fieldset><legend data-i18n="Styles">Стили</legend><div id="skin-style" class="skin-carousel"></div></fieldset>
       <div class="skin-paint">
-        <div id="skin-wheel" class="skin-wheel" role="slider" tabindex="0" aria-label="Цветовой круг" aria-valuemin="0" aria-valuemax="359" aria-description="Стрелки влево и вправо меняют тон, вверх и вниз меняют насыщенность"><span id="skin-pointer"></span></div>
+        <div id="skin-wheel" class="skin-wheel" role="slider" tabindex="0" aria-label="Цветовой круг" data-i18n-aria-label="Color wheel" aria-valuemin="0" aria-valuemax="359" aria-description="Стрелки влево и вправо меняют тон, вверх и вниз меняют насыщенность" data-i18n-aria-description="Left and right arrows change hue. Up and down arrows change saturation."><span id="skin-pointer"></span></div>
         <div>
-          <div class="skin-caption">Цвет сосиски</div>
-          <label class="skin-custom"><input id="skin-custom-color" type="checkbox">Использовать свой цвет</label>
+          <div class="skin-caption" data-i18n="Sausage color">Цвет сосиски</div>
+          <label class="skin-custom"><input id="skin-custom-color" type="checkbox"><span data-i18n="Use a custom color">Использовать свой цвет</span></label>
           <div class="skin-value"><span id="skin-swatch" aria-hidden="true"></span><output id="skin-hex" aria-live="off"></output></div>
-          <label for="skin-brightness">Яркость</label><input id="skin-brightness" type="range" min="0" max="100" value="100">
+          <label for="skin-brightness" data-i18n="Brightness">Яркость</label><input id="skin-brightness" type="range" min="0" max="100" value="100">
         </div>
       </div>
     </div>
     <dialog id="skin-purchase" class="skin-purchase" aria-labelledby="skin-purchase-title" aria-describedby="skin-purchase-note">
       <h3 id="skin-purchase-title"></h3>
-      <p id="skin-purchase-note">Сейчас стиль можно открыть бесплатно.</p>
+      <p id="skin-purchase-note" data-i18n="You can unlock this style for free.">Сейчас стиль можно открыть бесплатно.</p>
       <div class="actions">
-        <button id="skin-purchase-cancel" type="button" class="skin-choice" autofocus>Отмена</button>
-        <button id="skin-purchase-confirm" type="button" class="skin-done">Приобрести</button>
+        <button id="skin-purchase-cancel" type="button" class="skin-choice" autofocus data-i18n="Cancel">Отмена</button>
+        <button id="skin-purchase-confirm" type="button" class="skin-done" data-i18n="Unlock">Приобрести</button>
       </div>
     </dialog>
   </section>
 </div>
 <dialog class="settings-dialog" id="settings" aria-labelledby="settings-title">
-  <header><h2 id="settings-title">Настройки</h2><button class="skin-done" id="settings-close" type="button" autofocus>Готово</button></header>
+  <header><h2 id="settings-title" data-i18n="Settings">Настройки</h2><button class="skin-done" id="settings-close" type="button" autofocus data-i18n="Done">Готово</button></header>
+  <div class="settings-language">
+    <label for="settings-language" data-i18n="Language">Язык</label>
+    <select id="settings-language"><option value="ru" lang="ru">Русский</option><option value="en" lang="en">English</option></select>
+  </div>
   <section aria-labelledby="settings-game">
-    <h3 id="settings-game">Игра</h3>
-    <div class="settings-slider"><label for="ragdoll">Сила эффекта Ragdoll</label><output for="ragdoll"></output><input id="ragdoll" type="range" min="0" max="150" step="5"></div>
-    <div class="settings-bindings" id="settings-bindings" aria-label="Привязка клавиш"></div>
+    <h3 id="settings-game" data-i18n="Game">Игра</h3>
+    <div class="settings-slider"><label for="ragdoll" data-i18n="Ragdoll intensity">Сила эффекта Ragdoll</label><output for="ragdoll"></output><input id="ragdoll" type="range" min="0" max="150" step="5"></div>
+    <div class="settings-bindings" id="settings-bindings" aria-label="Привязка клавиш" data-i18n-aria-label="Key bindings"></div>
     <p class="settings-status" id="binding-status" role="status">Выберите действие и нажмите новую клавишу.</p>
-    <button class="skin-choice" id="reset-bindings" type="button">Сбросить клавиши</button>
+    <button class="skin-choice" id="reset-bindings" type="button" data-i18n="Reset Key Bindings">Сбросить клавиши</button>
   </section>
   <section aria-labelledby="settings-audio">
-    <h3 id="settings-audio">Звук</h3>
-    <div class="settings-slider"><label for="music-volume">Громкость музыки</label><output for="music-volume"></output><input id="music-volume" type="range" min="0" max="100"></div>
-    <div class="settings-slider"><label for="effects-volume">Громкость эффектов</label><output for="effects-volume"></output><input id="effects-volume" type="range" min="0" max="100"></div>
+    <h3 id="settings-audio" data-i18n="Sound">Звук</h3>
+    <div class="settings-slider"><label for="music-volume" data-i18n="Music volume">Громкость музыки</label><output for="music-volume"></output><input id="music-volume" type="range" min="0" max="100"></div>
+    <div class="settings-slider"><label for="effects-volume" data-i18n="Effects volume">Громкость эффектов</label><output for="effects-volume"></output><input id="effects-volume" type="range" min="0" max="100"></div>
   </section>
 </dialog>
-<div class="screen finish" id="result" hidden><div class="finish-panel"><h2 id="result-title">Финиш!</h2><p><span id="summary"></span><br><span id="best"></span></p><div class="actions"><button class="cta" id="again" type="button">Ещё забег</button><button class="cta secondary" id="result-menu" type="button">Режимы</button></div></div></div>
+<div class="screen finish" id="result" hidden><div class="finish-panel"><h2 id="result-title">Финиш!</h2><p><span id="summary"></span><br><span id="best"></span></p><div class="actions"><button class="cta" id="again" type="button">Ещё забег</button><button class="cta secondary" id="result-menu" type="button" data-i18n="Game Modes">Режимы</button></div></div></div>
 <script>
 (() => {
   'use strict';
 
   const $ = id => document.getElementById(id);
+  const settingsStorage='pryg-skok-settings';
+  function readSavedSettings() {
+    try { return JSON.parse(localStorage.getItem(settingsStorage)); } catch { return null; }
+  }
+  const savedSettings=readSavedSettings();
+  let language=savedSettings?.language==='ru' ? 'ru' : 'en';
+  const tr=(ru,en)=>language==='en' ? en : ru;
+  const displayName=entry=>tr(entry.name,entry.nameEn ?? entry.name);
+  const playerName=number=>tr(`Игрок ${number}`,`Player ${number}`);
+
+  const originalLabels=new WeakMap();
+  function localizeMarkup(root=document) {
+    for (const attribute of ['', 'aria-label', 'aria-description', 'title']) {
+      const source=attribute ? `data-i18n-${attribute}` : 'data-i18n';
+      for (const node of root.querySelectorAll(`[${source}]`)) {
+        if (!originalLabels.has(node)) originalLabels.set(node,{});
+        const originals=originalLabels.get(node);
+        originals[source] ??= attribute ? node.getAttribute(attribute) : node.textContent;
+        const label=tr(originals[source],node.getAttribute(source));
+        if (attribute) node.setAttribute(attribute,label);
+        else node.textContent=label;
+      }
+    }
+  }
+  document.documentElement.lang=language;
+  localizeMarkup();
   const canvas = $('world');
   const gl = canvas.getContext('webgl', { alpha:true, antialias:true, premultipliedAlpha:false, stencil:true });
   if (!gl) {
-    $('intro').querySelector('p').textContent = 'Для игры нужен браузер с включённым WebGL.';
+    $('intro').querySelector('p').textContent=tr('Для игры нужен браузер с включённым WebGL.','This game requires a browser with WebGL enabled.');
     $('start').hidden = $('start-duo').hidden = $('intro-sound').hidden = $('skin-open').hidden = $('settings-open').hidden = true;
     return;
   }
@@ -1776,7 +1841,7 @@
     }
     return layout;
   }
-  const spiral={...linkCourse(),name:'Три витка',record:'pryg-skok-66-best'};
+  const spiral={...linkCourse(),name:'Три витка',nameEn:'Triple Spiral',record:'pryg-skok-66-best'};
   // The two levels of the central hub share the same horizontal coordinates.
   const clockworkRoute=[
     [0,0,0,[[0,17,10,'gold','start']]],
@@ -1835,7 +1900,7 @@
     return {...linkCourse(layout),theme};
   }
   const clockwork={...buildAuthoredCourse('clockwork',clockworkRoute),
-    name:'Часовая станция',record:'pryg-skok-clockwork-best',
+    name:'Часовая станция',nameEn:'Clockwork Station',record:'pryg-skok-clockwork-best',
     preview:{eye:[35,65,27],aim:[-2,6,-17],sky:[.52,.69,.72]}};
   function authoredRoute(start) {
     const waypoints=[[...start,[[0,17,10,'gold','start']]]], forks=[];
@@ -1986,7 +2051,7 @@
     [6.49,-.35,1.13,'finish',12.8,6.65],
   ]);
   const books=Object.assign(linkForks(buildAuthoredCourse('books',bookRoute.waypoints),bookRoute.forks),{
-    name:'Переплётная башня',record:'pryg-skok-books-long-best',
+    name:'Переплётная башня',nameEn:'Bookbinder’s Tower',record:'pryg-skok-books-long-best',
     preview:{eye:[92,173,72],aim:[-25,33,-61],sky:[.87,.74,.61],far:440},
   });
 
@@ -2083,7 +2148,7 @@
     [-6.65,0,1.14,'finish',12.4,6.8],
   ]);
   const tide=Object.assign(linkForks(buildAuthoredCourse('tide',tideRoute.waypoints),tideRoute.forks),{
-    name:'Приливные шлюзы',record:'pryg-skok-tide-long-best',
+    name:'Приливные шлюзы',nameEn:'Tidal Locks',record:'pryg-skok-tide-long-best',
     preview:{eye:[190,184,74],aim:[47,27,-44],sky:[.53,.73,.76],far:490},
   });
   const tideChambers=tideRoute.forks.flatMap(({start,end},index)=>{
@@ -2186,7 +2251,7 @@
     [-6.2,2.15,1.15,'finish',12.55,6.8],
   ]);
   const magnet=Object.assign(linkForks(buildAuthoredCourse('magnet',magnetRoute.waypoints),magnetRoute.forks),{
-    name:'Магнитный каньон',record:'pryg-skok-magnet-best',
+    name:'Магнитный каньон',nameEn:'Magnetic Canyon',record:'pryg-skok-magnet-best',
     preview:{eye:[186,166,89],aim:[46,24,-50],sky:[.53,.46,.43],far:470},
   });
   for (const p of magnet.course) {
@@ -2196,7 +2261,7 @@
     {x:-16,y:6,z:-22,size:8}, {x:65,y:27,z:-135,size:11},
     {x:65,y:32,z:-65,size:13}, {x:9,y:11,z:-62,size:6}, {x:48,y:23,z:-100,size:8},
   ];
-  const randomCourseCard={name:'Генератор трасс',randomCourse:true};
+  const randomCourseCard={name:'Генератор трасс',nameEn:'Track Generator',randomCourse:true};
   const fungiRoute=authoredRoute([0,0,0]);
   fungiRoute.stretch([
     [0,-8.2,.78,'plain',8.8,5.8],
@@ -2282,7 +2347,7 @@
     [-6.27,1.52,1.02,'finish',12.5,6.8],
   ]);
   const fungi=Object.assign(linkForks(buildAuthoredCourse('fungi',fungiRoute.waypoints),fungiRoute.forks),{
-    name:'Грибные катакомбы',record:'pryg-skok-fungi-best',
+    name:'Грибные катакомбы',nameEn:'Mushroom Catacombs',record:'pryg-skok-fungi-best',
     preview:{eye:[133,176,55],aim:[13,27,-52],sky:[.21,.25,.30],far:430},
   });
   // A tall cap leads to the marked deck, including where the next deck is above normal jump height.
@@ -2292,42 +2357,42 @@
     return {x:mix(a.x0,b.x0,.53),y:a.y0-2.3,z:mix(a.z0,b.z0,.53),size:[11.4,12.8,12][i]};
   });
   const generatorProfiles=[
-    {style:'spiral',name:'Три витка',headings:[9,129,251],stride:6.26,rise:1.14,
+    {style:'spiral',name:'Три витка',nameEn:'Triple Spiral',headings:[9,129,251],stride:6.26,rise:1.14,
       trunk:['plain','lift','sweep','moving','hurdles','ice','wind','shutter','spring','pendulum','bumper','belt'],
       forks:[
         [['plain','moving','sweep','spring','lift','hurdles','plain'],['ice','shutter','moving','crumble','punch','belt','plain']],
         [['plain','ice','spinner','bumper','lift','hurdles','plain'],['plain','wind','sweep','blink','pendulum','moving','ice']],
         [['plain','hurdles','moving','spring','shutter','lift','plain'],['ice','punch','belt','crumble','spinner','wind','plain']],
       ]},
-    {style:'clockwork',name:'Часовая станция',headings:[-19,108,-15],stride:6.12,rise:.97,
+    {style:'clockwork',name:'Часовая станция',nameEn:'Clockwork Station',headings:[-19,108,-15],stride:6.12,rise:.97,
       trunk:['plain','sweep','moving','pendulum','lift','shutter','belt','sweep','hurdles','punch'],
       forks:[
         [['plain','moving','sweep','hurdles','lift','shutter','plain'],['plain','pendulum','blink','belt','punch','moving','plain']],
         [['plain','sweep','lift','moving','pendulum','ice','plain'],['plain','hurdles','shutter','crumble','belt','sweep','plain']],
         [['plain','moving','pendulum','spring','lift','punch','plain'],['plain','belt','blink','sweep','shutter','moving','plain']],
       ]},
-    {style:'books',name:'Переплётная башня',headings:[12,133,14],stride:6.22,rise:1.10,
+    {style:'books',name:'Переплётная башня',nameEn:'Bookbinder’s Tower',headings:[12,133,14],stride:6.22,rise:1.10,
       trunk:['plain','hurdles','page','moving','bumper','page','plain','shutter','page','pendulum','plain','hurdles'],
       forks:[
         [['page','hurdles','page','moving','page','sweep','plain'],['plain','moving','punch','hurdles','bumper','shutter','page']],
         [['plain','page','pendulum','page','hurdles','page','moving'],['hurdles','plain','shutter','belt','moving','punch','plain']],
         [['page','moving','page','sweep','hurdles','page','plain'],['plain','bumper','hurdles','pendulum','moving','shutter','page']],
       ]},
-    {style:'tide',name:'Приливные шлюзы',headings:[0,82,161],stride:6.38,rise:.93,
+    {style:'tide',name:'Приливные шлюзы',nameEn:'Tidal Locks',headings:[0,82,161],stride:6.38,rise:.93,
       trunk:['plain','hurdles','lift','wind','ice','plain','shutter','moving','lift','sweep','plain','hurdles'],
       forks:[
         [['lift','lift','sweep','lift','lift','hurdles','plain'],['plain','wind','hurdles','ice','shutter','moving','plain']],
         [['plain','moving','bumper','ice','wind','hurdles','plain'],['lift','lift','shutter','lift','lift','sweep','plain']],
         [['lift','lift','hurdles','lift','lift','pendulum','plain'],['plain','ice','moving','hurdles','wind','shutter','plain']],
       ]},
-    {style:'magnet',name:'Магнитный каньон',headings:[0,90,180],stride:6.39,rise:1.10,
+    {style:'magnet',name:'Магнитный каньон',nameEn:'Magnetic Canyon',headings:[0,90,180],stride:6.39,rise:1.10,
       trunk:['plain','wind','moving','hurdles','wind','lift','punch','moving','belt','sweep','plain'],
       forks:[
         [['wind','wind','hurdles','wind','shutter','wind','plain'],['moving','moving','bumper','moving','sweep','moving','plain']],
         [['wind','sweep','wind','wind','punch','wind','hurdles'],['moving','moving','shutter','moving','hurdles','moving','plain']],
         [['wind','hurdles','wind','wind','pendulum','wind','plain'],['moving','moving','hurdles','moving','shutter','moving','plain']],
       ]},
-    {style:'fungi',name:'Грибные катакомбы',headings:[-24,91,172],stride:6.17,rise:.99,
+    {style:'fungi',name:'Грибные катакомбы',nameEn:'Mushroom Catacombs',headings:[-24,91,172],stride:6.17,rise:.99,
       trunk:['plain','hurdles','spring','plain','pendulum','plain','moving','crumble','shutter','plain','pendulum'],
       forks:[
         [['plain','moving','spring','plain','bumper','plain','sweep'],['hurdles','pendulum','moving','mud','pendulum','shutter','plain']],
@@ -2337,8 +2402,8 @@
   ];
   const generatorExamples={spiral,clockwork,books,tide,magnet,fungi};
   const generatorStyles=[
-    {name:'Любой стиль',randomCourse:true},
-    ...generatorProfiles.map(({style,name})=>({style,name,randomCourse:true,previewMap:generatorExamples[style]})),
+    {name:'Любой стиль',nameEn:'Any Style',randomCourse:true},
+    ...generatorProfiles.map(({style,name,nameEn})=>({style,name,nameEn,randomCourse:true,previewMap:generatorExamples[style]})),
   ];
   randomCourseCard.maps=generatorStyles;
   clockwork.scenery={dials:clockworkDials};
@@ -2498,7 +2563,7 @@
       const {waypoints,forks}=generatedRoute(profile,next);
       const theme=profile.style==='spiral' ? undefined : profile.style;
       const map=linkForks(buildAuthoredCourse(theme,waypoints),forks);
-      Object.assign(map,{name:profile.name,style:profile.style,generated:true,seed,requestedStyle,forks});
+      Object.assign(map,{name:profile.name,nameEn:profile.nameEn,style:profile.style,generated:true,seed,requestedStyle,forks});
       for (const p of map.course) {
         if (p.shortcut) delete p.shortcut;
         if (theme==='magnet' && p.motion) p.motion=[.83,.22,1.18,p.motion[3]];
@@ -2506,7 +2571,8 @@
       map.scenery=generatedScenery(map,forks,next);
       if (generatedRouteIsValid(map,forks)) return map;
     }
-    throw Error('Не удалось собрать трассу для стиля «'+profile.name+'».');
+    const name=displayName(profile);
+    throw Error(tr(`Не удалось собрать трассу для стиля «${name}».`,`Could not generate a track for ${name}.`));
   }
   const truckWorldScale=1.5;
   const truckPivotHeight=1.82*truckWorldScale;
@@ -3247,7 +3313,7 @@
     }
     return {y,tiles};
   });
-  const arena={name:'Падающие плитки',course:arenaFloors.flatMap(({tiles})=>[...tiles.values()])};
+  const arena={name:'Падающие плитки',nameEn:'Falling Tiles',course:arenaFloors.flatMap(({tiles})=>[...tiles.values()])};
   const spinnerRadius=19, spinnerHeight=.90, spinnerHalfWidth=.34, spinnerRagdollImpulse=11;
   const spinnerDeck={kind:'survival-spinner',r:0,x:0,y:0,z:0,x0:0,y0:0,z0:0,w:spinnerRadius*2,d:spinnerRadius*2,
     radius:spinnerRadius,deckRadius:spinnerRadius,c:1,s:0,heading:0,next:[],opacity:[1,1],fixtureOpacity:[1,1],
@@ -3257,17 +3323,17 @@
     {style:'fighter',speed:7.55,turn:2.45,reaction:.27},
     {style:'balanced',speed:6.85,turn:2.65,reaction:.23}
   ];
-  const spinnerArena={name:'Вертушка',course:[spinnerDeck]};
+  const spinnerArena={name:'Вертушка',nameEn:'Spinner',course:[spinnerDeck]};
   const isSurvival=map=>map===arena || map===spinnerArena;
-  const truckRun={name:'Гонка по грузовикам',theme:'trucks',course:[],soloOnly:true,
+  const truckRun={name:'Гонка по грузовикам',nameEn:'Truck Run',theme:'trucks',course:[],soloOnly:true,
     preview:{eye:[31.5,31.5,45],aim:[0,2.25,-13.5],sky:[.69,.76,.82]}};
   let truckRunState=null;
   const classicMaps=[spiral,clockwork,books,tide,magnet,fungi,randomCourseCard];
   const modes=[
-    {name:'Классика',maps:classicMaps},
-    {name:arena.name,maps:[arena]},
-    {name:spinnerArena.name,maps:[spinnerArena]},
-    {name:truckRun.name,maps:[truckRun]}
+    {name:'Классика',nameEn:'Classic',maps:classicMaps},
+    {name:arena.name,nameEn:arena.nameEn,maps:[arena]},
+    {name:spinnerArena.name,nameEn:spinnerArena.nameEn,maps:[spinnerArena]},
+    {name:truckRun.name,nameEn:truckRun.nameEn,maps:[truckRun]}
   ];
   let level=spiral, lastRow=spiral.rows.length-1, lastGeneratedStyle;
   ({course,rows,centers}=spiral);
@@ -3287,7 +3353,7 @@
       releaseTruckRoad();
     }
     level=map;
-    canvas.dataset.course=map.theme ?? '';
+    $('world-sky').dataset.course=map.theme ?? '';
     if (map.theme==='magnet') gl.uniform3f(uniform.fogTint,.67,.48,.45);
     else if (map.theme==='fungi') gl.uniform3f(uniform.fogTint,.33,.31,.43);
     else if (map===truckRun) gl.uniform3f(uniform.fogTint,.73,.76,.81);
@@ -3489,46 +3555,46 @@
     part(0,0,0,1,1,1,color,shape,0,finish,ink);
   }
   const headwear={
-    none:{name:'Без предмета',top:0,draw() {}},
-    baseball:{name:'Бейсбольная кепка',top:.40,seat:.026,draw(part,round) {
+    none:{name:'Без предмета',nameEn:'No Headwear',top:0,draw() {}},
+    baseball:{name:'Бейсбольная кепка',nameEn:'Baseball Cap',top:.40,seat:.026,draw(part,round) {
       hatMesh(part,baseballCap.crown,'#347eae');
       hatMesh(part,baseballCap.bill,'#275b83');
       hatMesh(part,baseballCap.seams,'#6ca7ce',material.fabric,true);
       part(0,.355,-.034,.094,.058,.094,'#275b83',round,0,material.fabric);
     }},
-    cowboy:{name:'Ковбойская шляпа',top:.57,seat:.025,draw(part,round) {
+    cowboy:{name:'Ковбойская шляпа',nameEn:'Cowboy Hat',top:.57,seat:.025,draw(part,round) {
       hatMesh(part,cowboyHat.brim,'#ae6737');
       hatMesh(part,cowboyHat.crown,'#ae6737');
       hatMesh(part,cowboyHat.band,'#663a25');
       part(0,-.066,.382,.136,.136,.065,'#ca984f',round,0,material.enamel);
       part(0,-.066,.410,.093,.093,.032,'#edc475',round,0,material.enamel);
     }},
-    topHat:{name:'Цилиндр',top:.55,seat:-.012,draw(part) {
+    topHat:{name:'Цилиндр',nameEn:'Top Hat',top:.55,seat:-.012,draw(part) {
       hatMesh(part,topHat,'#3f3b4b');
       hatMesh(part,topHatRibbon,'#cc4483');
       part(.252,-.021,.216,.127,.115,.056,'#95305d',slab,.10,material.fabric);
     }},
-    cone:{name:'Дорожный конус',top:.58,seat:-.024,draw(part) {
+    cone:{name:'Дорожный конус',nameEn:'Traffic Cone',top:.58,seat:-.024,draw(part) {
       part(0,-.159,0,.807,.122,.807,'#754631',slab,0,material.rubber);
       hatMesh(part,trafficCone,'#f27534',material.enamel);
       hatMesh(part,coneStripe,'#fff5e8',material.enamel);
     }},
-    crown:{name:'Золотая корона',top:.54,seat:.034,draw(part,round) {
+    crown:{name:'Золотая корона',nameEn:'Gold Crown',top:.54,seat:.034,draw(part,round) {
       hatMesh(part,goldCrown,'#eaa52a',material.enamel);
       hatMesh(part,crownBand,'#bd8233',material.enamel);
       part(0,-.084,.351,.092,.072,.031,'#f3c46b',round,0,material.enamel);
     }},
-    cheese:{name:'Сыр',top:.64,seat:.016,draw(part,round,appearance,detailed) {
+    cheese:{name:'Сыр',nameEn:'Cheese',top:.64,seat:.016,draw(part,round,appearance,detailed) {
       hatMesh(part,cheeseWedge[Number(detailed)],'#f6c232',material.cheese);
       const face='#513a38';
       for (const x of [-.091,.092]) part(x,.149,.267,.041,.058,.037,face,round,0,material.plain,true);
       hatMesh(part,cheeseSmile,face,material.plain,true);
     }},
-    egg:{name:'Яичница',top:.32,seat:.018,draw(part,round) {
+    egg:{name:'Яичница',nameEn:'Fried Egg',top:.32,seat:.018,draw(part,round) {
       hatMesh(part,eggWhite,'#fff0df',material.enamel);
       part(.035,.135,-.017,.460,.325,.444,'#f7ac23',round,0,material.sauce);
     }},
-    duck:{name:'Резиновая уточка',top:.39,seat:.045,draw(part,round) {
+    duck:{name:'Резиновая уточка',nameEn:'Rubber Duck',top:.39,seat:.045,draw(part,round) {
       part(0,.095,-.065,.57,.27,.49,YELLOW,round,0,material.enamel);
       part(0,.125,-.263,.24,.17,.20,YELLOW,round,0,material.enamel);
       part(0,.25,.096,.29,.26,.28,'#ffdc4c',round,0,material.enamel);
@@ -3550,10 +3616,10 @@
   };
   const defaultExpression='flat';
   const skinStyles={
-    none:{name:'Без стиля'},
-    comic:{name:'Комик'},
-    rainbow:{name:'Радуга'},
-    banana:{name:'Банан'}
+    none:{name:'Без стиля',nameEn:'No Style'},
+    comic:{name:'Комик',nameEn:'Comic'},
+    rainbow:{name:'Радуга',nameEn:'Rainbow'},
+    banana:{name:'Банан',nameEn:'Banana'}
   };
   const skinCarousels=[
     {key:'headwear',catalog:headwear,cards:new Map()},
@@ -3597,7 +3663,13 @@
   const pendingPreviews=new Map(), levelPreviews=new Map();
   let muted=false, audioContext, music, musicVolume, effectsVolume;
   const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const keys=new Set(), fingers=new Map();
+  const {userAgent,maxTouchPoints}=navigator;
+  const mobileDevice=Boolean(navigator.userAgentData?.mobile) ||
+    /Android|iPhone|iPad|iPod|Mobile|Windows Phone/i.test(userAgent) ||
+    (maxTouchPoints>1 && /Macintosh/i.test(userAgent)) ||
+    (maxTouchPoints>0 && matchMedia('(pointer: coarse) and (hover: none)').matches);
+  document.body.classList.toggle('mobile',mobileDevice);
+  const keys=new Set();
   const particles = [];
   const finishers = [];
 
@@ -3664,10 +3736,10 @@
     const swatch=$('skin-swatch');
     swatch.style.background=style==='rainbow' ? 'linear-gradient(120deg,#f3acb9,#f5e3a7,#b5e6bf,#abcaf4,#d6b7ee)' : '';
     $('skin-screen').style.setProperty('--skin-color',style==='comic' ? '#fff' : style==='banana' ? bananaColors.casing : a.casing);
-    $('skin-preview-name').textContent=`Игрок ${skinSlot+1}`;
+    $('skin-preview-name').textContent=playerName(skinSlot+1);
     $('skin-pointer').style.left=`${50+Math.sin(angle)*s*50}%`;
     $('skin-pointer').style.top=`${50-Math.cos(angle)*s*50}%`;
-    $('skin-hex').textContent=colorFromStyle ? 'Цвет задан стилем' : a.casing.toUpperCase();
+    $('skin-hex').textContent=colorFromStyle ? tr('Цвет задан стилем','Color set by style') : a.casing.toUpperCase();
     const brightness=$('skin-brightness');
     brightness.value=Math.round(v*100);
     brightness.disabled=colorFromStyle || !useCustomColor;
@@ -3676,7 +3748,8 @@
     wheel.tabIndex=brightness.disabled ? -1 : 0;
     wheel.style.setProperty('--shade',1-v);
     wheel.setAttribute('aria-valuenow',degrees);
-    wheel.setAttribute('aria-valuetext',`Тон ${degrees}°, насыщенность ${Math.round(s*100)}%`);
+    const saturation=Math.round(s*100);
+    wheel.setAttribute('aria-valuetext',tr(`Тон ${degrees}°, насыщенность ${saturation}%`,`Hue ${degrees}°, saturation ${saturation}%`));
     for (const button of document.querySelectorAll('[data-skin-player]')) button.setAttribute('aria-pressed',Number(button.dataset.skinPlayer)===skinSlot);
     for (const {key,catalog,cards} of skinCarousels) {
       for (const [id,{button,lock}] of cards) {
@@ -3685,7 +3758,8 @@
         const unlocked=unlockedStyles.has(id);
         lock.hidden=unlocked || pendingStyle?.id===id;
         button.setAttribute('aria-haspopup',unlocked ? 'false' : 'dialog');
-        button.setAttribute('aria-label',unlocked ? catalog[id].name : `${catalog[id].name}, разблокировать`);
+        const name=displayName(catalog[id]);
+        button.setAttribute('aria-label',unlocked ? name : tr(`${name}, разблокировать`,`Unlock ${name}`));
       }
     }
   }
@@ -3712,7 +3786,8 @@
   function openStylePurchase(id,button) {
     if (pendingStyle) return;
     pendingStyle={id,button};
-    $('skin-purchase-title').textContent=`Хотите приобрести стиль «${skinStyles[id].name}»?`;
+    const name=displayName(skinStyles[id]);
+    $('skin-purchase-title').textContent=tr(`Хотите приобрести стиль «${name}»?`,`Unlock the ${name} style?`);
     updateSkinEditor();
     $('skin-purchase').showModal();
   }
@@ -3819,6 +3894,7 @@
       thumbnail.setAttribute('aria-hidden','true');
       const name=document.createElement('span');
       name.textContent=catalog[id].name;
+      if (catalog[id].nameEn) name.dataset.i18n=catalog[id].nameEn;
       button.append(thumbnail,name);
       let lock;
       if (key==='style' && id!=='none') {
@@ -4341,11 +4417,12 @@
     const enabled=!!audioContext && !muted;
     $('intro-sound').setAttribute('aria-pressed',String(enabled));
     const shortcut=keyLabel(settings.bindings.sound);
-    $('intro-sound').title=`${enabled ? 'Выключить' : 'Включить'} музыку (${shortcut})`;
+    const musicAction=enabled ? tr('Выключить музыку','Turn off music') : tr('Включить музыку','Turn on music');
+    $('intro-sound').title=`${musicAction} (${shortcut})`;
     for (const a of [player,second]) {
       a.ui.mute.textContent=muted ? '×♪' : '♫';
-      a.ui.mute.setAttribute('aria-label',muted ? 'Включить звук' : 'Выключить звук');
-      a.ui.mute.title=`Звук (${shortcut})`;
+      a.ui.mute.setAttribute('aria-label',muted ? tr('Включить звук','Unmute') : tr('Выключить звук','Mute'));
+      a.ui.mute.title=tr(`Звук (${shortcut})`,`Sound (${shortcut})`);
     }
   }
   function toggleSound() {
@@ -4374,7 +4451,7 @@
     const i=place ?? (initial || a.human ? a.id-1 : spawnCount++%bots.length);
     const grid=!a.human || place!==undefined;
     const x=tile?.x ?? (grid ? (i%8-3.5)*1.72 : 0);
-    const z=tile?.z ?? (grid ? Math.floor(i/8)*1.22-2.65 : 1.6);
+    const z=tile?.z ?? (grid ? Math.floor(i/8)*2-2.65 : 1.6);
     const ground=tile ?? rows[0][0], y=ground.y;
     const yaw=tile ? Math.atan2(-x,z) : 0;
     Object.assign(a,{x,z,y,vx:0,vy:0,vz:0,ground,from:ground,target:null,
@@ -4419,11 +4496,17 @@
     humans=split ? [player,second] : [player];
     actors.splice(0,actors.length,...humans,...(level===truckRun ? bots.slice(0,4) : bots));
     $('hud').classList.toggle('duo',split);
+    $('world-sky').classList.toggle('duo',split);
     second.ui.root.hidden=!split;
-    player.ui.name.textContent=split ? 'Игрок 1' : 'Прыг-скок!';
-    player.ui.place.previousElementSibling.textContent=level===truckRun ? 'В игре' : 'Место';
+    updatePaneLabels();
     updateControlHints();
-    player.ui.tag1.textContent=split ? '1' : 'Ты';
+  }
+  function updatePaneLabels() {
+    player.ui.name.textContent=split ? playerName(1) : document.title;
+    second.ui.name.textContent=playerName(2);
+    player.ui.place.previousElementSibling.textContent=level===truckRun ? tr('В игре','Runners left') : tr('Место','Place');
+    second.ui.place.previousElementSibling.textContent=tr('Место','Place');
+    player.ui.tag1.textContent=split ? '1' : tr('Ты','You');
   }
   function showPicker(two,page=modes) {
     clearControls();
@@ -4437,7 +4520,7 @@
     }
     $('intro').hidden=$('hud').hidden=$('result').hidden=true;
     $('level-screen').hidden=false;
-    $('level-title').textContent=page===modes ? 'Режимы' : page===generatorStyles ? 'Стиль генератора' : 'Карты классики';
+    $('level-title').textContent=page===modes ? tr('Режимы','Game Modes') : page===generatorStyles ? tr('Стиль генератора','Track Generator Style') : tr('Карты классики','Classic Tracks');
     const list=$('level-list');
     list.replaceChildren();
     pendingPreviews.clear();
@@ -4447,7 +4530,7 @@
       const button=$('level-card').content.firstElementChild.cloneNode(true);
       const preview=button.querySelector('canvas'), map=entry.maps?.[0] ?? entry;
       const previewMap=entry.previewMap ?? map;
-      button.querySelector('span').textContent=entry.name;
+      button.querySelector('span').textContent=displayName(entry);
       if (previewMap.randomCourse) {
         const mark=document.createElement('span');
         mark.className='level-question';
@@ -4594,40 +4677,38 @@
     else spawnClassic();
   }
   function reset(retry=false) {
+    resetTouchControls();
     mode='countdown';
     countdown=retry ? 1.26 : 2.8;
     resetLevel();
     $('intro').hidden=$('level-screen').hidden=$('result').hidden=true;
-    $('again').textContent=isSurvival(level) || level===truckRun ? 'Ещё раунд' : 'Ещё забег';
+    $('again').textContent=isSurvival(level) || level===truckRun ? tr('Ещё раунд','Another Round') : tr('Ещё забег','Race Again');
     $('hud').hidden=false;
     document.activeElement?.blur();
     for (const a of humans) {
       resetCamera(a);
       a.ui.count.hidden=false;
       a.ui.count.textContent=Math.ceil(countdown);
-      if (retry) toast(a,isSurvival(level) ? 'Новый раунд!' : 'Снова на старт!');
+      if (retry) toast(a,isSurvival(level) ? tr('Новый раунд!','New round!') : tr('Снова на старт!','Back to the start!'));
       else { a.ui.toast.hidden=true; a.toastUntil=0; }
     }
     updateHud();
   }
 
-  const directions=['up','left','down','right'];
+  const movementBindings=[
+    ['up',['Вперёд','Forward'],'KeyW','ArrowUp'],['left',['Влево','Left'],'KeyA','ArrowLeft'],
+    ['down',['Назад','Back'],'KeyS','ArrowDown'],['right',['Вправо','Right'],'KeyD','ArrowRight']
+  ];
+  const playerBindings=[...movementBindings,['jump',['Прыжок','Jump'],'Space','Digit0']];
   const bindingGroups=[
-    {label:'Игрок 1',actions:[
-      ['1:up','Вперёд','KeyW'],['1:left','Влево','KeyA'],['1:down','Назад','KeyS'],
-      ['1:right','Вправо','KeyD'],['1:jump','Прыжок','Space']
-    ]},
-    {label:'Игрок 2',actions:[
-      ['2:up','Вперёд','ArrowUp'],['2:left','Влево','ArrowLeft'],['2:down','Назад','ArrowDown'],
-      ['2:right','Вправо','ArrowRight'],['2:jump','Прыжок','Digit0']
-    ]},
-    {label:'Общие',actions:[['restart','Заново','KeyR'],['sound','Включить / выключить звук','KeyM']]}
+    ...[1,2].map(human=>({label:[`Игрок ${human}`,`Player ${human}`],actions:playerBindings.map(
+      ([action,label,...codes])=>[`${human}:${action}`,label,codes[human-1]])})),
+    {label:['Общие','General'],actions:[['restart',['Заново','Restart'],'KeyR'],['sound',['Включить / выключить звук','Toggle sound'],'KeyM']]}
   ];
   const defaultBindings=Object.fromEntries(bindingGroups.flatMap(group=>group.actions.map(([id,,code])=>[id,code])));
   const bindingButtons=new Map();
   const settingsDialog=$('settings');
-  const settingsStorage='pryg-skok-settings';
-  const bindingPrompt='Выберите действие и нажмите новую клавишу.';
+  const bindingPrompt=()=>tr('Выберите действие и нажмите новую клавишу.','Choose an action, then press a new key.');
   const sliders=[['ragdoll','ragdoll'],['music-volume','music'],['effects-volume','effects']];
   const settings=loadSettings();
   let pendingBinding=null;
@@ -4637,8 +4718,7 @@
       !/^(Escape|Tab|Unidentified|(?:Alt|Meta|Control)(?:Left|Right)|F[0-9]+)$/.test(code);
   }
   function loadSettings() {
-    let saved;
-    try { saved=JSON.parse(localStorage.getItem(settingsStorage)); } catch {}
+    const saved=savedSettings;
     const bindings={...defaultBindings};
     const codes=Object.keys(bindings).map(id=>saved?.bindings?.[id] ?? bindings[id]);
     if (codes.every(validBinding) && new Set(codes).size===codes.length) {
@@ -4648,7 +4728,7 @@
     return {ragdoll:percent('ragdoll',150),music:percent('music',100),effects:percent('effects',100),bindings};
   }
   function saveSettings() {
-    try { localStorage.setItem(settingsStorage,JSON.stringify(settings)); } catch {}
+    try { localStorage.setItem(settingsStorage,JSON.stringify({...settings,language})); } catch {}
   }
   function updateVolumes() {
     if (!audioContext) return;
@@ -4657,15 +4737,15 @@
     effectsVolume.gain.setTargetAtTime(muted ? 0 : settings.effects/100,now,.02);
   }
   function keyLabel(code) {
-    const labels={Space:'Пробел',ArrowUp:'↑',ArrowLeft:'←',ArrowDown:'↓',ArrowRight:'→',
+    const labels={Space:tr('Пробел','Space'),ArrowUp:'↑',ArrowLeft:'←',ArrowDown:'↓',ArrowRight:'→',
       Enter:'Enter',NumpadEnter:'Num Enter',Backquote:'`',Minus:'−',Equal:'=',BracketLeft:'[',BracketRight:']',
       Backslash:'\\',Semicolon:';',Quote:"'",Comma:',',Period:'.',Slash:'/',
-      ShiftLeft:'Левый Shift',ShiftRight:'Правый Shift'};
+      ShiftLeft:tr('Левый Shift','Left Shift'),ShiftRight:tr('Правый Shift','Right Shift')};
     return labels[code] || code.replace(/^Key|^Digit/,'').replace(/^Numpad/,'Num ');
   }
   function updateControlHints() {
     const movement=human=>{
-      const ids=directions.map(direction=>`${human}:${direction}`);
+      const ids=movementBindings.map(([direction])=>`${human}:${direction}`);
       const standard=ids.every(id=>settings.bindings[id]===defaultBindings[id]);
       return ids.map(id=>keyLabel(settings.bindings[id])).join(standard ? '' : ' ');
     };
@@ -4681,17 +4761,29 @@
     $('intro-move-1').textContent=first;
     $('intro-move-2').textContent=secondMove;
   }
-  function updateBindingButtons(message=bindingPrompt) {
-    for (const [id,{button,label}] of bindingButtons) {
+  function updateBindingButtons(message=bindingPrompt()) {
+    for (const [id,{button,group,label}] of bindingButtons) {
       const active=id===pendingBinding;
       const key=keyLabel(settings.bindings[id]);
-      button.textContent=active ? 'Нажмите клавишу' : key;
-      button.setAttribute('aria-label',`${label} — ${button.textContent}`);
+      button.textContent=active ? tr('Нажмите клавишу','Press a key') : key;
+      button.setAttribute('aria-label',`${tr(...group)}, ${tr(...label)} — ${button.textContent}`);
       button.setAttribute('aria-pressed',String(active));
     }
     $('binding-status').textContent=message;
   }
   function bindSettings() {
+    const languagePicker=$('settings-language');
+    languagePicker.value=language;
+    languagePicker.onchange=()=>{
+      language=languagePicker.value==='en' ? 'en' : 'ru';
+      document.documentElement.lang=language;
+      localizeMarkup();
+      updatePaneLabels();
+      updateBindingButtons();
+      updateControlHints();
+      updateSoundControls();
+      saveSettings();
+    };
     for (const [inputId,key] of sliders) {
       const input=$(inputId),output=input.previousElementSibling;
       input.value=settings[key];
@@ -4705,25 +4797,25 @@
     }
     for (const {label:group,actions} of bindingGroups) {
       const field=document.createElement('fieldset'),legend=document.createElement('legend');
-      legend.textContent=group;
+      [legend.textContent,legend.dataset.i18n]=group;
       field.append(legend);
       for (const [id,label] of actions) {
         const row=document.createElement('div'),name=document.createElement('span'),button=document.createElement('button');
         row.className='settings-key';
-        name.textContent=label;
+        [name.textContent,name.dataset.i18n]=label;
         button.type='button';
         button.className='skin-choice';
         button.onclick=()=>{
           button.focus({preventScroll:true});
           pendingBinding=pendingBinding===id ? null : id;
-          updateBindingButtons(pendingBinding ? 'Нажмите новую клавишу. Escape отменяет выбор.' : bindingPrompt);
+          updateBindingButtons(pendingBinding ? tr('Нажмите новую клавишу. Escape отменяет выбор.','Press a new key. Press Escape to cancel.') : bindingPrompt());
         };
         button.onblur=()=>{
           if (pendingBinding!==id) return;
           pendingBinding=null;
           updateBindingButtons();
         };
-        bindingButtons.set(id,{button,label:`${group}, ${label}`});
+        bindingButtons.set(id,{button,group,label});
         row.append(name,button);
         field.append(row);
       }
@@ -4742,11 +4834,13 @@
     $('reset-bindings').onclick=()=>{
       settings.bindings={...defaultBindings};
       pendingBinding=null;
-      updateBindingButtons('Стандартные клавиши восстановлены.');
+      updateBindingButtons(tr('Стандартные клавиши восстановлены.','Default key bindings restored.'));
       updateControlHints();
       updateSoundControls();
       saveSettings();
     };
+    localizeMarkup();
+    updatePaneLabels();
     updateBindingButtons();
     updateControlHints();
     updateSoundControls();
@@ -4758,29 +4852,30 @@
     if (event.repeat) return;
     if (code==='Escape') {
       pendingBinding=null;
-      updateBindingButtons('Назначение отменено.');
+      updateBindingButtons(tr('Назначение отменено.','Key assignment canceled.'));
       return;
     }
     if (!validBinding(code) || event.altKey || event.ctrlKey || event.metaKey) {
-      updateBindingButtons('Эта клавиша недоступна. Нажмите другую.');
+      updateBindingButtons(tr('Эта клавиша недоступна. Нажмите другую.','That key is unavailable. Press another key.'));
       return;
     }
     const conflict=Object.keys(settings.bindings).find(id=>id!==pendingBinding && settings.bindings[id]===code);
     if (conflict) {
-      updateBindingButtons(`Клавиша ${keyLabel(code)} уже назначена. Нажмите другую.`);
+      const key=keyLabel(code);
+      updateBindingButtons(tr(`Клавиша ${key} уже назначена. Нажмите другую.`,`${key} is already assigned. Press another key.`));
       return;
     }
     settings.bindings[pendingBinding]=code;
     pendingBinding=null;
-    updateBindingButtons(`Назначена клавиша ${keyLabel(code)}.`);
+    const key=keyLabel(code);
+    updateBindingButtons(tr(`Назначена клавиша ${key}.`,`${key} assigned.`));
     updateControlHints();
     updateSoundControls();
     saveSettings();
   }
   function held(a,direction) {
-    const keyboard=keys.has(settings.bindings[`${a.human}:${direction}`]) ||
+    return keys.has(settings.bindings[`${a.human}:${direction}`]) ||
       (!split && keys.has(settings.bindings[`2:${direction}`]));
-    return keyboard || [...fingers.values()].includes(`${a.human}:${direction}`);
   }
   function queueJump(a) {
     if (mode==='intro' && a===player) showPicker(false);
@@ -4835,37 +4930,97 @@
     if (code==='Escape' && mode!=='intro') showMenu();
   });
   window.addEventListener('keyup',event => keys.delete(event.code));
+  function resetTouchControls() {
+    for (const a of [player,second]) a.touch?.reset();
+  }
   function clearControls() {
-    keys.clear(); fingers.clear();
-    document.querySelectorAll('.touch .active').forEach(node => node.classList.remove('active'));
+    keys.clear();
+    resetTouchControls();
   }
   window.addEventListener('blur',clearControls);
+  document.addEventListener('visibilitychange',()=>{
+    if (document.hidden) clearControls();
+  });
+  function bindTouchControls(a) {
+    const stick=a.ui.root.querySelector('.joystick');
+    const knob=stick.querySelector('.joystick-knob');
+    const jumpButton=a.ui.root.querySelector('.touch .jump');
+    const touch=a.touch={x:0,z:0,reset};
+    let stickPointer=null,jumpPointer=null;
+    const raceActive=()=>mode==='running' || mode==='countdown';
+    function updateStick(event) {
+      const bounds=stick.getBoundingClientRect();
+      const radius=bounds.width*.28;
+      // The upper pane is rotated on mobile, so its local axes point the other way.
+      const orientation=a===second && split ? -1 : 1;
+      const dx=(event.clientX-bounds.left-bounds.width/2)*orientation;
+      const dz=(event.clientY-bounds.top-bounds.height/2)*orientation;
+      const distance=Math.hypot(dx,dz);
+      const visualScale=Math.min(1,radius/(distance||1));
+      knob.style.transform=`translate(${dx*visualScale}px,${dz*visualScale}px)`;
+      const deadZone=.14;
+      const magnitude=clamp((distance/radius-deadZone)/(1-deadZone),0,1);
+      touch.x=dx/(distance||1)*magnitude;
+      touch.z=dz/(distance||1)*magnitude;
+    }
+    function releaseStick() {
+      const id=stickPointer;
+      stickPointer=null;
+      if (id!==null && stick.hasPointerCapture(id)) stick.releasePointerCapture(id);
+      touch.x=touch.z=0;
+      knob.style.transform='';
+    }
+    function releaseJump() {
+      const id=jumpPointer;
+      jumpPointer=null;
+      if (id!==null && jumpButton.hasPointerCapture(id)) jumpButton.releasePointerCapture(id);
+      jumpButton.classList.remove('active');
+    }
+    function reset() {
+      releaseStick();
+      releaseJump();
+    }
+    stick.addEventListener('pointerdown',event=>{
+      if (event.button!==0 || stickPointer!==null || !raceActive()) return;
+      event.preventDefault();
+      stickPointer=event.pointerId;
+      stick.setPointerCapture(stickPointer);
+      updateStick(event);
+    });
+    stick.addEventListener('pointermove',event=>{
+      if (event.pointerId===stickPointer) updateStick(event);
+    });
+    jumpButton.addEventListener('pointerdown',event=>{
+      if (event.button!==0 || jumpPointer!==null || !raceActive()) return;
+      event.preventDefault();
+      jumpPointer=event.pointerId;
+      jumpButton.setPointerCapture(jumpPointer);
+      jumpButton.classList.add('active');
+      queueJump(a);
+    });
+    jumpButton.addEventListener('click',event=>{
+      if (!event.detail && raceActive()) queueJump(a);
+    });
+    for (const name of ['pointerup','pointercancel','lostpointercapture']) {
+      stick.addEventListener(name,event=>{
+        if (event.pointerId===stickPointer) releaseStick();
+      });
+      jumpButton.addEventListener(name,event=>{
+        if (event.pointerId===jumpPointer) releaseJump();
+      });
+    }
+  }
   function bindPane(a) {
     const root=$('pane-template').content.firstElementChild.cloneNode(true);
     a.ui={root,...Object.fromEntries([...root.querySelectorAll('[data-ui]')].map(node=>[node.dataset.ui,node]))};
     root.dataset.player=a.human;
     if (a.human===2) {
-      a.ui.name.textContent='Игрок 2';
       a.ui.mute.hidden=true;
       root.hidden=true;
     }
     a.ui.menu.onclick=showMenu;
     a.ui.mute.onclick=event=>{ toggleSound(); if (event.detail) a.ui.mute.blur(); };
-    for (const button of root.querySelectorAll('[data-move]')) {
-      const binding=`${a.human}:${button.dataset.move}`;
-      button.addEventListener('pointerdown',event => {
-        event.preventDefault();
-        button.setPointerCapture(event.pointerId);
-        fingers.set(event.pointerId,binding);
-        button.classList.add('active');
-        if (button.dataset.move==='jump') queueJump(a);
-      });
-      const release=event => {
-        fingers.delete(event.pointerId);
-        if (![...fingers.values()].includes(binding)) button.classList.remove('active');
-      };
-      for (const name of ['pointerup','pointercancel','lostpointercapture']) button.addEventListener(name,release);
-    }
+    if (mobileDevice) bindTouchControls(a);
     $('hud').append(root);
   }
   for (const a of [player,second]) bindPane(a);
@@ -5170,9 +5325,9 @@
   }
   function playerControl(a,dt) {
     if (a.rank) return;
-    const x=Number(held(a,'right'))-Number(held(a,'left'));
-    const z=Number(held(a,'down'))-Number(held(a,'up'));
-    const d=length(x,z)||1;
+    const x=Number(held(a,'right'))-Number(held(a,'left'))+(a.touch?.x ?? 0);
+    const z=Number(held(a,'down'))-Number(held(a,'up'))+(a.touch?.z ?? 0);
+    const d=Math.max(1,length(x,z));
     const road=level===truckRun ? truckRunState.traffic.roadAt(truckRunState.distance) : null;
     const c=road?.cos ?? Math.cos(a.camera.yaw),s=road?.sin ?? Math.sin(a.camera.yaw);
     const forward=-z/d*a.speed+(road && !a.ground ? a.truckForward : 0);
@@ -5459,6 +5614,24 @@
     }
   }
 
+  function formatTime(seconds) {
+    return `${seconds.toFixed(1)} ${tr('с','s')}`;
+  }
+  function formatRank(rank) {
+    const lastTwo=rank%100;
+    const suffix=lastTwo>=11 && lastTwo<=13 ? 'th' : ({1:'st',2:'nd',3:'rd'})[rank%10] ?? 'th';
+    return tr(`${rank}-е место`,`${rank}${suffix} place`);
+  }
+  function formatStanding(rank) {
+    return `${formatRank(rank)} ${tr('из','of')} ${actors.length}`;
+  }
+  function raceSummary(runner) {
+    return `${formatStanding(runner.rank)} · ${formatTime(runner.finishTime)}`;
+  }
+  function winnerLabel(runner) {
+    const name=playerName(runner.human);
+    return tr(`${name} победил!`,`${name} wins!`);
+  }
   function finish(a) {
     if (a.rank) return;
     a.rank=finishers.length+1;
@@ -5474,17 +5647,18 @@
     for (const color of [a.color,hotDog.mustard,'#72ebbd','#a697fa']) spark(a.x,a.y+.5,a.z,color,24,8);
     a.vx=a.vz=0;
     if (split && humans.some(runner=>!runner.rank)) {
-      toast(a,`Финиш! ${a.rank}-е место`,Infinity);
+      a.touch?.reset();
+      toast(a,`${tr('Финиш!','Finished!')} ${formatRank(a.rank)}`,Infinity);
       return;
     }
     mode='finished';
-    const place=runner=>`${runner.rank}-е место из ${actors.length} · ${runner.finishTime.toFixed(1)} с`;
+    resetTouchControls();
     $('result').querySelector('.finish-panel').classList.toggle('duel',split);
     if (split) {
       const winner=player.rank<second.rank ? player : second;
-      $('result-title').textContent=`Игрок ${winner.human} победил!`;
-      $('summary').textContent=`Игрок 1 — ${place(player)}`;
-      $('best').textContent=`Игрок 2 — ${place(second)}`;
+      $('result-title').textContent=winnerLabel(winner);
+      $('summary').textContent=`${playerName(1)} — ${raceSummary(player)}`;
+      $('best').textContent=`${playerName(2)} — ${raceSummary(second)}`;
     } else {
       const recordKey=level.record;
       let best=a.finishTime;
@@ -5492,9 +5666,9 @@
         if (recordKey) best=Math.min(+localStorage.getItem(recordKey) || Infinity,best);
         if (recordKey) localStorage.setItem(recordKey,best);
       } catch {}
-      $('result-title').textContent='Финиш!';
-      $('summary').textContent=place(a);
-      $('best').textContent=recordKey ? `Лучшее время ${best.toFixed(1)} с` : '';
+      $('result-title').textContent=tr('Финиш!','Finished!');
+      $('summary').textContent=raceSummary(a);
+      $('best').textContent=recordKey ? `${tr('Лучшее время','Best time')} ${formatTime(best)}` : '';
     }
     $('result').hidden=false;
     $('again').focus();
@@ -5592,10 +5766,10 @@
     if (p.r===lastRow) finish(a);
     if (a.human) {
       spark(a.x,a.y+.04,a.z,CREAM,5,1.55);
-      if (p.kind==='spring') toast(a,p.theme==='fungi' ? 'Шляпка подбросит выше' : 'Пружина! Прыгай дальше');
-      else if (p.kind==='belt' && p.r<11) toast(a,'Конвейер уводит вбок!');
-      else if (p.spin) toast(a,'Крутится и наклоняется!',1.35);
-      else if (p.kind==='gate' && p.next.length>1) toast(a,'Развилка!');
+      if (p.kind==='spring') toast(a,p.theme==='fungi' ? tr('Шляпка подбросит выше','Bounce higher off the mushroom cap!') : tr('Пружина! Прыгай дальше','Spring! Jump farther!'));
+      else if (p.kind==='belt' && p.r<11) toast(a,tr('Конвейер уводит вбок!','The conveyor pushes you sideways!'));
+      else if (p.spin) toast(a,tr('Крутится и наклоняется!','Spinning and tilting!'),1.35);
+      else if (p.kind==='gate' && p.next.length>1) toast(a,tr('Развилка!','Fork ahead!'));
     }
   }
   function advanceRunner(a,dt) {
@@ -5649,7 +5823,7 @@
     a.ghost=.7;
     resetCamera(a);
     a.ui.count.hidden=true;
-    toast(a,'Возвращение на старт');
+    toast(a,tr('Возвращение на старт','Returning to the start'));
     spark(a.x,a.y+.4,a.z,a.color,16,3);
   }
   function fallOut(a) {
@@ -5666,7 +5840,7 @@
     a.respawnAt=raceTime+3;
     a.ui.count.textContent='3';
     a.ui.count.hidden=false;
-    toast(a,'Возвращение на старт',3);
+    toast(a,tr('Возвращение на старт','Returning to the start'),3);
   }
   function knock(a,x,z,power,vertical) {
     a.from=a.ground || a.from;
@@ -5786,7 +5960,7 @@
             target.vz+=nz*shove;
             target.knock=.48;
             spark(target.x,target.y+.66,target.z,HOT,7,2.8);
-            if (target.human) toast(target,'Соперник толкнул!',.80);
+            if (target.human) toast(target,tr('Соперник толкнул!','A rival pushed you!'),.80);
           }
         }
         const rider=a.human ? a : b.human ? b : null;
@@ -5935,19 +6109,19 @@
     a.vx=a.vy=a.vz=0;
     finishers.push(a);
     if (!a.human) return;
-    toast(a,rank===1 ? 'Победа! 1-е место' : `${rank}-е место из ${actors.length}`,Infinity);
+    toast(a,rank===1 ? tr('Победа! 1-е место','You win! 1st place') : formatStanding(rank),Infinity);
     tone(rank===1 ? [[523,784,.28,0,'triangle'],[784,1047,.34,.18,'triangle']]
       : [[295,95,.4,0,'triangle']],.077);
   }
 
   function finishArenaRound() {
     mode='finished';
+    resetTouchControls();
     const winner=humans.find(a=>a.rank===1);
     $('result').querySelector('.finish-panel').classList.toggle('duel',split);
-    $('result-title').textContent=winner ? (split ? `Игрок ${winner.human} победил!` : 'Победа!') : 'Раунд окончен';
-    const place=a=>`${a.rank}-е место из ${actors.length} · ${a.finishTime.toFixed(1)} с`;
-    $('summary').textContent=split ? `Игрок 1 — ${place(player)}` : place(player);
-    $('best').textContent=split ? `Игрок 2 — ${place(second)}` : '';
+    $('result-title').textContent=winner ? (split ? winnerLabel(winner) : tr('Победа!','You win!')) : tr('Раунд окончен','Round Over');
+    $('summary').textContent=split ? `${playerName(1)} — ${raceSummary(player)}` : raceSummary(player);
+    $('best').textContent=split ? `${playerName(2)} — ${raceSummary(second)}` : '';
     updateHud();
     $('result').hidden=false;
     $('again').focus();
@@ -6187,8 +6361,8 @@
         mode='running';
         for (const a of humans) {
           a.ui.count.hidden=true;
-          if (level===truckRun) toast(a,'Прыгай по крышам и останься последним!',2.1);
-          else toast(a,'Вперёд!',.78);
+          if (level===truckRun) toast(a,tr('Прыгай по крышам и останься последним!','Jump from roof to roof and outlast everyone!'),2.1);
+          else toast(a,tr('Вперёд!','Go!'),.78);
         }
         tone([[440,660,.18,0,'triangle']],.075);
       } else for (const a of humans) a.ui.count.textContent=Math.ceil(countdown);
@@ -6295,9 +6469,10 @@
     clearControls();
     const won=player.rank===1;
     $('result').querySelector('.finish-panel').classList.remove('duel');
-    $('result-title').textContent=won ? 'Ты остался последним!' : player.truckAsphalt ? 'На асфальте!' : 'За пределами дороги';
-    $('summary').textContent=`Место ${player.rank} из ${actors.length} · ${player.finishTime.toFixed(1)} с`;
-    $('best').textContent=won ? 'Победа' : '';
+    $('result-title').textContent=won ? tr('Ты остался последним!','You outlasted everyone!') : player.truckAsphalt ? tr('На асфальте!','On the asphalt!') : tr('За пределами дороги','Off the Road');
+    const place=tr(`Место ${player.rank} из ${actors.length}`,formatStanding(player.rank));
+    $('summary').textContent=`${place} · ${formatTime(player.finishTime)}`;
+    $('best').textContent=won ? tr('Победа','Victory') : '';
     $('result').hidden=false;
     $('again').focus();
     tone(won ? [[440,880,.38,0,'triangle']] : [[295,95,.4,0,'triangle']],.077);
@@ -6429,7 +6604,7 @@
     startRagdoll(a,clamp(cos*slip*.4+sin*surge*.32,-9,9),clamp(sin*slip*.4-cos*surge*.32,-9,9));
     if (a.human) {
       if (event.kind==='swerve') tone([[145,46,.28,0,'triangle']],.083);
-      toast(a,event.kind==='swerve' ? 'Грузовик сорвался!' : 'Столкновение!',1);
+      toast(a,event.kind==='swerve' ? tr('Грузовик сорвался!','The truck lost control!') : tr('Столкновение!','Collision!'),1);
     }
   }
 
@@ -6486,7 +6661,7 @@
       spark(impact.x,impact.y,impact.z,'#ffe3a3',8,4.4);
       if (a.human) {
         tone([[210,62,.18,0,'triangle']],.07);
-        toast(a,'Светофор!',.75);
+        toast(a,tr('Светофор!','Traffic light!'),.75);
       }
       return;
     }
@@ -6575,7 +6750,7 @@
       const warning=rider?.truck.warningUntil ?? 0;
       if (a.human && !incident && warning>raceTime && warning>a.truckWarnedUntil) {
         a.truckWarnedUntil=warning;
-        toast(a,'Резкий манёвр! Прыгай на другую крышу.',.9);
+        toast(a,tr('Резкий манёвр! Прыгай на другую крышу.','Sharp swerve! Jump to another roof.'),.9);
       }
       if (incident) throwFromTruck(a,rider.truck,incident,rider);
       else if (!a.ragdoll && (!a.ground.walkable || !roofs.has(a.ground.truck.id))) leavePlatform(a);
@@ -7344,8 +7519,17 @@
   }
 
   let outlineX=0,outlineY=0,inkProjection,inkFocalPixels;
-  function setSceneProjection(vp,viewportHeight,lensY) {
-    gl.uniformMatrix4fv(uniform.vp,false,vp);
+  const flippedVP=new Float32Array(16);
+  function setSceneProjection(vp,viewportHeight,lensY,flipped=false) {
+    // Rotate clip space for the upper pane. The HUD rotates with CSS and keeps the original coordinates.
+    if (flipped) {
+      flippedVP.set(vp);
+      for (let i=0;i<16;i+=4) {
+        flippedVP[i]=-vp[i];
+        flippedVP[i+1]=-vp[i+1];
+      }
+    }
+    gl.uniformMatrix4fv(uniform.vp,false,flipped ? flippedVP : vp);
     inkProjection=vp;
     inkFocalPixels=viewportHeight*lensY*.5;
   }
@@ -7450,10 +7634,10 @@
     if (level===truckRun) {
       const {remaining,distance}=truckRunState;
       const {section,stage,place,time,bar}=player.ui;
-      section.textContent=player.rank===1 ? 'Победа' : player.truckOut ? 'Ты выбыл' : 'Останься последним';
-      stage.textContent=`${Math.max(0,Math.floor(distance))} м`;
+      section.textContent=player.rank===1 ? tr('Победа','Victory') : player.truckOut ? tr('Ты выбыл','Eliminated') : tr('Останься последним','Be the last one standing');
+      stage.textContent=`${Math.max(0,Math.floor(distance))} ${tr('м','m')}`;
       place.textContent=`${remaining}/${actors.length}`;
-      time.textContent=`${(player.rank ? player.finishTime : raceTime).toFixed(1)} с`;
+      time.textContent=formatTime(player.rank ? player.finishTime : raceTime);
       bar.style.transform=`scaleX(${remaining/actors.length})`;
       return;
     }
@@ -7461,9 +7645,9 @@
       const active=actors.length-finishers.length+(finishers.some(a=>a.rank===1) ? 1 : 0);
       for (const a of humans) {
         a.ui.place.textContent=a.rank ? `${a.rank}/${actors.length}` : '—';
-        a.ui.time.textContent=`${(a.rank ? a.finishTime : raceTime).toFixed(1)} с`;
-        a.ui.section.textContent=a.rank===1 ? 'Победа' : a.rank ? 'Выбыл' : level===arena ? `Этаж ${a.from.floor+1}` : 'Вертушка';
-        a.ui.stage.textContent=`В игре ${active}/${actors.length}`;
+        a.ui.time.textContent=formatTime(a.rank ? a.finishTime : raceTime);
+        a.ui.section.textContent=a.rank===1 ? tr('Победа','Victory') : a.rank ? tr('Выбыл','Eliminated') : level===arena ? `${tr('Этаж','Floor')} ${a.from.floor+1}` : displayName(spinnerArena);
+        a.ui.stage.textContent=`${tr('В игре','Remaining')} ${active}/${actors.length}`;
         a.ui.bar.style.transform=`scaleX(${active/actors.length})`;
       }
       return;
@@ -7477,9 +7661,10 @@
       const current=progress(p);
       const rank=p.rank || finishers.length+1+actors.filter(a=>a!==p && !a.rank && progress(a)>current+.035).length;
       p.ui.place.textContent=`${mode==='countdown' ? '—' : rank}/${actors.length}`;
-      p.ui.time.textContent=`${(p.rank ? p.finishTime : raceTime).toFixed(1)} с`;
+      p.ui.time.textContent=formatTime(p.rank ? p.finishTime : raceTime);
       p.ui.stage.textContent=`${p.stage} / ${lastRow}`;
-      p.ui.section.textContent=p.stage===lastRow ? 'Финиш' : (level.generated || level!==spiral && p.stage>0) ? level.name : p.stage>=44 ? 'Третий виток' : p.stage>=22 ? 'Второй виток' : p.stage>0 ? 'Первый виток' : 'Старт';
+      p.ui.section.textContent=p.stage===lastRow ? tr('Финиш','Finish') : (level.generated || level!==spiral && p.stage>0) ? displayName(level)
+        : p.stage>=44 ? tr('Третий виток','Third Spiral') : p.stage>=22 ? tr('Второй виток','Second Spiral') : p.stage>0 ? tr('Первый виток','First Spiral') : tr('Старт','Start');
       p.ui.bar.style.transform=`scaleX(${p.stage/lastRow})`;
     }
   }
@@ -7833,19 +8018,24 @@
       if (!shadows.has(p)) shadows.set(p,[]);
       shadows.get(p).push(a);
     }
-    const half=Math.floor(width/2);
+    const stacked=mobileDevice && split;
+    const sideBySide=split && !stacked;
+    const halfWidth=Math.floor(width/2),halfHeight=Math.floor(height/2);
     for (const [i,a] of humans.entries()) {
-      const left=i===0 ? 0 : half, viewportWidth=split ? (i===0 ? half : width-half) : width;
-      gl.viewport(left,0,viewportWidth,height);
-      gl.scissor(left,0,viewportWidth,height);
-      setRunnerOutline(viewportWidth,height,ratio*.92);
+      const left=sideBySide && i===1 ? halfWidth : 0;
+      const bottom=stacked && i===1 ? halfHeight : 0;
+      const viewportWidth=sideBySide ? (i===0 ? halfWidth : width-halfWidth) : width;
+      const viewportHeight=stacked ? (i===0 ? halfHeight : height-halfHeight) : height;
+      gl.viewport(left,bottom,viewportWidth,viewportHeight);
+      gl.scissor(left,bottom,viewportWidth,viewportHeight);
+      setRunnerOutline(viewportWidth,viewportHeight,ratio*.92);
       if (level===truckRun) renderTruckView(w,h,dt,shadows);
-      else renderView(a,split ? w/2 : w,h,dt,shadows);
+      else renderView(a,sideBySide ? w/2 : w,stacked ? h/2 : h,dt,shadows,viewportHeight,stacked && i===1);
     }
     if (mode!=='intro' && hudFrame++%6===0) updateHud();
   }
 
-  function renderView(viewer,w,h,dt,shadows) {
+  function renderView(viewer,w,h,dt,shadows,viewportHeight,flipped) {
     const arenaView=level===arena;
     const survivalView=isSurvival(level);
     const runnerView=survivalView && viewer.rank
@@ -7880,7 +8070,7 @@
     for (let i=0;i<3;i++) { cam[i]=mix(cam[i],eyeTarget[i],easing); aim[i]=mix(aim[i],lookTarget[i],easing); }
     const lens=perspective(narrow ? 1.2 : 1.02,w/h,.12,148);
     multiply(lens,view(cam,aim),vp);
-    setSceneProjection(vp,height,lens[5]);
+    setSceneProjection(vp,viewportHeight,lens[5],flipped);
     gl.uniform3fv(uniform.eye,cam);
     function inView(x,y,z,radius) {
       const d=vp[3]*x+vp[7]*y+vp[11]*z+vp[15];
