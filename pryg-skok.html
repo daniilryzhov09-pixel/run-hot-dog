@@ -110,12 +110,12 @@
   .cta:active,.skin-done:active { transform:translateY(2px); box-shadow:0 1px 0 var(--button-base); }
   .cta.duo-start,.cta.secondary { color:var(--ink); background:var(--ui-raised); border-color:var(--line); box-shadow:0 3px 0 var(--ui-well); }
   .cta.duo-start:hover,.cta.secondary:hover { background:var(--ui-hover); border-color:var(--sun); }
-  .intro .actions { display:grid; grid-template-columns:repeat(6,minmax(0,1fr)); gap:12px 8px; }
-  .intro .cta { display:flex; justify-content:space-between; align-items:center; gap:8px; grid-column:span 3; text-align:left; overflow-wrap:anywhere; }
+  .intro .actions { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:12px 8px; }
+  .intro .cta { display:flex; justify-content:space-between; align-items:center; gap:8px; grid-column:span 2; text-align:left; overflow-wrap:anywhere; }
   .intro .cta::after { content:""; flex:none; width:8px; height:8px; border-top:2px solid currentColor; border-right:2px solid currentColor; transform:rotate(45deg); opacity:.78; }
   .menu-audio,.skin-choice { min-height:38px; padding:7px 10px; color:var(--ink); background:var(--ui-raised); font-size:13px; }
   .menu-audio:hover,.skin-choice:hover { background:var(--ui-hover); border-color:var(--ui-emphasis); }
-  .intro .menu-audio { grid-column:span 2; min-width:0; min-height:41px; padding-inline:4px; overflow-wrap:anywhere; white-space:normal; }
+  .intro .menu-audio { min-width:0; min-height:41px; padding-inline:4px; overflow-wrap:anywhere; white-space:normal; }
   .menu-audio[aria-pressed="true"],.skin-choice[aria-pressed="true"] { border-color:var(--ui-emphasis); background:var(--ui-selection); }
   .intro .controls { display:flex; flex-wrap:wrap; align-items:center; gap:8px 12px; margin-top:22px; padding-top:14px; border-top:1px solid var(--line); color:var(--muted); font-size:11px; font-weight:700; }
   #menu-scene,.menu-scene { position:absolute; right:clamp(14px,3vw,44px); bottom:clamp(14px,3vw,44px); width:max-content; max-width:60%; padding:8px 13px; border:1px solid var(--line); border-radius:9px; color:var(--ink); background:var(--panel); box-shadow:0 8px 22px #12201929; font-size:13px; font-weight:780; pointer-events:none; }
@@ -136,8 +136,8 @@
   .level-card { display:grid; grid-template-rows:auto 1fr; min-width:0; width:100%; padding:0; overflow:hidden; color:var(--ink); background:var(--ui-raised); border:1px solid var(--line); border-radius:14px; text-align:left; box-shadow:0 3px 0 var(--ui-well); }
   .level-card:hover,.level-card:focus-visible { border-color:var(--sun); background:var(--ui-hover); }
   .level-card:focus-visible { outline-offset:-2px; }
-  .level-card canvas,.level-question { display:block; width:100%; height:auto; aspect-ratio:1.6; }
-  .level-card canvas { object-fit:cover; background:var(--sky); }
+  .level-card canvas,.level-card img,.level-question { display:block; width:100%; height:auto; aspect-ratio:1.6; }
+  .level-card canvas,.level-card img { object-fit:cover; background:var(--sky); }
   .level-caption { display:grid; align-content:center; gap:5px; padding:10px 12px; border-top:1px solid var(--line); font-size:clamp(13px,1.95vw,18px); line-height:1.15; font-weight:850; }
   .style-list .level-caption { align-content:start; font-size:clamp(13px,1.7vw,16px); }
   .level-caption small { color:var(--muted); font-size:clamp(11px,1.3vw,13px); line-height:1.32; font-weight:650; }
@@ -206,6 +206,17 @@
   .finish-panel { width:min(100%,450px); max-height:100%; overflow:auto; padding:clamp(19px,4vw,42px); text-align:center; box-shadow:inset 0 4px 0 var(--sun),0 24px 70px #1019146a; }
   .finish-panel h2 { font-size:clamp(36px,6vw,60px); }
   .finish-panel .actions { justify-content:center; }
+  .result-experience { display:grid; gap:6px; margin:-7px 0 22px; }
+  .result-xp-row { display:flex; align-items:center; justify-content:center; gap:9px; color:var(--muted); font-weight:800; }
+  .result-xp-row strong { min-width:4.5ch; color:var(--ink); font-size:21px; font-variant-numeric:tabular-nums; }
+  .result-xp-unit { font-size:13px; text-transform:uppercase; letter-spacing:.05em; }
+  .skin-item .skin-item-label { display:grid; align-content:center; gap:2px; min-height:26px; }
+  .skin-item:has(.skin-cost:not([hidden])) { grid-template-rows:minmax(0,1fr) 36px; }
+  .skin-item .skin-cost { color:var(--muted); font-size:10px; }
+  .skin-purchase button:disabled { opacity:.5; cursor:default; transform:none; }
+  #skin-screen { padding-top:max(70px,calc(env(safe-area-inset-top) + 63px)); }
+  .level-card[data-pass-locked] :is(canvas,img) { filter:saturate(.51) brightness(.72); }
+  .level-card[data-pass-locked] .level-caption small { color:var(--sun); }
   .finish-panel p { margin:12px 0 24px; color:var(--muted); font-weight:800; line-height:1.5; }
   #best { font-size:13px; }
   .touch { display:none; position:absolute; z-index:2; inset:auto max(12px,env(safe-area-inset-right)) max(14px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left)); justify-content:space-between; align-items:end; --stick-size:clamp(67px,min(23vw,26dvh),106px); }
@@ -240,7 +251,7 @@
     .intro p { margin:12px 0 14px; }
     #intro .cta { min-height:47px; font-size:14px; }
     .intro .controls { margin-top:15px; }
-    #menu-scene,.menu-scene { top:max(12px,env(safe-area-inset-top)); bottom:auto; right:max(12px,env(safe-area-inset-right)); }
+    #menu-scene,.menu-scene { top:max(12px,env(safe-area-inset-top)); bottom:auto; left:max(12px,env(safe-area-inset-left)); right:auto; }
     .skin-shell { grid-template-columns:minmax(0,1fr); width:min(100%,475px); }
     .skin-stage { min-height:clamp(170px,34dvh,280px); }
     .skin-editor { border-left:0; border-top:1px solid var(--line); }
@@ -276,6 +287,182 @@
     .touch .jump { min-height:41px; }
   }
   @media (prefers-reduced-motion:reduce) { [data-ui="bar"],.cta,.menu-audio,.skin-choice,.skin-done { transition:none; } }
+  .pass-sr {
+    position:absolute; width:1px; height:1px; padding:0; margin:-1px;
+    overflow:hidden; clip-path:inset(50%); white-space:nowrap;
+  }
+  .pass-wallet {
+    position:absolute; z-index:12; top:max(14px,env(safe-area-inset-top)); right:max(16px,env(safe-area-inset-right));
+    display:flex; align-items:center; gap:3px; min-width:96px; min-height:52px; padding:4px 13px 4px 5px;
+    border:1px solid var(--line); border-radius:16px; background:var(--panel); box-shadow:0 5px 0 #15241b50,0 12px 25px #101d1630;
+    pointer-events:none;
+  }
+  .pass-wallet-art { display:grid; place-items:center; width:43px; height:43px; flex:none; }
+  .pass-wallet-art > * { display:block; width:100%; height:100%; object-fit:contain; }
+  .pass-wallet-meter { display:grid; line-height:1; text-align:right; }
+  .pass-wallet-meter strong { color:var(--title-accent); font:850 23px/1 var(--display); font-variant-numeric:tabular-nums; }
+  .pass-wallet-meter > span { margin-top:3px; color:var(--muted); font-size:10px; font-weight:750; }
+  .pass-screen {
+    position:absolute; z-index:9; inset:0; display:grid; place-items:center; overflow:auto;
+    padding:clamp(12px,3.3vw,52px); background:var(--scrim); overscroll-behavior:contain;
+  }
+  .pass-shell {
+    width:min(100%,1120px); min-width:0; border:1px solid var(--line); border-radius:24px;
+    background:var(--panel); box-shadow:0 28px 68px #12201966,0 7px 0 #17241a40;
+  }
+  .pass-header {
+    display:flex; align-items:center; gap:clamp(10px,2vw,24px); padding:clamp(13px,2.5vw,30px) clamp(12px,2.5vw,30px) 12px;
+  }
+  .pass-header h2 { margin:0; color:var(--ink); font:850 clamp(24px,4.2vw,54px)/1.03 var(--display); letter-spacing:-.048em; }
+  .pass-header button { flex:none; }
+  .pass-toolbar {
+    display:flex; align-items:center; flex-wrap:wrap; gap:8px 12px; padding:0 clamp(12px,2.5vw,30px) 14px;
+  }
+  .pass-arrows { display:flex; align-items:center; gap:5px; }
+  .pass-xp { margin-inline-end:auto; color:var(--title-accent); font-size:clamp(12px,1.7vw,15px); font-weight:850; font-variant-numeric:tabular-nums; }
+  .pass-arrows button { min-width:34px; padding:0 6px; font:700 26px/1 var(--display); }
+  .pass-arrows button:disabled { opacity:.43; cursor:default; }
+  .pass-scroll {
+    --pass-card-width:clamp(136px,19vw,177px); --pass-card-gap:clamp(9px,1.4vw,15px);
+    overflow-x:auto; overscroll-behavior-x:contain;
+    border-block-start:1px solid var(--line); border-radius:0 0 23px 23px; background:var(--ui-well);
+    scrollbar-color:var(--ui-emphasis) var(--ui-well);
+  }
+  .pass-rail { width:max-content; position:relative; padding:18px clamp(12px,2.5vw,30px) 14px; }
+  .pass-line {
+    position:absolute; top:54px; height:5px; left:var(--pass-track-left); width:var(--pass-track-width);
+    border-radius:8px; background:var(--line); overflow:hidden;
+  }
+  .pass-line span {
+    display:block; width:100%; height:100%; transform:scaleX(0); transform-origin:left;
+    background:var(--sun); box-shadow:0 0 9px #ffbf457a;
+  }
+  .pass-cards {
+    display:grid; grid-auto-flow:column; grid-auto-columns:var(--pass-card-width); gap:var(--pass-card-gap);
+    list-style:none; padding:0; margin:0;
+  }
+  .pass-item { display:grid; grid-template-rows:24px 33px 1fr; min-width:0; text-align:center; }
+  .pass-threshold {
+    color:var(--muted); display:flex; align-items:center; justify-content:center; height:24px;
+    font-size:11px; font-weight:850; font-variant-numeric:tabular-nums;
+  }
+  .pass-node {
+    position:relative; display:block; width:13px; height:13px; margin:8px auto 12px; border:2px solid var(--line);
+    border-radius:50%; background:var(--ui-well);
+  }
+  .pass-item[data-reached="true"] .pass-node { background:var(--sun); border-color:var(--sun); box-shadow:0 0 0 3px #ffcf6a30; }
+  .pass-item[data-reached="true"] .pass-threshold { color:var(--title-accent); }
+  .pass-item-card {
+    position:relative; display:grid; grid-template-rows:auto 1fr auto; width:100%;
+    min-height:177px; padding:0; overflow:hidden;
+    border:1px solid var(--line); border-radius:15px; background:var(--ui-raised); text-align:left;
+  }
+  .pass-item[data-target] .pass-item-card { outline:2px solid var(--title-accent); outline-offset:-2px; }
+  .pass-item-card:focus-visible { outline-offset:-3px; }
+  button.pass-item-card:hover:not(:disabled) { border-color:var(--title-accent); background:var(--ui-hover); }
+  .pass-item-card:disabled { cursor:default; }
+  .pass-item[data-state="ready"] .pass-item-card { border-color:#e9ae54; }
+  .pass-item[data-state="locked"]:not([data-kind="dogs"]) .pass-art { filter:saturate(.65) brightness(.79); }
+  body[data-ui-theme="light"] .pass-item[data-state="locked"]:not([data-kind="dogs"]) .pass-art { filter:saturate(.63) brightness(.86); }
+  .pass-art {
+    display:grid; place-items:center; position:relative; isolation:isolate; overflow:hidden; width:100%; height:98px;
+    border-bottom:1px solid var(--line); color:#fff0cb; text-shadow:0 2px 4px #17211c70;
+    background:radial-gradient(ellipse at 51% 39%,#7d8e4d 0,transparent 66%),linear-gradient(135deg,#344e3f,#25382e);
+  }
+  .pass-item[data-kind="dogs"] .pass-art {
+    background:radial-gradient(ellipse at 45% 36%,#d2fff0 0,#7aeddf 25%,transparent 70%),linear-gradient(145deg,#31b8ce,#4659aa);
+  }
+  .pass-item[data-kind="face"] .pass-art {
+    font:900 37px/1 var(--display); background:radial-gradient(ellipse at 51% 34%,#697d9d 0,transparent 66%),linear-gradient(145deg,#41495f,#303948);
+  }
+  .pass-item[data-kind="style"] .pass-art {
+    background:radial-gradient(ellipse at 51% 23%,#eace965c 0,transparent 71%),linear-gradient(145deg,#665750,#50484b);
+  }
+  .pass-art .course-sky { background:var(--sky); }
+  .pass-item[data-kind="style"] .pass-art img { object-fit:cover; }
+  .pass-item[data-kind="hat"] .pass-art img { position:absolute; inset:0; margin:auto; width:min(77%,101px); height:89%; }
+  .pass-art img { display:block; width:100%; height:100%; object-fit:contain; }
+  .pass-item[data-kind="map"] .pass-art img,.pass-item[data-kind="mode"] .pass-art img { object-fit:cover; }
+  .pass-item[data-kind="dogs"] .pass-art > * { position:absolute; inset:0; margin:auto; width:min(58%,80px); height:69%; filter:saturate(1.15) brightness(1.08) drop-shadow(0 3px 4px #17487865); }
+  .pass-item-label { padding:9px 9px 4px; color:var(--ink); font:850 14px/1.17 var(--display); overflow-wrap:anywhere; }
+  .pass-item-state { padding:0 9px 8px; color:var(--muted); font-size:10px; font-weight:750; }
+  .pass-item[data-state="ready"] .pass-item-state { color:var(--title-accent); }
+  .pass-item[data-state="collected"] .pass-item-state::before { content:"✓ "; color:var(--ui-emphasis); }
+  .pass-item[data-state="locked"] .pass-item-state::before {
+    content:""; display:inline-block; vertical-align:1px; width:7px; height:5px; margin-inline-end:4px;
+    border:1px solid currentColor; border-radius:1px; box-shadow:0 -3px 0 -1px currentColor;
+  }
+  @media (max-width:620px) {
+    .pass-wallet { top:max(8px,env(safe-area-inset-top)); right:max(10px,env(safe-area-inset-right)); min-height:44px; }
+    .pass-wallet-art { width:34px; height:34px; }
+    .pass-wallet-meter strong { font-size:20px; }
+    .pass-shell { margin-block:47px 6px; border-radius:18px; }
+    .pass-header { padding-bottom:9px; }
+    .pass-header button,.pass-toolbar button { min-height:32px; padding-block:4px; }
+    .pass-arrows button { min-width:30px; padding-block:0; }
+  }
+  @media (max-height:440px) and (orientation:landscape) {
+    .pass-screen { padding-block:7px; }
+    .pass-shell { margin-block:0; }
+    .pass-header { padding-block:7px; }
+    .pass-header h2 { font-size:24px; }
+    .pass-toolbar { padding-bottom:7px; }
+    .pass-art { height:70px; }
+    .pass-item-card { min-height:133px; }
+  }
+  .pass-reward {
+    max-width:none; max-height:none; width:100%; height:100%;
+    position:fixed; inset:0; margin:0; border:0; padding:18px;
+    overflow:hidden; background:none; color:#fff8e7; cursor:pointer;
+  }
+  .pass-reward[open] { display:grid; place-items:center; }
+  .pass-reward::backdrop { background:#111a20d9; backdrop-filter:blur(9px); }
+  .pass-reward-content {
+    display:grid; grid-template-rows:minmax(0,1fr) auto auto; align-items:center; justify-items:center;
+    width:min(88vw,670px); max-height:100%; padding:0 0 max(8px,env(safe-area-inset-bottom));
+    text-align:center; isolation:isolate;
+  }
+  .pass-reward-stage {
+    width:min(78vw,57dvh,510px); aspect-ratio:1;
+    position:relative; display:grid; place-items:center;
+  }
+  .pass-reward-stage::before {
+    content:""; position:absolute; inset:-19%; z-index:-1; border-radius:50%;
+    background:radial-gradient(ellipse, var(--reward-accent,#e1a84f) 0%,transparent 68%); opacity:.34;
+  }
+  .pass-reward-rays {
+    position:absolute; inset:-25%; opacity:.22; pointer-events:none;
+    background:repeating-conic-gradient(from 7deg,transparent 0deg 29deg,var(--reward-accent,#e1a84f) 29deg 30deg,transparent 31deg 42deg);
+    mask-image:radial-gradient(circle,transparent 11%,black 24%,black 37%,transparent 64%);
+  }
+  .pass-reward[data-kind="dogs"] { --reward-accent:#77ffda; }
+  .pass-reward[data-kind="hat"] { --reward-accent:#bdabff; }
+  .pass-reward[data-kind="style"] { --reward-accent:#ffe0a4; }
+  .pass-reward[data-kind="map"] { --reward-accent:#8be1dc; }
+  .pass-reward-model, .pass-reward-map { grid-area:1/1; position:relative; width:100%; height:100%; display:block; }
+  .pass-reward-model { filter:drop-shadow(0 19px 21px #100e0d70); }
+  .pass-reward-map {
+    width:89%; height:89%; border-radius:9%;
+    border:2px solid #e5ffff85; background-image:var(--sky); box-shadow:0 20px 55px #0b171dc9;
+  }
+  .pass-reward-map.mode-shot { object-fit:cover; }
+  .pass-reward h2 {
+    font:900 clamp(22px,5.5vmin,51px)/1.02 var(--display);
+    margin:clamp(4px,1.4vmin,12px) 0; text-wrap:balance; text-shadow:0 3px 22px #141410aa;
+  }
+  .pass-reward .skin-done { margin-top:clamp(4px,1.4vmin,13px); }
+  .pass-dog-icon { display:block; width:100%; height:100%; object-fit:contain; pointer-events:none; }
+  .pass-dog-flight {
+    position:fixed; inset:0; overflow:hidden; z-index:50; pointer-events:none;
+  }
+  .pass-dog-flight .pass-dog-icon {
+    position:absolute; top:0; left:0; width:56px; height:56px;
+    filter:drop-shadow(0 3px 5px #341d145e); will-change:transform,opacity;
+  }
+  @media (prefers-reduced-motion:no-preference) {
+    .pass-reward[open] .pass-reward-content { animation:pass-reward-in .28s ease-out both; }
+    @keyframes pass-reward-in { from { opacity:0; transform:scale(.91); } to { opacity:1; transform:scale(1); } }
+  }
 </style>
 <style>
   #menu-transition { position:absolute; inset:0; display:block; width:100%; height:100%; pointer-events:none; }
@@ -304,6 +491,7 @@
     <div class="actions">
       <button class="cta" id="start" type="button" data-i18n="One Player">Один игрок</button>
       <button class="cta duo-start" id="start-duo" type="button" data-i18n="Two Players">Два игрока</button>
+      <button class="menu-audio" id="pass-open" type="button" data-i18n="Pass">Пропуск</button>
       <button class="menu-audio" id="skin-open" type="button" aria-haspopup="dialog" data-i18n="Skins">Скины</button>
       <button class="menu-audio" id="settings-open" type="button" aria-haspopup="dialog" data-i18n="Settings">Настройки</button>
       <button class="menu-audio" id="intro-sound" type="button" aria-pressed="false" title="Включить музыку (M)" data-i18n="♫ Music">♫ Музыка</button>
@@ -343,10 +531,10 @@
     </div>
     <dialog id="skin-purchase" class="skin-purchase" aria-labelledby="skin-purchase-title" aria-describedby="skin-purchase-note">
       <h3 id="skin-purchase-title"></h3>
-      <p id="skin-purchase-note" data-i18n="You can unlock this style for free.">Сейчас стиль можно открыть бесплатно.</p>
+      <p id="skin-purchase-note"></p>
       <div class="actions">
         <button id="skin-purchase-cancel" type="button" class="skin-choice" autofocus data-i18n="Cancel">Отмена</button>
-        <button id="skin-purchase-confirm" type="button" class="skin-done" data-i18n="Unlock">Приобрести</button>
+        <button id="skin-purchase-confirm" type="button" class="skin-done">ОК</button>
       </div>
     </dialog>
   </section>
@@ -384,7 +572,44 @@
     <div class="settings-slider"><label for="effects-volume" data-i18n="Effects volume">Громкость эффектов</label><output for="effects-volume"></output><input id="effects-volume" type="range" min="0" max="100"></div>
   </section>
 </dialog>
-<div class="screen finish" id="result" hidden><div class="finish-panel"><h2 id="result-title">Финиш!</h2><p><span id="summary"></span><br><span id="best"></span></p><div class="actions"><button class="cta" id="again" type="button">Ещё забег</button><button class="cta secondary" id="result-menu" type="button" data-i18n="Game Modes">Режимы</button></div></div></div>
+<div class="screen finish" id="result" hidden><div class="finish-panel"><h2 id="result-title">Финиш!</h2><p><span id="summary"></span><br><span id="best"></span></p><div id="result-experience" class="result-experience"></div><div class="actions"><button class="cta" id="again" type="button">Ещё забег</button><button class="cta secondary" id="result-pass" type="button" data-i18n="Pass">Пропуск</button><button class="cta secondary" id="result-menu" type="button" data-i18n="Game Modes">Режимы</button></div></div></div>
+<div id="pass-wallet" class="pass-wallet" hidden>
+  <span class="pass-wallet-art" aria-hidden="true"></span>
+  <span class="pass-wallet-meter" aria-hidden="true"><strong id="pass-wallet-count">0</strong><span data-i18n="Dogs">Доги</span></span>
+  <span id="pass-wallet-status" class="pass-sr" role="status"></span>
+</div>
+<section id="pass-screen" class="pass-screen" aria-labelledby="pass-title" hidden>
+  <div class="pass-shell">
+    <header class="pass-header">
+      <button id="pass-close" class="menu-audio" type="button" data-i18n="← Back">← Назад</button>
+      <h2 id="pass-title" data-i18n="Pass">Пропуск</h2>
+    </header>
+    <div class="pass-toolbar">
+      <span id="pass-xp" class="pass-xp"></span>
+      <div class="pass-arrows" role="group" aria-label="Листать награды" data-i18n-aria-label="Browse rewards">
+        <button id="pass-prev" class="menu-audio" type="button" aria-label="Предыдущие награды" data-i18n-aria-label="Previous rewards">‹</button>
+        <button id="pass-next" class="menu-audio" type="button" aria-label="Следующие награды" data-i18n-aria-label="Next rewards">›</button>
+      </div>
+    </div>
+    <div id="pass-scroll" class="pass-scroll" tabindex="0" aria-label="Лента наград" data-i18n-aria-label="Reward track">
+      <div id="pass-rail" class="pass-rail">
+        <div class="pass-line" aria-hidden="true"><span id="pass-fill"></span></div>
+        <ol id="pass-cards" class="pass-cards"></ol>
+      </div>
+    </div>
+  </div>
+</section>
+<dialog id="pass-reward" class="pass-reward" aria-labelledby="pass-reward-title">
+  <div class="pass-reward-content">
+    <div class="pass-reward-stage">
+      <span class="pass-reward-rays" aria-hidden="true"></span>
+      <canvas id="pass-reward-model" class="pass-reward-model" aria-hidden="true" hidden></canvas>
+      <img id="pass-reward-map" class="pass-reward-map course-sky" width="512" height="512" alt="" hidden>
+    </div>
+    <h2 id="pass-reward-title"></h2>
+    <button class="skin-done" id="pass-reward-dismiss" type="button" autofocus>Продолжить</button>
+  </div>
+</dialog>
 <script>
 (() => {
   'use strict';
@@ -2323,11 +2548,12 @@
     return true;
   }
 
-  function generateCourse(seed=crypto.getRandomValues(new Uint32Array(1))[0],previousStyle,requestedStyle) {
+  function generateCourse(seed=crypto.getRandomValues(new Uint32Array(1))[0],previousStyle,requestedStyle,available=generatorProfiles) {
     let state=seed;
     const next=()=>((state=(Math.imul(state,1664525)+1013904223)>>>0)/4294967296);
-    const choices=generatorProfiles.filter(profile=>profile.style!==previousStyle);
-    const profile=generatorProfiles.find(p=>p.style===requestedStyle) ?? choices[Math.floor(next()*choices.length)];
+    const alternatives=available.filter(profile=>profile.style!==previousStyle);
+    const choices=alternatives.length ? alternatives : available;
+    const profile=available.find(p=>p.style===requestedStyle) ?? choices[Math.floor(next()*choices.length)];
     if (profile.build) {
       state=seed;
       const map=profile.build(seed,next);
@@ -2403,14 +2629,23 @@
     radius:spinnerRadius,deckRadius:spinnerRadius,c:1,s:0,heading:0,next:[],opacity:[1,1],fixtureOpacity:[1,1],
     deckSlabs:[{radius:spinnerRadius,hx:spinnerRadius,hz:spinnerRadius,bottom:-.82,top:0}]};
   const spinnerTemperaments=[
-    {style:'evader',speed:7.15,turn:2.85,reaction:.19},
-    {style:'fighter',speed:7.55,turn:2.45,reaction:.27},
-    {style:'balanced',speed:6.85,turn:2.65,reaction:.23}
+    {style:'evader',speed:6.10,turn:2.65,reaction:.19},
+    {style:'fighter',speed:6.35,turn:2.35,reaction:.27},
+    {style:'balanced',speed:5.85,turn:2.50,reaction:.23}
   ];
-  const spinnerArena={name:'Вертушка',nameEn:'Spinner',course:[spinnerDeck]};
+  const spinnerClouds=Array.from({length:22},(_,i)=>{
+    const distant=i>=14;
+    const angle=i*2.399963+.16*Math.sin(i*1.67);
+    const radius=distant ? 47+(i%4)*4.7 : 25+(i%4)*3.7;
+    const y=distant ? 2.8+(i%5)*1.3 : -5.6+(i%4)*1.15;
+    const s=(distant ? 5.7 : 4.1)+(i%5)*.83;
+    return {x:Math.cos(angle)*radius,y,z:Math.sin(angle)*radius,s};
+  });
+  const spinnerArena={name:'Вертушка',nameEn:'Spinner',course:[spinnerDeck],scenery:{clouds:spinnerClouds}};
   const isSurvival=map=>map===arena || map===spinnerArena;
   const classic={name:'Классика',nameEn:'Classic'};
   const modes=[classic,arena,spinnerArena];
+  const survivalPassIds=new Map([[arena,'tiles'],[spinnerArena,'spinner']]);
   let level, introCourse, lastRow, lastGeneratedStyle;
 
   const arenaFallBoundary=-6;
@@ -3256,8 +3491,146 @@
   const expressionIds=Object.keys(expressions);
   const botStyleIds=Object.keys(skinStyles).filter(id=>id!=='none');
   const defaultSausagePalette=sausagePalette(hotDog.sausage);
-  const {skins,unlockedStyles}=loadSkins();
-  let skinOpen=false, skinSlot=0, pendingStyle=null;
+  const passStorage='pryg-skok-pass-v1';
+  const passRewards=[
+    [0,'face','flat'],[60,'dogs',15],[150,'mode','tiles'],[240,'dogs',25],[320,'mode','spinner'],
+    [430,'hat','baseball'],[540,'dogs',15],[580,'face','grin'],[660,'map','clockwork'],[780,'dogs',15],
+    [900,'dogs',25],[980,'dogs',15],[1030,'map','books'],[1100,'dogs',15],[1170,'face','uwu'],
+    [1300,'dogs',25],[1410,'dogs',15],[1450,'map','tide'],[1510,'dogs',15],[1590,'hat','bathyscaphe'],
+    [1730,'dogs',25],[1810,'dogs',15],[1880,'map','fungi'],[1950,'face','angry'],[2020,'dogs',25],
+    [2160,'dogs',15],[2300,'map','magnet'],[2450,'dogs',25],[2530,'dogs',15],[2600,'dogs',25],
+    [2650,'style','rainbow'],[2760,'map','orbit'],[2910,'hat','duck'],[2980,'dogs',15],
+    [3060,'face','pinched'],[3140,'dogs',15],[3210,'dogs',25],[3300,'dogs',15],[3370,'map','storm'],
+    [3520,'dogs',25],[3670,'dogs',15],[3830,'map','candy'],[4000,'dogs',25],[4100,'face','xd'],
+    [4170,'dogs',25],[4340,'face','zeros'],[4500,'dogs',15],[4660,'dogs',25],
+    [4900,'map','observatory'],[5110,'dogs',25],[5300,'hat','crown'],[5500,'style','banana']
+  ].map(([xp,kind,id])=>({xp,kind,id}));
+  const passMaxXP=passRewards.at(-1).xp;
+  const passXPByPlace=[150,115,90,55,45,35,28,22,16,10];
+  const passDogRewards=passRewards.filter(reward=>reward.kind==='dogs');
+  const passHatPrices={cone:40,egg:50,cheese:60,cowboy:70,topHat:90,greenhouse:110,waffle:130};
+  const passPaidStyles=new Set(['comic','automaton','aurora','porcelain']);
+  const emptyPassProfile=()=>({xp:0,allClaimable:false,claimed:[],hats:[],styles:[]});
+  let passProfile,lastPassRequest;
+  loadPass();
+
+  function loadPass() {
+    let saved;
+    try { saved=JSON.parse(localStorage.getItem(passStorage)); } catch {}
+    lastPassRequest=typeof saved?.lastRequest==='string' ? saved.lastRequest : null;
+    const stored=saved?.profile ?? saved?.players?.[0];
+    passProfile=emptyPassProfile();
+    if (!stored) return;
+    const xp=Number.isFinite(stored.xp) ? Math.trunc(stored.xp) : 0;
+    passProfile.xp=clamp(xp,0,passMaxXP);
+    passProfile.allClaimable=stored.allClaimable===true;
+    if (Array.isArray(stored.claimed)) {
+      passProfile.claimed=passRewards.filter(reward=>reward.xp>0 && passCanReach(reward) && stored.claimed.includes(reward.xp))
+        .map(reward=>reward.xp);
+    }
+    if (Array.isArray(stored.hats)) {
+      let balance=passEarnedDogs();
+      for (const id of new Set(stored.hats)) {
+        if (!Object.hasOwn(passHatPrices,id) || passHatPrices[id]>balance) continue;
+        passProfile.hats.push(id);
+        balance-=passHatPrices[id];
+      }
+    }
+    if (Array.isArray(stored.styles)) passProfile.styles=[...passPaidStyles].filter(id=>stored.styles.includes(id));
+  }
+
+  function savePass() {
+    try {
+      localStorage.setItem(passStorage,JSON.stringify({profile:passProfile,lastRequest:lastPassRequest}));
+      return true;
+    } catch { return false; }
+  }
+
+  function passReward(kind,id) {
+    return passRewards.find(reward=>reward.kind===kind && reward.id===id);
+  }
+
+  function passUnlocked(kind,id) {
+    if (kind==='map' && id==='spiral' || kind==='mode' && id==='classic' ||
+        (kind==='hat' || kind==='style') && id==='none') return true;
+    if (kind==='hat' && passProfile.hats.includes(id) || kind==='style' && passProfile.styles.includes(id)) return true;
+    const reward=passReward(kind,id);
+    return Boolean(reward && passHasReward(reward));
+  }
+
+  function passCanReach(reward,xp=passProfile.xp) {
+    return passProfile.allClaimable || reward.xp<=xp;
+  }
+
+  function passHasReward(reward,xp=passProfile.xp) {
+    if (reward.xp===0 || passProfile.claimed.includes(reward.xp)) return true;
+    return reward.kind!=='dogs' && !passProfile.allClaimable && reward.xp<=xp;
+  }
+
+  function passAwardXP(rank) {
+    const xp=passXPByPlace[rank-1] ?? 0;
+    const before=passProfile.xp;
+    const after=Math.min(passMaxXP,before+xp);
+    passProfile.xp=after;
+    if (after!==before) savePass();
+    return {xp,before,after,rewards:passProfile.allClaimable ? [] : passRewards.filter(reward=>reward.xp>before && reward.xp<=after)};
+  }
+
+  function passEarnedDogs() {
+    return passDogRewards.reduce((total,reward)=>total+(passProfile.claimed.includes(reward.xp) ? reward.id : 0),0);
+  }
+
+  function passBalance() {
+    return passEarnedDogs()-passProfile.hats.reduce((spent,id)=>spent+passHatPrices[id],0);
+  }
+
+  function passClaimReward(reward) {
+    if (!passCanReach(reward) || passHasReward(reward)) return false;
+    passProfile.claimed.push(reward.xp);
+    if (savePass()) return true;
+    passProfile.claimed.pop();
+    return false;
+  }
+
+  function passBuyHat(id) {
+    if (!Object.hasOwn(passHatPrices,id)) return false;
+    if (passUnlocked('hat',id)) return true;
+    if (passHatPrices[id]>passBalance()) return false;
+    passProfile.hats.push(id);
+    savePass();
+    return true;
+  }
+
+  function passBuyStyle(id) {
+    if (!passPaidStyles.has(id)) return false;
+    if (passUnlocked('style',id)) return true;
+    passProfile.styles.push(id);
+    savePass();
+    return true;
+  }
+
+  function passCommandApplied(requestId) {
+    return typeof requestId==='string' && requestId!=='' && requestId===lastPassRequest;
+  }
+
+  function applyPassCommand(command,requestId) {
+    if (command!=='reset' && command!=='unlock') return false;
+    if (passCommandApplied(requestId)) return true;
+    const previousProfile=passProfile,previousRequest=lastPassRequest;
+    passProfile=command==='reset' ? emptyPassProfile() : {
+      ...passProfile,
+      allClaimable:true,
+      claimed:passRewards.filter(reward=>reward.xp>0 && passHasReward(reward)).map(reward=>reward.xp)
+    };
+    lastPassRequest=typeof requestId==='string' ? requestId : null;
+    if (savePass()) return true;
+    passProfile=previousProfile;
+    lastPassRequest=previousRequest;
+    return false;
+  }
+  const skinPassKinds={headwear:'hat',expression:'face',style:'style'};
+  const skins=loadSkins();
+  let skinOpen=false, skinSlot=0, pendingSkinPurchase=null;
   skinRunners.forEach((a,index)=>applySkin(index));
   const bots=Array.from({length:24},(_,i)=>{
     const hat=headwearIds[i*7%headwearIds.length];
@@ -3286,6 +3659,11 @@
   const keys=new Set();
   const particles = [];
   const finishers = [];
+  let resultProgress, revealingResultXP=false;
+
+  function skinAvailable(key,id) {
+    return id==='none' || passUnlocked(skinPassKinds[key],id);
+  }
 
   function colorFromHSV(h,s,v) {
     const chroma=v*s, middle=chroma*(1-Math.abs((h/60)%2-1)), floor=v-chroma;
@@ -3306,10 +3684,8 @@
     let saved;
     try { saved=JSON.parse(localStorage.getItem(skinStorage)); } catch {}
     const players=saved?.players ?? saved;
-    const unlocks=Array.isArray(saved?.unlockedStyles) ? saved.unlockedStyles : [];
-    const unlockedStyles=new Set(Object.keys(skinStyles).filter(id=>id!=='none' && unlocks.includes(id)));
     const standard=hsvFromColor(hotDog.sausage);
-    const skins=skinRunners.map((_,index)=>{
+    return skinRunners.map((_,index)=>{
       const stored=players?.[index],color=stored?.sausageColor;
       const expression=stored?.expression==='sad' ? 'angry' : stored?.expression;
       return {
@@ -3319,12 +3695,11 @@
           s:Number.isFinite(color?.s) ? clamp(color.s,0,1) : standard.s,
           v:Number.isFinite(color?.v) ? clamp(color.v,0,1) : standard.v
         },
-        headwear:headwearIds.includes(stored?.headwear) ? stored.headwear : 'none',
-        expression:expressionIds.includes(expression) ? expression : defaultExpression,
-        style:unlockedStyles.has(stored?.style) ? stored.style : 'none'
+        headwear:headwearIds.includes(stored?.headwear) && skinAvailable('headwear',stored.headwear) ? stored.headwear : 'none',
+        expression:expressionIds.includes(expression) && skinAvailable('expression',expression) ? expression : defaultExpression,
+        style:skinStyles[stored?.style] && skinAvailable('style',stored.style) ? stored.style : 'none'
       };
     });
-    return {skins,unlockedStyles};
   }
   function sausagePalette(color) {
     const rim='#'+rgb(color).map(channel=>Math.round(255*(channel*.65+.012)).toString(16).padStart(2,'0')).join('');
@@ -3338,7 +3713,7 @@
     Object.assign(a,palette,{headwear,expression,style});
   }
   function saveSkins() {
-    try { localStorage.setItem(skinStorage,JSON.stringify({players:skins,unlockedStyles:[...unlockedStyles]})); } catch {}
+    try { localStorage.setItem(skinStorage,JSON.stringify({players:skins})); } catch {}
   }
   function updateSkinEditor() {
     const a=skinRunners[skinSlot],{useCustomColor,sausageColor:{h,s,v},style}=skins[skinSlot];
@@ -3367,14 +3742,20 @@
     wheel.setAttribute('aria-valuetext',tr(`Тон ${degrees}°, насыщенность ${saturation}%`,`Hue ${degrees}°, saturation ${saturation}%`));
     for (const button of document.querySelectorAll('[data-skin-player]')) button.setAttribute('aria-pressed',Number(button.dataset.skinPlayer)===skinSlot);
     for (const {key,catalog,cards} of skinCarousels) {
-      for (const [id,{button,lock}] of cards) {
+      for (const [id,{button,lock,cost}] of cards) {
         button.setAttribute('aria-pressed',id===skins[skinSlot][key]);
         if (!lock) continue;
-        const unlocked=unlockedStyles.has(id);
-        lock.hidden=unlocked || pendingStyle?.id===id;
-        button.setAttribute('aria-haspopup',unlocked ? 'false' : 'dialog');
+        const unlocked=skinAvailable(key,id);
+        const price=key==='headwear' ? passHatPrices[id] : 0;
+        const paid=key==='style' && passPaidStyles.has(id);
+        const reward=passReward(skinPassKinds[key],id);
+        lock.hidden=unlocked;
+        cost.hidden=unlocked;
+        cost.textContent=price ? tr(`${price} Догов`,`${price} Dogs`) : paid
+          ? tr('Купить','Buy') : reward ? tr(`${reward.xp} опыта`,`${reward.xp} XP`) : '';
+        button.setAttribute('aria-haspopup',!unlocked && (price || paid) ? 'dialog' : 'false');
         const name=displayName(catalog[id]);
-        button.setAttribute('aria-label',unlocked ? name : tr(`${name}, разблокировать`,`Unlock ${name}`));
+        button.setAttribute('aria-label',unlocked ? name : `${name} · ${cost.textContent}`);
       }
     }
   }
@@ -3398,26 +3779,34 @@
     const skin=skins[skinSlot];
     if (skin.useCustomColor) editSkin({sausageColor:{...skin.sausageColor,...changes}});
   }
-  function openStylePurchase(id,button) {
-    if (pendingStyle) return;
-    pendingStyle={id,button};
-    const name=displayName(skinStyles[id]);
-    $('skin-purchase-title').textContent=tr(`Хотите приобрести стиль «${name}»?`,`Unlock the ${name} style?`);
-    updateSkinEditor();
+  function openSkinPurchase(key,id,button) {
+    if (pendingSkinPurchase) return;
+    const price=key==='headwear' ? passHatPrices[id] : 0;
+    pendingSkinPurchase={key,id,button,price};
+    const catalog=price ? headwear : skinStyles;
+    const name=displayName(catalog[id]);
+    const balance=passBalance();
+    $('skin-purchase-title').textContent=tr(`Купить «${name}»?`,`Buy ${name}?`);
+    $('skin-purchase-note').textContent=price
+      ? tr(`Цена — ${price} Догов. В кошельке — ${balance}.`,`Price: ${price} Dogs. Balance: ${balance}.`)
+      : tr('Подтверди покупку. Пока оплата не подключена, стиль выдаётся бесплатно.',
+           'Confirm the purchase. The style is free while payments are unavailable.');
+    $('skin-purchase-confirm').disabled=Boolean(price && balance<price);
     $('skin-purchase').showModal();
   }
-  function closeStylePurchase(confirmed=false) {
-    if (!pendingStyle) return;
-    const {id,button}=pendingStyle;
-    pendingStyle=null;
-    if (confirmed) {
-      unlockedStyles.add(id);
-      editSkin({style:id});
+  function closeSkinPurchase(confirmed=false) {
+    if (!pendingSkinPurchase) return;
+    const {key,id,button,price}=pendingSkinPurchase;
+    pendingSkinPurchase=null;
+    if (confirmed && (price ? passBuyHat(id) : passBuyStyle(id))) {
+      editSkin({[key]:id});
       saveSkins();
-    } else updateSkinEditor();
+      updatePassWallet();
+      playRewardChime(skinPassKinds[key]);
+    }
     $('skin-purchase').close();
     button.focus({preventScroll:true});
-    revealSkinCard($('skin-style'),button);
+    revealSkinCard($(`skin-${key}`),button);
   }
   function showSkinEditor() {
     clearControls();
@@ -3425,26 +3814,28 @@
     skinOpen=true;
     $('intro').hidden=true;
     $('skin-screen').hidden=false;
+    updatePassWallet();
     updateSkinEditor();
     revealSelectedSkinCards();
     $('skin-close').focus({preventScroll:true});
   }
   function closeSkinEditor() {
-    closeStylePurchase();
+    closeSkinPurchase();
     saveSkins();
     skinOpen=false;
     $('skin-screen').hidden=true;
     $('intro').hidden=false;
+    updatePassWallet();
     $('skin-open').focus({preventScroll:true});
   }
   function bindSkinEditor() {
     $('skin-open').onclick=showSkinEditor;
     $('skin-close').onclick=closeSkinEditor;
-    $('skin-purchase-cancel').onclick=()=>closeStylePurchase();
-    $('skin-purchase-confirm').onclick=()=>closeStylePurchase(true);
+    $('skin-purchase-cancel').onclick=()=>closeSkinPurchase();
+    $('skin-purchase-confirm').onclick=()=>closeSkinPurchase(true);
     $('skin-purchase').oncancel=event=>{
       event.preventDefault();
-      closeStylePurchase();
+      closeSkinPurchase();
     };
     for (const button of document.querySelectorAll('[data-skin-player]')) button.onclick=()=>{
       skinSlot=Number(button.dataset.skinPlayer);
@@ -3511,19 +3902,26 @@
       const name=document.createElement('span');
       name.textContent=catalog[id].name;
       if (catalog[id].nameEn) name.dataset.i18n=catalog[id].nameEn;
-      button.append(thumbnail,name);
-      let lock;
-      if (key==='style' && id!=='none') {
+      const label=document.createElement('div');
+      label.className='skin-item-label';
+      label.append(name);
+      button.append(thumbnail,label);
+      let lock,cost;
+      if (id!=='none' && id!==defaultExpression) {
         lock=document.createElement('span');
         lock.className='skin-lock';
         lock.setAttribute('aria-hidden','true');
+        cost=document.createElement('span');
+        cost.className='skin-cost';
         button.append(lock);
+        label.append(cost);
       }
       row.append(button);
-      cards.set(id,{button,thumbnail,lock});
+      cards.set(id,{button,thumbnail,lock,cost});
       button.onclick=()=>{
-        if (lock && !unlockedStyles.has(id)) {
-          openStylePurchase(id,button);
+        if (!skinAvailable(key,id)) {
+          if ((key==='headwear' && passHatPrices[id]) || (key==='style' && passPaidStyles.has(id))) openSkinPurchase(key,id,button);
+          else showPass($('skin-screen'));
           return;
         }
         editSkin({[key]:id});
@@ -3925,7 +4323,7 @@
       oscillator.start(start); oscillator.stop(start+duration+.01);
     });
   }
-  function soundReady() {
+  function soundReady(withMusic=true) {
     if (!audioContext && window.AudioContext) {
       audioContext=new AudioContext();
       musicVolume=audioContext.createGain();
@@ -3933,9 +4331,51 @@
       musicVolume.connect(audioContext.destination);
       effectsVolume.connect(audioContext.destination);
       updateVolumes();
-      music=createMusic(audioContext,musicVolume);
     }
-    if (audioContext?.state==='suspended' || audioContext?.state==='interrupted') audioContext.resume().catch(() => {});
+    if (withMusic && audioContext && !music) music=createMusic(audioContext,musicVolume);
+    if (audioContext?.state==='suspended' || audioContext?.state==='interrupted') {
+      return audioContext.resume().catch(()=>{});
+    }
+  }
+
+  function playInterfaceTone(notes,volume) {
+    if (muted || !settings.effects) return;
+    const resumed=soundReady(false);
+    if (resumed) resumed.then(()=>tone(notes,volume));
+    else tone(notes,volume);
+  }
+
+  function playInterfaceClick() {
+    playInterfaceTone([[660,420,.055,0,'triangle'],[1060,780,.048,.007]],.032);
+  }
+
+  function playRewardChime(kind) {
+    const pitches=kind==='dogs' ? [659.25,880,1108.73]
+      : kind==='map' || kind==='mode' ? [523.25,659.25,783.99,1046.50] : [587.33,739.99,880,1174.66];
+    playInterfaceTone(pitches.map((pitch,index)=>[
+      pitch,pitch,index===pitches.length-1 ? .31 : .17,index*.07,index===0 ? 'triangle' : 'sine'
+    ]),.053);
+  }
+
+  function playWalletNote(index,last) {
+    const pitches=[783.99,880,987.77,1108.73];
+    if (last) playInterfaceTone([[784,784,.18],[1318.51,1318.51,.28,.024]],.045);
+    else {
+      const pitch=pitches[index];
+      playInterfaceTone([[pitch,pitch,.105]],.043);
+    }
+  }
+
+  function bindInterfaceSounds() {
+    document.addEventListener('click',event=>{
+      const target=event.target.closest?.('button:not(:disabled),summary,#skin-wheel[aria-disabled="false"]');
+      if (!target || target.matches('#intro-sound,#skin-purchase-confirm,[data-ui="mute"],.jump,.pass-item-card') ||
+          target.closest('#pass-reward')) return;
+      playInterfaceClick();
+    });
+    document.addEventListener('change',event=>{
+      if (event.target.matches?.('select,input[type="checkbox"],input[type="range"]')) playInterfaceClick();
+    });
   }
   const classicMusic={
     spiral:'sky',tide:'sky',
@@ -3949,7 +4389,7 @@
     music.setTrack(muted || mode==='finished' ? null : track);
   }
   function updateSoundControls() {
-    const enabled=!!audioContext && !muted;
+    const enabled=!!music && !muted;
     $('intro-sound').setAttribute('aria-pressed',String(enabled));
     const shortcut=keyLabel(settings.bindings.sound);
     const musicAction=enabled ? tr('Выключить музыку','Turn off music') : tr('Включить музыку','Turn on music');
@@ -3961,8 +4401,11 @@
     }
   }
   function toggleSound() {
-    muted=!!audioContext && !muted;
-    if (!muted) soundReady();
+    muted=!!music && !muted;
+    if (!muted) {
+      soundReady();
+      playInterfaceClick();
+    }
     updateVolumes();
     updateSoundControls();
     updateMusic();
@@ -3979,23 +4422,26 @@
     }
   }
   const raceTemperaments=['rusher','rusher','cautious','rusher','rusher','aggressive','rusher','rusher'];
+  const classicStartColumns=8,classicWaveDelay=.38;
   const defaultRaceStyle=a=>raceTemperaments[(a.id-1)%raceTemperaments.length];
   function spawn(a, initial=false, tile=null, slot) {
     if (slot!==undefined && a.human) a.classicSlot=slot;
     const place=slot ?? a.classicSlot;
     const i=place ?? (initial || a.human ? a.id-1 : spawnCount++%bots.length);
     const grid=!a.human || place!==undefined;
-    const x=tile?.x ?? (grid ? (i%8-3.5)*1.72 : 0);
-    const z=tile?.z ?? (grid ? (Math.floor(i/8)-1)*4+.4 : 1.6);
+    const row=Math.floor(i/classicStartColumns);
+    const x=tile?.x ?? (grid ? (i%classicStartColumns-(classicStartColumns-1)*.5)*1.72 : 0);
+    const z=tile?.z ?? (grid ? (row-1)*4+.4 : 1.6);
+    const initialReady=slot!==undefined && !tile ? row*classicWaveDelay : (a.id%8)*.071+Math.floor((a.id-1)/8)*.104;
     const ground=tile ?? rows[0][0], y=ground.y;
     const yaw=tile ? Math.atan2(-x,z) : 0;
     Object.assign(a,{x,z,y,vx:0,vy:0,vz:0,ground,from:ground,target:null,
       stage:0,rank:0,finishTime:0,respawnAt:0,launchY:y,ghost:0,knock:0,buffer:0,impact:0,step:0,face:tile ? Math.atan2(-x,-z) : 0,squash:0,
-      arenaYaw:yaw,arenaTarget:null,barHitAt:0,
+      arenaYaw:yaw,arenaTarget:null,arenaJumpCheck:0,barHitAt:0,
       ragdoll:null,slide:null,movingContacts:new Set(), sausage:{x:0,z:0,dx:0,dz:0,vx:0,vz:0,onGround:true},
       zipper:{sway:0,lift:0,swaySpeed:0,liftSpeed:0},
-      lane:a.id%2 ? 'plum' : 'mint',ready:initial ? (a.id%8)*.071+Math.floor((a.id-1)/8)*.104 : raceTime+.36+(a.id%5)*.06,
-      speed:a.human ? 9.65 : 8.6+(a.id%7)*.23,
+      lane:a.id%2 ? 'plum' : 'mint',ready:initial ? initialReady : raceTime+.36+(a.id%5)*.06,
+      speed:a.human ? 9.65 : a.fastBot ? 9.65+(a.id%3)*.10 : 8.02+(a.id%7)*.105,
       offset:a.human ? 0 : ((a.id*7)%13-6)*.19,
       jumped:false});
     if (!tile && !a.human) {
@@ -4036,7 +4482,7 @@
     second.ui.place.previousElementSibling.textContent=tr('Место','Place');
     player.ui.tag1.textContent=split ? '1' : tr('Ты','You');
   }
-  function showPicker(two,page='modes') {
+  function showPicker(two,page='modes',focusIndex=0) {
     clearControls();
     selectedDuo=two;
     pickerPage=page;
@@ -4047,13 +4493,14 @@
       resetLevel();
       mode='intro';
     }
-    if (!muted && !audioContext) {
+    if (!muted && !music) {
       soundReady();
       updateSoundControls();
     }
     updateMusic();
     $('intro').hidden=$('hud').hidden=$('result').hidden=true;
     $('level-screen').hidden=false;
+    updatePassWallet(false);
     const choosingStyle=page==='styles';
     $('level-title').textContent=choosingStyle ? tr('Стиль трассы','Track Style') : tr('Режимы','Game Modes');
     const list=$('level-list');
@@ -4065,10 +4512,19 @@
       const button=$('level-card').content.firstElementChild.cloneNode(true);
       const preview=button.querySelector('canvas');
       button.querySelector('.level-caption span').textContent=displayName(entry);
-      if (choosingStyle) {
-        const mechanics=button.querySelector('small');
-        mechanics.textContent=tr(...entry.mechanics);
-        mechanics.hidden=false;
+      const kind=choosingStyle ? 'map' : 'mode';
+      const passId=choosingStyle ? entry.style : survivalPassIds.get(entry);
+      const reward=passReward(kind,passId);
+      const locked=reward && !passUnlocked(kind,passId);
+      const details=button.querySelector('small');
+      if (locked) {
+        button.dataset.passLocked='';
+        details.textContent=passCanReach(reward) ? tr('Забрать в Пропуске','Claim in Pass')
+          : tr(`Откроется на ${reward.xp} опыта`,`Unlocks at ${reward.xp} XP`);
+        details.hidden=false;
+      } else if (choosingStyle) {
+        details.textContent=tr(...entry.mechanics);
+        details.hidden=false;
       }
       if (entry===randomStyle) {
         const question=document.createElement('span');
@@ -4076,6 +4532,12 @@
         question.textContent='?';
         question.setAttribute('aria-hidden','true');
         preview.replaceWith(question);
+      } else if (kind==='mode' && passId) {
+        const image=document.createElement('img');
+        image.alt='';
+        image.draggable=false;
+        decoratePassMap(image,passId);
+        preview.replaceWith(image);
       } else {
         const previewMap=choosingStyle ? classicStylePreview(entry.style) : entry===classic ? introCourse : entry;
         preview.dataset.course=previewMap.theme ?? '';
@@ -4084,14 +4546,17 @@
         else pendingPreviews.set(preview,previewMap);
       }
       button.onclick=()=>{
-        if (choosingStyle) startRace(classic,false,entry.style);
+        if (locked) {
+          button.focus({preventScroll:true});
+          showPass($('level-screen'),{target:reward});
+        } else if (choosingStyle) startRace(classic,false,entry.style);
         else if (entry===classic) showPicker(two,'styles');
         else startRace(entry);
       };
       list.append(button);
     }
     list.scrollTop=0;
-    list.firstElementChild?.focus({preventScroll:true});
+    (list.children[focusIndex] ?? list.firstElementChild)?.focus({preventScroll:true});
   }
   function classicStylePreview(style) {
     if (style===introCourse.style) return introCourse;
@@ -4140,6 +4605,7 @@
     pendingPreviews.clear();
     $('level-screen').hidden=true;
     $('intro').hidden=false;
+    updatePassWallet();
     $(selectedDuo ? 'start-duo' : 'start').focus({preventScroll:true});
   }
   function showMenu() { showPicker(selectedDuo); }
@@ -4148,8 +4614,14 @@
     clearMenuTransition();
     pickerPage=null;
     pendingPreviews.clear();
+    const modeId=survivalPassIds.get(map);
+    if (modeId && !passUnlocked('mode',modeId)) {
+      showPicker(selectedDuo);
+      return;
+    }
     if (map===classic) {
-      map=generateCourse(undefined,lastGeneratedStyle,style);
+      const available=generatorProfiles.filter(profile=>passUnlocked('map',profile.style));
+      map=generateCourse(undefined,lastGeneratedStyle,style,available);
       selectedClassicStyle=style;
       lastGeneratedStyle=map.style;
     }
@@ -4173,19 +4645,30 @@
       [bot.style]=styles.splice(Math.floor(Math.random()*styles.length),1);
     }
   }
+  function assignFastBots() {
+    const participants=actors.filter(a=>!a.human);
+    const first=Math.floor(participants.length*.24),second=Math.floor(participants.length*.72);
+    participants.forEach((a,index)=>{ a.fastBot=index===first || index===second; });
+  }
   function spawnClassic() {
-    const slots=bots.slice(),available=slots.map((_,i)=>i);
+    const slots=bots.slice(),frontRow=Array.from({length:classicStartColumns},(_,i)=>i);
+    for (let i=slots.length-1;i>0;i--) {
+      const j=Math.floor(Math.random()*(i+1));
+      [slots[i],slots[j]]=[slots[j],slots[i]];
+    }
     for (const a of humans) {
-      const [index]=available.splice(Math.floor(Math.random()*available.length),1);
+      const [index]=frontRow.splice(Math.floor(Math.random()*frontRow.length),1);
       slots[index]=a;
     }
     actors.splice(0,actors.length,...slots);
+    assignFastBots();
     slots.forEach((a,index)=>spawn(a,true,null,index));
   }
   function spawnSurvival() {
     const slots=[player,...bots];
     if (split) slots[1+Math.floor(Math.random()*bots.length)]=second;
     actors.splice(0,actors.length,...slots);
+    assignFastBots();
     const radius=arenaRadii[0];
     const edge=[...arenaFloors[0].tiles.values()].filter(p=>length(p.i,p.j)>=radius-1.15);
     for (const [index,a] of actors.entries()) {
@@ -4197,9 +4680,9 @@
         a.ready=.08+Math.random()*.48;
         if (!a.human) {
           const profile=spinnerTemperaments[(a.id-1)%spinnerTemperaments.length];
-          a.speed=profile.speed+(a.id%4)*.11;
+          a.speed=a.fastBot ? 7.65+(a.id%3)*.12 : profile.speed+(a.id%4)*.10;
           a.spinnerAI={profile,heading:a.face,target:null,flank:a.id%2 ? -1 : 1,
-            goalX:x,goalZ:z,reconsiderAt:.08+(a.id%5)*.055,chargeUntil:0,
+            goalX:x,goalZ:z,reconsiderAt:.08+(a.id%5)*.055,jumpCheckAt:0,
             noticeAt:.20+(a.id%7)*.047,dodgeAt:0,dodgeUntil:0,dodgeReady:0,dodgeX:0,dodgeZ:0};
         }
         continue;
@@ -4212,7 +4695,8 @@
       const [tile]=edge.splice(closest,1);
       spawn(a,true,tile);
       a.tileStyle=['rusher','cautious','steady'][(a.id-1)%3];
-      a.speed=a.human ? 8.5 : (a.tileStyle==='rusher' ? 6.2 : 5.2)+Math.random()*1.35;
+      a.speed=a.human ? 8.5 : a.fastBot ? 7.35+Math.random()*.40 :
+        (a.tileStyle==='rusher' ? 5.45 : 4.85)+Math.random()*.75;
       a.ready=.05+Math.random()*.24;
     }
   }
@@ -4246,6 +4730,7 @@
     $('intro').hidden=$('level-screen').hidden=$('result').hidden=true;
     $('again').textContent=isSurvival(level) ? tr('Ещё раунд','Another Round') : tr('Ещё забег','Race Again');
     $('hud').hidden=false;
+    updatePassWallet(false);
     document.activeElement?.blur();
     for (const a of humans) {
       resetCamera(a);
@@ -4463,6 +4948,7 @@
   }
   window.addEventListener('keydown',event => {
     const {code}=event;
+    if ($('pass-reward').open || passIsOpen() || revealingResultXP) return;
     if (settingsDialog.open) {
       if (pendingBinding) captureBinding(event);
       return;
@@ -4470,7 +4956,7 @@
     if (event.altKey || event.ctrlKey || event.metaKey) return;
     const bindings=settings.bindings;
     if (skinOpen) {
-      if (code==='Escape' && pendingStyle) return;
+      if (code==='Escape' && pendingSkinPurchase) return;
       if (code==='Escape' || (code===bindings.sound && !event.defaultPrevented)) {
         event.preventDefault();
         if (!event.repeat) {
@@ -4609,6 +5095,8 @@
   $('intro-sound').hidden=!window.AudioContext;
   $('again').onclick=playAgain;
   $('result-menu').onclick=showMenu;
+  $('pass-open').onclick=()=>showPass();
+  $('result-pass').onclick=()=>showPass($('result'),{gained:resultProgress});
 
   // The pelvis and upper body frame the spring at the waist. These particles
   // drive both the collision shapes and the deformed costume.
@@ -5028,9 +5516,7 @@
         if (other===a || other.rank || other.ragdoll || other.respawnAt || other.ground!==p) continue;
         const dx=other.x-a.x,dz=other.z-a.z,d=length(dx,dz);
         if (d<.65 || d>4 || !onTop(p,a.x+dx/d*.64,a.z+dz/d*.64)) continue;
-        const leavesPlatform=!onTop(p,other.x+dx/d*1.45,other.z+dz/d*1.45);
-        const score=d-(leavesPlatform ? .75 : 0);
-        if (score<best) { ai.attackTarget=other; best=score; }
+        if (d<best) { ai.attackTarget=other; best=d; }
       }
       if (!ai.attackTarget) return false;
       ai.attackUntil=raceTime+.44;
@@ -5043,7 +5529,7 @@
       ai.attackUntil=0;
       return false;
     }
-    drive(a,dx/d*a.speed*1.18,dz/d*a.speed*1.18,dt);
+    drive(a,dx/d*a.speed,dz/d*a.speed,dt);
     return true;
   }
 
@@ -5110,7 +5596,7 @@
         return;
       }
       if (wantsJump) {
-        ai.landingError=random()<(rushing ? .24 : .17)
+        ai.landingError=random()<(a.fastBot ? .17 : rushing ? .29 : .24)
           ? (random()<.5 ? -1 : 1)*q.w*mix(.40,.65,random()) : 0;
         if (ai.landingError) {
           // Vary the aim inside the landing area, especially on narrow or moving decks.
@@ -5324,6 +5810,49 @@
   function raceSummary(runner) {
     return `${formatStanding(runner.rank)} · ${formatTime(runner.finishTime)}`;
   }
+  function showRoundResult() {
+    const panel=$('result');
+    const experience=$('result-experience');
+    resultProgress=passAwardXP(player.rank);
+    const {xp,rewards}=resultProgress;
+    const row=document.createElement('div');
+    row.className='result-xp-row';
+    if (split) {
+      const name=document.createElement('span');
+      name.textContent=playerName(1);
+      row.append(name);
+    }
+    const count=document.createElement('strong');
+    count.textContent='+0';
+    count.setAttribute('aria-label',tr(`Получено опыта: ${xp}`,`XP earned: ${xp}`));
+    const unit=document.createElement('span');
+    unit.className='result-xp-unit';
+    unit.textContent=tr('опыта','XP');
+    row.append(count,unit);
+    experience.replaceChildren(row);
+    $('hud').hidden=true;
+    panel.hidden=false;
+    const actions=[...panel.querySelectorAll('.actions button')];
+
+    const started=performance.now();
+    const duration=menuMotion.matches || xp===0 ? 0 : 640;
+    revealingResultXP=duration>0;
+    for (const action of actions) action.disabled=revealingResultXP;
+    function update(now) {
+      const t=duration ? clamp((now-started)/duration,0,1) : 1;
+      const eased=1-(1-t)**2.4;
+      count.textContent=`+${Math.floor(xp*eased)}`;
+      if (t<1) requestAnimationFrame(update);
+      else {
+        revealingResultXP=false;
+        for (const action of actions) action.disabled=false;
+        $('again').focus();
+        showPassRewards(rewards);
+      }
+    }
+    if (duration) requestAnimationFrame(update);
+    else update(started);
+  }
   function winnerLabel(runner) {
     const name=playerName(runner.human);
     return tr(`${name} победил!`,`${name} wins!`);
@@ -5360,8 +5889,7 @@
       $('summary').textContent=raceSummary(a);
       $('best').textContent='';
     }
-    $('result').hidden=false;
-    $('again').focus();
+    showRoundResult();
   }
   function advanceActor(a,dt) {
     if (a.respawnAt) {
@@ -5575,7 +6103,8 @@
     const closing=(pa.vx-pb.vx)*nx+(pa.vy-pb.vy)*ny+(pa.vz-pb.vz)*nz;
     const impulse=clamp(closing*.78*(level===spinnerArena ? 2.5 : 1),0,level===spinnerArena ? 24 : 13),depth=Math.min(.12,best*.52);
     const incoming=a.vx*nx+a.vy*ny+a.vz*nz;
-    if (!b.ragdoll && closing>0 && incoming>0 && length(a.vx,a.vy,a.vz)>a.speed*ragdollImpactSpeedRatio) {
+    const normalPace=level===arena ? 8.5 : 9.65;
+    if (!b.ragdoll && closing>0 && incoming>0 && length(a.vx,a.vy,a.vz)>normalPace*ragdollImpactSpeedRatio) {
       const y=clamp(pa.y,b.y+.32,b.y+1.82);
       startRagdoll(b);
       pb=b.ragdoll.points.reduce((nearest,n)=>
@@ -5637,20 +6166,6 @@
         a.vx-=nx*impulse; a.vz-=nz*impulse;
         b.vx+=nx*impulse; b.vz+=nz*impulse;
         if (impulse>1.1) a.knock=b.knock=clamp(impulse*.036,.09,.33);
-        if (!isSurvival(level) && closing>2.8) {
-          const attackA=a.raceAI?.attackTarget===b && a.raceAI.attackUntil>raceTime;
-          const attackB=b.raceAI?.attackTarget===a && b.raceAI.attackUntil>raceTime;
-          if (attackA!==attackB) {
-            const attacker=attackA ? a : b,target=attackA ? b : a;
-            const shove=(attackA ? 1 : -1)*clamp(closing*.87,2.5,8);
-            attacker.raceAI.attackUntil=0;
-            target.vx+=nx*shove;
-            target.vz+=nz*shove;
-            target.knock=.48;
-            spark(target.x,target.y+.66,target.z,HOT,7,2.8);
-            if (target.human) toast(target,tr('Соперник толкнул!','A rival pushed you!'),.80);
-          }
-        }
         const rider=a.human ? a : b.human ? b : null;
         if (rider && impulse>2.6 && rider.impact<=0) {
           rider.impact=.19;
@@ -5727,9 +6242,10 @@
         }
         a.arenaTarget=target;
       }
-      if (target) {
+      if (target && raceTime>=a.arenaJumpCheck) {
+        a.arenaJumpCheck=raceTime+(a.fastBot ? .076 : .19)+(a.id%4)*.02;
         const between=arenaTileAt(arenaFloors[ground.floor],mix(a.x,target.x,.47),mix(a.z,target.z,.47));
-        if ((!between || !solid(between) || ground.alpha<.30) && random()<.85) jump(a);
+        if ((!between || !solid(between) || ground.alpha<.30) && random()<(a.fastBot ? .85 : .65)) jump(a);
       }
     }
     if (!ground && (!target || !solid(target) || a.y<target.y-.08)) {
@@ -5811,8 +6327,7 @@
     $('summary').textContent=split ? `${playerName(1)} — ${raceSummary(player)}` : raceSummary(player);
     $('best').textContent=split ? `${playerName(2)} — ${raceSummary(second)}` : '';
     updateHud();
-    $('result').hidden=false;
-    $('again').focus();
+    showRoundResult();
   }
 
   function spinnerAngle(t) {
@@ -5859,13 +6374,13 @@
     let side=Math.abs(offset)>.19 ? Math.sign(offset) : ai.flank;
     if (!onTop(spinnerDeck,a.x+x*side*2.8,a.z+z*side*2.8,-.75)) side*=-1;
     ai.dodgeX=x*side; ai.dodgeZ=z*side;
-    ai.dodgeAt=raceTime+ai.profile.reaction;
+    ai.dodgeAt=raceTime+ai.profile.reaction+(a.fastBot ? 0 : .14);
     ai.dodgeUntil=ai.dodgeAt+.32+(a.id%3)*.045;
     ai.dodgeReady=ai.dodgeUntil+1.1+(a.id%6)*.18;
   }
   function planSpinnerMove(a) {
     const ai=a.spinnerAI,target=chooseSpinnerTarget(a);
-    ai.reconsiderAt=raceTime+.43+(a.id%6)*.047;
+    ai.reconsiderAt=raceTime+(a.fastBot ? .43 : .66)+(a.id%6)*.047;
     ai.goalX=0; ai.goalZ=0;
     if (!target) { ai.target=null; return; }
     const dx=target.x-a.x,dz=target.z-a.z;
@@ -5879,40 +6394,22 @@
       return;
     }
     if (style==='evader') return;
-    if (target!==ai.target) {
-      ai.target=target;
-      const side=a.x*target.z-a.z*target.x;
-      if (Math.abs(side)>.15) ai.flank=Math.sign(side);
-    }
-    const radius=length(target.x,target.z);
-    const nx=radius>1 ? target.x/radius : dx/distance;
-    const nz=radius>1 ? target.z/radius : dz/distance;
-    const approachX=nx*.72-nz*ai.flank*.69,approachZ=nz*.72+nx*ai.flank*.69;
-    const aligned=(dx*approachX+dz*approachZ)/distance;
-    if (distance<2.6 || (distance<5 && aligned>.64)) {
-      const correction=(a.id%5-2)*.18;
-      ai.goalX=target.x+target.vx*.065-nz*correction;
-      ai.goalZ=target.z+target.vz*.065+nx*correction;
-      ai.chargeUntil=ai.reconsiderAt;
-    } else {
-      ai.goalX=target.x-approachX*2.8;
-      ai.goalZ=target.z-approachZ*2.8;
-    }
+    ai.target=target;
+    ai.goalX=target.x;
+    ai.goalZ=target.z;
   }
   function spinnerBotControl(a,dt) {
     const ai=a.spinnerAI;
     if (a.ground && a.knock<.15 && raceTime>=ai.noticeAt && raceTime>=ai.dodgeReady) {
-      ai.noticeAt=raceTime+.20+(a.id%6)*.037;
+      ai.noticeAt=raceTime+(a.fastBot ? .20 : .38)+(a.id%6)*.037;
       const threat=spinnerThreat(a);
       if (threat) beginSpinnerDodge(a,threat);
     }
     const dodging=raceTime>=ai.dodgeAt && raceTime<ai.dodgeUntil;
-    if (dodging) ai.chargeUntil=0;
-    else if (raceTime>=ai.reconsiderAt) planSpinnerMove(a);
+    if (!dodging && raceTime>=ai.reconsiderAt) planSpinnerMove(a);
     const dx=dodging ? ai.dodgeX : ai.goalX-a.x,dz=dodging ? ai.dodgeZ : ai.goalZ-a.z;
-    const charging=raceTime<ai.chargeUntil;
     const distance=length(dx,dz)||1;
-    const speed=dodging ? a.speed*.84 : charging ? a.speed : Math.min(a.speed*.91,distance*3.4);
+    const speed=dodging ? a.speed*.84 : Math.min(a.speed,distance*3.4);
     let vx=dx/distance*speed,vz=dz/distance*speed;
     const radius=length(a.x,a.z)||1,nx=a.x/radius,nz=a.z/radius;
     const outward=vx*nx+vz*nz;
@@ -5929,7 +6426,8 @@
       const pace=walkSpeed*mix(.26,1,Math.max(0,Math.cos(turn)));
       drive(a,Math.sin(ai.heading)*pace,Math.cos(ai.heading)*pace,dt,.42);
     } else drive(a,0,0,dt,.42);
-    if (!a.ground || raceTime<a.ready || (charging && a.id%3===2)) return;
+    if (!a.ground || raceTime<a.ready || raceTime<ai.jumpCheckAt) return;
+    ai.jumpCheckAt=raceTime+(a.fastBot ? .08 : .22)+(a.id%5)*.018;
     const delay=.12+(a.id%7)*.023;
     const angle=spinnerAngle(raceTime+delay);
     const x=a.x+a.vx*delay,z=a.z+a.vz*delay;
@@ -7719,29 +8217,31 @@
     outlineX=2*pixels/width;
     outlineY=2*pixels/height;
   }
-  function runner(a,cam,inkScale=1) {
-    if (a.rank && !a.human) return;
-    if (!a.human && a.ghost>0 && Math.floor(wallTime*15)%2) return;
-    if (a.style==='comic') setInkPitch(a.x,a.y+1.15,a.z,inkScale);
-    if (!hasStencil || !outlineX) {
-      runnerModel(a,cam,false);
+  function drawOutlinedModel(drawModel,ref,expandX,expandY) {
+    if (!hasStencil || !expandX) {
+      drawModel(false);
       return;
     }
     // Mark the visible model, then draw the expanded back faces outside that mark.
-    const ref=a.id+1;
     gl.enable(gl.STENCIL_TEST);
     gl.stencilFunc(gl.ALWAYS,ref,0xff);
     gl.stencilOp(gl.KEEP,gl.KEEP,gl.REPLACE);
-    runnerModel(a,cam,false);
+    drawModel(false);
     gl.stencilMask(0);
     gl.stencilFunc(gl.NOTEQUAL,ref,0xff);
     gl.cullFace(gl.FRONT);
-    gl.uniform2f(uniform.outlineSize,outlineX,outlineY);
-    runnerModel(a,cam,true);
+    gl.uniform2f(uniform.outlineSize,expandX,expandY);
+    drawModel(true);
     gl.uniform2f(uniform.outlineSize,0,0);
     gl.cullFace(gl.BACK);
     gl.stencilMask(0xff);
     gl.disable(gl.STENCIL_TEST);
+  }
+  function runner(a,cam,inkScale=1) {
+    if (a.rank && !a.human) return;
+    if (!a.human && a.ghost>0 && Math.floor(wallTime*15)%2) return;
+    if (a.style==='comic') setInkPitch(a.x,a.y+1.15,a.z,inkScale);
+    drawOutlinedModel(silhouette=>runnerModel(a,cam,silhouette),a.id+1,outlineX,outlineY);
   }
   const standingPivot=.23, standingSwayShare=.5;
   const standingSwayHeight=bunTop-costumeDrop-standingPivot;
@@ -8125,8 +8625,9 @@
     menuTransition.style.opacity='1';
     menuTransition.hidden=false;
     menuFadeElapsed=0;
-    menuStyleIndex=(menuStyleIndex+1)%menuStyles.length;
-    menuScene=createMenuScene(classicStylePreview(menuStyles[menuStyleIndex]));
+    const styles=menuStyles.filter(style=>passUnlocked('map',style));
+    menuStyleIndex=(menuStyleIndex+1)%styles.length;
+    menuScene=createMenuScene(classicStylePreview(styles[menuStyleIndex]));
     updateMenuSceneLabel();
   }
   function renderMenuScene(dt,w,h,ratio) {
@@ -8341,6 +8842,7 @@
     }
     if (skinOpen) renderSkinThumbnails();
     if (pendingPreviews.size) renderLevelPreviews();
+    renderPassRewardVisuals();
     gl.uniform1f(uniform.rainbowPhase,reduced ? .18 : (wallTime*.31)%1);
     gl.disable(gl.SCISSOR_TEST);
     gl.clear(sceneBuffers);
@@ -9432,10 +9934,608 @@
     render(dt);
     requestAnimationFrame(frame);
   }
+  let passReturnScreen,passReturnFocus;
+  let passClaiming=false,passFrame=0;
+  const passCardNodes=new Map(),animatedPassGains=new WeakSet();
+  const passNumber=value=>value.toLocaleString(language==='en' ? 'en' : 'ru');
+
+  function passRewardName({kind,id}) {
+    if (kind==='dogs') return tr(`+${id} Догов`,`+${id} Dogs`);
+    if (kind==='face') return expressions[id].name;
+    if (kind==='style') return displayName(skinStyles[id]);
+    if (kind==='hat') return displayName(headwear[id]);
+    if (kind==='map') return displayName(generatorProfiles.find(profile=>profile.style===id));
+    return displayName(id==='tiles' ? arena : spinnerArena);
+  }
+
+  function passIsOpen() { return !$('pass-screen').hidden; }
+
+  function updatePassWallet(show=true) {
+    const value=passBalance();
+    $('pass-wallet').hidden=!show;
+    $('pass-wallet-count').textContent=passNumber(value);
+    $('pass-wallet-status').textContent=tr(`Доги: ${passNumber(value)}`,`Dogs: ${passNumber(value)}`);
+  }
+
+  function showPass(returnScreen=$('intro'),{gained,target}={}) {
+    if (passIsOpen()) return;
+    clearControls();
+    clearMenuTransition();
+    passReturnScreen=returnScreen;
+    passReturnFocus=document.activeElement;
+    returnScreen.hidden=true;
+    $('pass-screen').hidden=false;
+    updatePassWallet();
+    renderPassCards(gained,target);
+    (target ? $('pass-scroll') : $('pass-close')).focus({preventScroll:true});
+  }
+
+  function passClose() {
+    if (!passIsOpen() || passClaiming) return;
+    stopPassProgress();
+    $('pass-screen').hidden=true;
+    if (passReturnScreen.id==='level-screen') {
+      const list=$('level-list'),scrollTop=list.scrollTop;
+      const index=[...list.children].indexOf(passReturnFocus);
+      showPicker(selectedDuo,pickerPage,index);
+      list.scrollTop=scrollTop;
+      return;
+    }
+    passReturnScreen.hidden=false;
+    updatePassWallet(passReturnScreen.id==='intro' || passReturnScreen.id==='skin-screen');
+    if (passReturnScreen.id==='skin-screen') updateSkinEditor();
+    passReturnFocus?.focus({preventScroll:true});
+  }
+
+  function stopPassProgress() {
+    if (!passFrame) return;
+    cancelAnimationFrame(passFrame);
+    passFrame=0;
+    setPassProgress(passProfile.xp);
+  }
+
+  function passCardArt(art,reward) {
+    const {kind,id}=reward;
+    if (kind==='dogs') {
+      decoratePassDog(art);
+    } else if (kind==='face') {
+      art.textContent=expressions[id].name;
+    } else {
+      const preview=document.createElement('img');
+      preview.alt='';
+      preview.draggable=false;
+      if (kind==='map' || kind==='mode') {
+        preview.className='course-sky';
+        decoratePassMap(preview,id);
+      } else preview.src=passImagePath(`${kind}-${id}`);
+      art.append(preview);
+    }
+  }
+
+  function initializePass() {
+    for (const {kind,id} of passRewards) {
+      if (kind==='dogs' || kind==='face') continue;
+      const preview=new Image();
+      preview.src=passImagePath(kind==='map' || kind==='mode' ? id : `${kind}-${id}`);
+      preview.decode().catch(()=>{});
+    }
+    decoratePassDog($('pass-wallet').querySelector('.pass-wallet-art'));
+    updatePassWallet();
+    const scroll=$('pass-scroll');
+    $('pass-close').onclick=passClose;
+    $('settings-language').addEventListener('change',()=>updatePassWallet(!$('pass-wallet').hidden));
+    $('pass-prev').onclick=()=>movePass(-1);
+    $('pass-next').onclick=()=>movePass(1);
+    $('pass-screen').addEventListener('keydown',event=>{
+      if (event.key==='Escape') {
+        event.preventDefault();
+        event.stopPropagation();
+        passClose();
+      } else if (event.key==='ArrowLeft' || event.key==='ArrowRight') {
+        event.preventDefault();
+        movePass(event.key==='ArrowLeft' ? -1 : 1);
+      }
+    });
+    scroll.addEventListener('wheel',event=>{
+      if (event.ctrlKey || event.metaKey || Math.abs(event.deltaX)>=Math.abs(event.deltaY)) return;
+      event.preventDefault();
+      const scale=event.deltaMode===1 ? 18 : event.deltaMode===2 ? scroll.clientWidth : 1;
+      stopPassProgress();
+      scroll.scrollLeft+=event.deltaY*scale;
+    },{passive:false});
+    scroll.addEventListener('pointerdown',stopPassProgress);
+    scroll.addEventListener('scroll',updatePassArrows,{passive:true});
+    window.addEventListener('resize',()=>{
+      if (!passIsOpen()) return;
+      measurePassRail();
+      updatePassArrows();
+    });
+  }
+
+  function movePass(direction) {
+    stopPassProgress();
+    const scroll=$('pass-scroll');
+    scroll.scrollBy({left:direction*scroll.clientWidth*.8,behavior:menuMotion.matches ? 'auto' : 'smooth'});
+  }
+
+  function updatePassArrows() {
+    const scroll=$('pass-scroll');
+    $('pass-prev').disabled=scroll.scrollLeft<=1;
+    $('pass-next').disabled=scroll.scrollLeft+scroll.clientWidth>=scroll.scrollWidth-1;
+  }
+
+  function renderPassCards(gained,target) {
+    const list=$('pass-cards'),bundle=document.createDocumentFragment();
+    passCardNodes.clear();
+    for (const reward of passRewards) {
+      const {xp,kind}=reward;
+      const li=document.createElement('li'),threshold=document.createElement('span'),node=document.createElement('span');
+      const card=document.createElement('button'),art=document.createElement('span');
+      const label=document.createElement('span'),state=document.createElement('span');
+      li.className='pass-item';
+      li.dataset.kind=kind;
+      threshold.className='pass-threshold';
+      threshold.textContent=`${passNumber(xp)} ${tr('опыта','XP')}`;
+      node.className='pass-node';
+      node.setAttribute('aria-hidden','true');
+      card.className='pass-item-card';
+      art.className='pass-art';
+      art.setAttribute('aria-hidden','true');
+      label.className='pass-item-label';
+      label.textContent=passRewardName(reward);
+      state.className='pass-item-state';
+      card.type='button';
+      card.onclick=()=>collectPassReward(reward);
+      card.append(art,label,state);
+      li.append(threshold,node,card);
+      bundle.append(li);
+      passCardNodes.set(reward,{li,card,state});
+      passCardArt(art,reward);
+    }
+    list.replaceChildren(bundle);
+    measurePassRail();
+    const actual=passProfile.xp;
+    const animate=gained?.after===actual && gained.before<actual && !menuMotion.matches && !animatedPassGains.has(gained);
+    const from=animate ? gained.before : actual;
+    if (animate) animatedPassGains.add(gained);
+    setPassProgress(from);
+    if (target) {
+      passCardNodes.get(target).li.dataset.target='';
+      scrollPassToIndex(passRewards.indexOf(target));
+      return;
+    }
+    const nearest=passRewards.findIndex(reward=>reward.xp>from);
+    scrollPassToIndex(nearest<0 ? passRewards.length-1 : Math.max(0,nearest-1));
+    if (from<actual) animatePassProgress(from,actual);
+  }
+
+  function measurePassRail() {
+    const rail=$('pass-rail');
+    const first=passCardNodes.get(passRewards[0]).li,last=passCardNodes.get(passRewards.at(-1)).li;
+    const origin=rail.getBoundingClientRect().left;
+    const start=first.getBoundingClientRect().left+first.offsetWidth*.5-origin;
+    const end=last.getBoundingClientRect().left+last.offsetWidth*.5-origin;
+    rail.style.setProperty('--pass-track-left',`${start}px`);
+    rail.style.setProperty('--pass-track-width',`${end-start}px`);
+  }
+
+  function scrollPassToIndex(index) {
+    const scroll=$('pass-scroll'),rail=$('pass-rail'),item=passCardNodes.get(passRewards[index]).li;
+    const left=item.getBoundingClientRect().left-rail.getBoundingClientRect().left;
+    scroll.scrollLeft=Math.max(0,left-(scroll.clientWidth-item.offsetWidth)*.5);
+    updatePassArrows();
+  }
+
+  function passProgressIndex(xp) {
+    const next=passRewards.findIndex(reward=>reward.xp>xp);
+    if (next<0) return passRewards.length-1;
+    if (next===0) return 0;
+    const low=passRewards[next-1].xp,high=passRewards[next].xp;
+    return next-1+(xp-low)/(high-low);
+  }
+
+  function setPassProgress(xp) {
+    const value=Math.floor(xp),label=tr('опыта','XP');
+    $('pass-xp').textContent=passProfile.allClaimable ? tr('Вся лента доступна','Full pass available')
+      : `${passNumber(value)} / ${passNumber(passMaxXP)} ${label}`;
+    $('pass-fill').style.transform=`scaleX(${passProfile.allClaimable ? 1 : passProgressIndex(xp)/(passRewards.length-1)})`;
+    for (const [reward,{li,card,state}] of passCardNodes) {
+      const reached=passCanReach(reward,xp),canClaim=reached && !passHasReward(reward,xp);
+      const status=reached ? canClaim ? 'ready' : 'collected' : 'locked';
+      card.disabled=!canClaim || passClaiming;
+      if (li.dataset.state===status) continue;
+      li.dataset.reached=String(reached);
+      li.dataset.state=status;
+      state.textContent=reached
+        ? canClaim ? tr('Забрать','Claim') : tr('Получено','Claimed')
+        : tr('Закрыто','Locked');
+    }
+  }
+
+  function animatePassProgress(from,to) {
+    const start=performance.now(),duration=850;
+    const scroll=$('pass-scroll'),left=scroll.scrollLeft,rail=$('pass-rail');
+    const finalIndex=Math.min(passRewards.length-1,Math.floor(passProgressIndex(to))+1);
+    const endCard=passCardNodes.get(passRewards[finalIndex]).li;
+    const endOffset=endCard.getBoundingClientRect().left-rail.getBoundingClientRect().left;
+    const endLeft=Math.max(left,endOffset-(scroll.clientWidth-endCard.offsetWidth)*.5);
+    function tick(now) {
+      const t=clamp((now-start)/duration,0,1),eased=1-Math.pow(1-t,3);
+      setPassProgress(from+(to-from)*eased);
+      scroll.scrollLeft=left+(endLeft-left)*eased;
+      passFrame=t<1 ? requestAnimationFrame(tick) : 0;
+    }
+    passFrame=requestAnimationFrame(tick);
+  }
+
+  function collectPassReward(reward) {
+    if (passClaiming) return;
+    stopPassProgress();
+    if (!passCanReach(reward) || passHasReward(reward)) return;
+    if (reward.kind!=='dogs') {
+      if (!passClaimReward(reward)) return;
+      setPassProgress(passProfile.xp);
+      if (hasPassRewardPreview(reward)) {
+        showPassReward(reward,()=>$('pass-scroll').focus({preventScroll:true}));
+      } else {
+        playRewardChime(reward.kind);
+        $('pass-scroll').focus({preventScroll:true});
+      }
+      return;
+    }
+    const previous=passBalance();
+    passClaiming=true;
+    setPassProgress(passProfile.xp);
+    showPassReward(reward,()=>{
+      if (!passClaimReward(reward)) {
+        finish();
+        return;
+      }
+      let displayed=previous,noteIndex=0;
+      animatePassDogs({
+        target:$('pass-wallet'),amount:reward.id,
+        onArrival:delta=>{
+          displayed+=delta;
+          $('pass-wallet-count').textContent=passNumber(displayed);
+          playWalletNote(noteIndex++,displayed===previous+reward.id);
+        },
+        onDone:finish
+      });
+    });
+    function finish() {
+      passClaiming=false;
+      updatePassWallet();
+      setPassProgress(passProfile.xp);
+      $('pass-scroll').focus({preventScroll:true});
+    }
+  }
+  const passRewardDialog=$('pass-reward');
+  const passRewardModel=$('pass-reward-model');
+  const passRewardMap=$('pass-reward-map');
+  const passRewardCamera=new Float32Array(16);
+  // Static previews are rendered from the same models as the game and bundled locally.
+  const passImagePath=id=>`assets/pass/${id}.webp`;
+  const passDogArt="data:image/png;base64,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";
+  let passDogModel,passRewardPresentation,passDogFlightOrigin;
+
+  function buildPassDog() {
+    const rollHalf=1.025,sausageHalf=1.075*1.2*.9;
+    function roundedEnds(y,half,cap) {
+      const t=clamp((Math.abs(y)-half+cap)/cap,0,1);
+      return Math.sqrt(1-t*t);
+    }
+
+    // The outer crust bends around a split roll and returns inside the cut.
+    const rollSection=[
+      [-.385,.398],[-.507,.377],[-.617,.255],[-.659,.052],[-.599,-.168],[-.423,-.346],
+      [-.197,-.432],[.196,-.432],[.428,-.351],[.608,-.163],[.664,.056],[.626,.257],
+      [.517,.382],[.383,.408],[.309,.361],[.286,.233],[.221,.093],[.122,.010],
+      [0,-.015],[-.122,.010],[-.221,.093],[-.285,.230],[-.312,.361]
+    ];
+    function rollPoint(section,t) {
+      const index=Math.floor(section),f=section-index,count=rollSection.length;
+      const at=offset=>rollSection[(index+offset+count)%count];
+      const a=at(-1),b=at(0),c=at(1),d=at(2);
+      const [x,z]=b.map((value,i)=>value+.5*f*(c[i]-a[i]+f*(2*a[i]-5*value+4*c[i]-d[i]+
+        f*(-a[i]+3*value-3*c[i]+d[i]))));
+      const y=Math.sin((t-.5)*Math.PI)*rollHalf,cap=roundedEnds(y,rollHalf,.44);
+      const width=.97+.055*Math.cos(y*2.5)+.022*Math.sin(y*6.7);
+      const offset=.024*Math.sin(y*2.4)-.012*y;
+      return [x*cap*width+offset,y,mix(-.085,z,cap)+.026*Math.cos(y*2.7)];
+    }
+    function breadSurface(start,end) {
+      const vertices=[];
+      appendSurface(vertices,Math.ceil((end-start)*5),70,(u,v)=>rollPoint(mix(start,end,u),v),true);
+      return mesh(vertices);
+    }
+
+    const glaze='#d55142',casing=[];
+    function sausage(angle,y) {
+      const round=roundedEnds(y,sausageHalf,.30);
+      const shoulder=(1-round)**2;
+      const shape=round*(.98+.024*Math.cos(y*4.4)+.055*shoulder*Math.cos(angle*7+y));
+      return [.319*shape*Math.sin(angle)+.039*Math.sin(y*2.1),y,
+        .222+.303*shape*Math.cos(angle)+.032*(1-y*y)];
+    }
+    appendSurface(casing,64,78,(u,v)=>sausage(u*TAU,sausageHalf*Math.sin((v-.5)*Math.PI)));
+
+    const mustard=[];
+    const sauceAngle=t=>.63*Math.sin(t*TAU*3.45-.7)*(1-.14*Math.cos(t*TAU));
+    const sauceCenter=t=>sausage(sauceAngle(t),mix(-.882,.909,t));
+    appendSurface(mustard,18,152,(u,v)=>{
+      const angle=sauceAngle(v),theta=u*TAU;
+      const tangent=unit(difference(sauceCenter(v+.0001),sauceCenter(v-.0001)));
+      const crossSection=unit(cross(tangent,[Math.sin(angle),0,Math.cos(angle)]));
+      const normal=cross(crossSection,tangent);
+      const end=clamp(Math.min(v,1-v)*22,0,1);
+      const radius=.044*Math.sqrt(end*(2-end))*(.96+.057*Math.sin(v*37));
+      return sauceCenter(v).map((coordinate,i)=>coordinate+
+        normal[i]*(.014+radius*Math.cos(theta))+crossSection[i]*radius*Math.sin(theta));
+    });
+
+    const sesame=[[],[]];
+    const seeds=[
+      [.43,.18],[.64,.28],[1.19,.42],[.45,.52],[1.57,.61],[.75,.72],[.36,.82],
+      [2.29,.24],[2.55,.55],[3.74,.36],[3.82,.75],[6.12,.47],[7.02,.70],[8.56,.31],
+      [9.19,.52],[10.23,.77],[10.62,.21],[11.71,.30],[12.38,.40],[11.55,.55],[12.52,.65],
+      [12.03,.80],[11.79,.43]
+    ];
+    for (const [i,[section,t]] of seeds.entries()) {
+      const base=rollPoint(section,t);
+      const up=unit(difference(rollPoint(section,t+.001),rollPoint(section,t-.001)));
+      const around=unit(difference(rollPoint(section+.001,t),rollPoint(section-.001,t)));
+      const normal=unit(cross(up,around)),right=unit(cross(up,normal));
+      const turn=.99*Math.sin(i*2.54)+.34*Math.cos(i*.87);
+      const axis=up.map((value,j)=>value*Math.cos(turn)+right[j]*Math.sin(turn));
+      const side=cross(normal,axis),size=.77+.33*(.5+.5*Math.cos(i*1.7));
+      appendSurface(sesame[i%2],12,9,(u,v)=>{
+        const angle=u*TAU,shape=Math.sin(v*Math.PI),along=mix(-.047,.038,v)*size;
+        const wide=Math.cos(angle)*shape*(.68+.56*v)*.023*size;
+        const raised=.005+Math.sin(angle)*shape*.014*size;
+        return base.map((coordinate,j)=>coordinate+axis[j]*along+side[j]*wide+normal[j]*raised);
+      });
+    }
+
+    return [
+      [breadSurface(.16,12.8),'#d68a47',material.crust],
+      [breadSurface(12.8,14.25),'#ecad68',material.crust],
+      [breadSurface(14.25,21.65),'#ffe0a6',material.bunCrumb],
+      [breadSurface(21.65,rollSection.length+.16),'#ecad68',material.crust],
+      [mesh(casing),glaze,material.sausage],
+      [mesh(mustard),'#ffcb3b',material.sauce,true],
+      [mesh(sesame[0]),'#ffe3a0',material.crumb,true],
+      [mesh(sesame[1]),'#f5c77d',material.crumb,true]
+    ];
+  }
+
+  function passModelPose(yaw,tilt,center) {
+    const c=Math.cos(yaw),s=Math.sin(yaw),cr=Math.cos(tilt),sr=Math.sin(tilt);
+    return new Float32Array([
+      c*cr,c*sr,-s,0,
+      -sr,cr,0,0,
+      s*cr,s*sr,c,0,
+      center*sr,-center*cr,0,1
+    ]);
+  }
+
+  const passDogRestPose=passModelPose(-Math.PI/4,-Math.PI*.38,0);
+
+  function passDogPose(spin) {
+    const c=Math.cos(spin),s=Math.sin(spin);
+    const horizontalSpin=[1,0,0,0, 0,c,s,0, 0,-s,c,0, 0,0,0,1];
+    const pose=new Float32Array(16);
+    multiply(horizontalSpin,passDogRestPose,pose);
+    return pose;
+  }
+
+  function renderPassModel(output,kind,id,size,angle,portrait=false) {
+    gl.enable(gl.SCISSOR_TEST);
+    gl.viewport(0,0,size,size);
+    gl.scissor(0,0,size,size);
+    gl.clear(sceneBuffers);
+    const dog=kind==='dogs',style=kind==='style';
+    const eye=dog ? [0,0,4.65] : style
+      ? portrait ? [.10,1.65,3.65] : [.24,1.69,4.65]
+      : [.08,.38,2.45];
+    const target=style ? [0,portrait ? 1.62 : 1.30,.08] : [0,0,0];
+    const lens=perspective(style ? .62 : .66,1,.12,16);
+    multiply(lens,view(eye,target),passRewardCamera);
+    setSceneProjection(passRewardCamera,size,lens[5]);
+    gl.uniform3fv(uniform.eye,eye);
+    const outline=clamp(size*.0038,1.55,3.2);
+    if (style) {
+      gl.uniform1f(uniform.rainbowPhase,(.18+angle/TAU+1)%1);
+      setRunnerOutline(size,size,outline);
+      const avatar={id:0,human:1,...defaultSausagePalette,x:0,y:0,z:0,vx:0,vz:0,step:0,squash:0,ground:true,
+        previewYaw:angle,sausage:restSausage,headwear:'none',expression:'grin',style:id};
+      runner(avatar,eye);
+    } else {
+      const pose=dog ? passDogPose(angle) : passModelPose(angle,-.18,headwear[id].top*.35);
+      function drawRewardGeometry(silhouette) {
+        if (dog) {
+          passDogModel ??=buildPassDog();
+          for (const [shape,color,finish,detail] of passDogModel) {
+            if (silhouette && detail) continue;
+            draw(shape,0,0,0,1,1,1,color,0,1,0,finish,0,null,pose);
+          }
+        } else {
+          headwear[id].draw((x,y,z,sx,sy,sz,color,shape=ball,roll=0,finish=material.plain)=>{
+            draw(shape,x,y,z,sx,sy,sz,color,0,1,roll,finish,0,null,pose);
+          },ball,defaultSausagePalette,true);
+        }
+      }
+      const expansion=2*outline/size;
+      drawOutlinedModel(drawRewardGeometry,1,expansion,expansion);
+    }
+    const pen=output.getContext('2d');
+    pen.clearRect(0,0,output.width,output.height);
+    pen.drawImage(canvas,0,height-size,size,size,0,0,output.width,output.height);
+  }
+
+  function decoratePassDog(container) {
+    const icon=document.createElement('img');
+    icon.alt='';
+    icon.className='pass-dog-icon';
+    icon.draggable=false;
+    icon.src=passDogArt;
+    container.replaceChildren(icon);
+  }
+
+  function decoratePassMap(preview,id) {
+    preview.dataset.course=id==='tiles' || id==='spinner' ? '' : id;
+    preview.src=passImagePath(id);
+  }
+
+  function renderPassRewardVisuals() {
+    const presentation=passRewardPresentation;
+    if (!presentation || !passRewardMap.hidden || Math.min(width,height)<80) return;
+    const motion=menuMotion.matches;
+    const size=Math.max(1,Math.round(Math.min(width,height,passRewardModel.clientWidth*Math.min(devicePixelRatio||1,1.6))));
+    if (passRewardModel.width!==size || passRewardModel.height!==size) {
+      passRewardModel.width=passRewardModel.height=size;
+      presentation.stillFrame=false;
+    }
+    if (motion && presentation.stillFrame) return;
+    const time=motion ? 0 : (performance.now()-presentation.started)*.001;
+    const {kind,id}=presentation.reward;
+    const angle=time*(kind==='style' ? .63 : .76)+(kind==='dogs' ? 0 : -.42);
+    renderPassModel(passRewardModel,kind,id,size,angle);
+    presentation.stillFrame=motion;
+  }
+
+  function hasPassRewardPreview({kind}) {
+    return kind==='map' || kind==='mode' || kind==='hat' || kind==='style';
+  }
+
+  function showPassReward(reward,onClose) {
+    const map=reward.kind==='map' || reward.kind==='mode';
+    passRewardPresentation={reward,onClose,started:performance.now(),stillFrame:false};
+    passRewardDialog.dataset.kind=reward.kind;
+    passRewardMap.hidden=!map;
+    passRewardModel.hidden=map;
+    if (map) {
+      decoratePassMap(passRewardMap,reward.id);
+      passRewardMap.classList.toggle('mode-shot',reward.kind==='mode');
+    }
+    else passRewardModel.getContext('2d').clearRect(0,0,passRewardModel.width,passRewardModel.height);
+    $('pass-reward-title').textContent=reward.kind==='dogs' ?
+      tr(`+${reward.id} Догов`,`+${reward.id} Dogs`) : passRewardName(reward);
+    $('pass-reward-dismiss').textContent=tr('Продолжить','Continue');
+    if (!passRewardDialog.open) passRewardDialog.showModal();
+    playRewardChime(reward.kind);
+  }
+
+  function closePassReward() {
+    const presentation=passRewardPresentation;
+    if (!presentation) return;
+    if (presentation.reward.kind==='dogs') {
+      const bounds=passRewardModel.getBoundingClientRect();
+      passDogFlightOrigin=[bounds.left+bounds.width*.5,bounds.top+bounds.height*.5];
+    }
+    passRewardPresentation=null;
+    passRewardDialog.close();
+    playInterfaceClick();
+    presentation.onClose?.();
+  }
+
+  function showPassRewards(rewards,onDone) {
+    const queue=rewards.filter(reward=>reward.kind!=='mode' && hasPassRewardPreview(reward))
+      .sort((a,b)=>a.xp-b.xp);
+    if (!queue.length) {
+      const unlock=rewards.find(reward=>reward.kind!=='dogs');
+      if (unlock) playRewardChime(unlock.kind);
+    }
+    function nextReward() {
+      const reward=queue.shift();
+      if (reward) showPassReward(reward,nextReward);
+      else onDone?.();
+    }
+    nextReward();
+  }
+
+  passRewardDialog.addEventListener('click',closePassReward);
+  passRewardDialog.addEventListener('cancel',event=>{
+    event.preventDefault();
+    closePassReward();
+  });
+
+  function animatePassDogs({target,amount,onArrival,onDone}) {
+    const [fromX,fromY]=passDogFlightOrigin ?? [innerWidth*.5,innerHeight*.46];
+    passDogFlightOrigin=null;
+    if (menuMotion.matches || !target?.getClientRects().length) {
+      onArrival(amount);
+      onDone();
+      return;
+    }
+    const layer=document.createElement('div');
+    layer.className='pass-dog-flight';
+    layer.setAttribute('aria-hidden','true');
+    const total=5, particles=[];
+    for (let i=0;i<total;i++) {
+      const icon=document.createElement('img');
+      icon.className='pass-dog-icon';
+      icon.alt='';
+      icon.src=passDogArt;
+      icon.style.opacity='0';
+      layer.append(icon);
+      particles.push({icon,arrived:false,delta:Math.round((i+1)*amount/total)-Math.round(i*amount/total)});
+    }
+    document.body.append(layer);
+    const began=performance.now();
+    const destination=target.querySelector('.pass-dog-icon') ?? target;
+    let left=total;
+
+    function fly(now) {
+      const bounds=destination.getBoundingClientRect();
+      const toX=bounds.left+bounds.width*.5,toY=bounds.top+bounds.height*.5;
+      for (const [index,particle] of particles.entries()) {
+        if (particle.arrived) continue;
+        const t=clamp((now-began-index*75)/620,0,1);
+        if (t===0) continue;
+        if (t===1) {
+          particle.arrived=true;
+          particle.icon.remove();
+          left--;
+          onArrival(particle.delta);
+          target.animate?.([{scale:1},{scale:1.13},{scale:1}],{duration:220,easing:'ease-out'});
+          continue;
+        }
+        const eased=t*t*(3-2*t), fan=Math.sin(t*Math.PI);
+        const x=mix(fromX,toX,eased)+fan*((index-2)*36-25);
+        const y=mix(fromY,toY,eased)-fan*(62+index*12);
+        const twist=(index-2)*18+90*t;
+        particle.icon.style.opacity=String(Math.min(1,t*8));
+        particle.icon.style.transform=`translate3d(${x-28}px,${y-28}px,0) rotate(${twist}deg) scale(${mix(1.12,.40,eased)})`;
+      }
+      if (left) requestAnimationFrame(fly);
+      else {
+        layer.remove();
+        onDone();
+      }
+    }
+    requestAnimationFrame(fly);
+  }
   introCourse=generateCourse(undefined,undefined,'spiral');
   introCourse.preview={eye:[32,29,40],aim:[0,8,-25]};
   selectLevel(introCourse);
   actors.forEach(a=>spawn(a,true));
+  initializePass();
+  bindInterfaceSounds();
+  updatePassWallet();
+  window.prygSkokPassCommand=(command,requestId)=>{
+    if (passCommandApplied(requestId)) return true;
+    if (!applyPassCommand(command,requestId)) return false;
+    if (command==='reset') {
+      localStorage.removeItem(skinStorage);
+      skins.splice(0,skins.length,...loadSkins());
+      skinRunners.forEach((_,slot)=>applySkin(slot));
+      menuScene=null;
+      menuStyleIndex=0;
+      clearMenuTransition();
+    }
+    setTimeout(()=>window.location.reload(),0);
+    return true;
+  };
   render(1);
   requestAnimationFrame(frame);
 })();
