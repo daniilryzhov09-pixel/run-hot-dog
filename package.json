@@ -1,0 +1,12 @@
+{
+  "name": "run-hot-dog",
+  "version": "1.2.0",
+  "private": true,
+  "engines": { "node": ">=22" },
+  "scripts": {
+    "start": "node server/server.js",
+    "build:mac": "sh macos/build.sh",
+    "test": "node --test"
+  },
+  "dependencies": { "ws": "8.23.0" }
+}

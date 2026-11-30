@@ -1,3 +1,5 @@
 .DS_Store
 /.build/layout-check-*/.venv/
 /.build/layout-check-*/tmp/
+
+/node_modules/

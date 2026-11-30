@@ -4,7 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#222d28">
+<meta name="hotdog-online-server" content="">
 <title>Run, Hot-Dog!</title>
+<link rel="stylesheet" href="client/multiplayer.css">
 <style>
   :root {
     color-scheme:dark;
@@ -262,24 +264,22 @@
   .skin-purchase button:disabled { opacity:.5; cursor:default; transform:none; }
   .finish-panel p { margin:12px 0 24px; color:var(--muted); font-weight:800; line-height:1.5; }
   #best { font-size:13px; }
-  .touch { display:none; position:absolute; z-index:2; inset:auto max(12px,env(safe-area-inset-right)) max(14px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left)); justify-content:space-between; align-items:end; --stick-size:clamp(67px,min(23vw,26dvh),106px); }
-  .mobile .touch { display:flex; }
+  .touch { display:none; position:absolute; z-index:2; inset:0; pointer-events:auto; touch-action:none; --stick-size:clamp(134px,min(46vw,52dvh),212px); --jump-right:max(12px,env(safe-area-inset-right)); --jump-bottom:max(14px,env(safe-area-inset-bottom)); }
+  .mobile .touch { display:block; }
+  .mobile .top { position:relative; z-index:3; }
   .mobile .help,.mobile .intro .controls { display:none; }
-  .mobile .duo .touch { --stick-size:clamp(49px,min(20vw,23dvh),88px); }
-  .mobile .duo [data-player="2"] .touch { right:max(12px,env(safe-area-inset-left)); bottom:max(14px,env(safe-area-inset-top)); left:max(12px,env(safe-area-inset-right)); }
+  .mobile .duo .touch { --stick-size:clamp(98px,min(40vw,46dvh),176px); }
+  .mobile .duo [data-player="2"] .touch { --jump-right:max(12px,env(safe-area-inset-left)); --jump-bottom:max(14px,env(safe-area-inset-top)); }
   .touch .joystick,.touch .jump { pointer-events:auto; touch-action:none; user-select:none; -webkit-user-select:none; border:1px solid var(--line); box-shadow:0 5px 0 #18272191,0 8px 18px #18272140; }
-  .joystick { position:relative; display:grid; place-items:center; width:var(--stick-size); height:var(--stick-size); border-radius:50%; background:var(--panel); opacity:.92; }
+  .touch .joystick { position:absolute; display:grid; place-items:center; width:var(--stick-size); height:var(--stick-size); translate:-50% -50%; border-radius:50%; background:var(--panel); opacity:.55; pointer-events:none; }
   .joystick::before { content:""; position:absolute; inset:15%; border:1px dashed var(--ui-emphasis); border-radius:50%; }
   .joystick-knob { width:47%; height:47%; border:1px solid var(--button-base); border-radius:50%; background:var(--player-color); box-shadow:inset 0 0 0 3px #ffffff30,0 2px 0 #1b251a89; pointer-events:none; }
-  .touch .jump { min-width:66px; min-height:clamp(44px,9dvh,62px); padding:0 12px; color:var(--button-ink); border-radius:13px; background:var(--player-color); font-size:14px; font-weight:850; }
+  .touch .jump { position:absolute; right:var(--jump-right); bottom:var(--jump-bottom); min-width:132px; height:clamp(88px,18dvh,124px); max-height:55%; padding:0 20px; color:var(--button-ink); border-radius:23px; background:var(--player-color); opacity:.65; font-size:20px; font-weight:850; }
   .touch .jump:active,.touch .jump.active { transform:translateY(3px); box-shadow:none; }
   body.mobile #hud.duo { grid-template-columns:minmax(0,1fr); grid-template-rows:repeat(2,minmax(0,1fr)); }
   body.mobile #hud.duo::after { top:50%; right:0; bottom:auto; left:0; width:auto; height:3px; translate:0 -50%; }
   body.mobile .duo .chrome[data-player="1"] { grid-row:2; padding-inline:max(9px,env(safe-area-inset-left)) max(9px,env(safe-area-inset-right)); }
   body.mobile .duo .chrome[data-player="2"] { grid-row:1; transform:rotate(180deg); padding-inline:max(9px,env(safe-area-inset-right)) max(9px,env(safe-area-inset-left)); }
-  body.mobile #hud:not(.duo) .chrome { padding-top:max(12px,env(safe-area-inset-top)); padding-inline:max(10px,env(safe-area-inset-left)) max(10px,env(safe-area-inset-right)); }
-  body.mobile .hud-button { width:41px; height:41px; }
-  body.mobile .duo .hud-button { width:37px; height:37px; }
   @media (max-width:740px) {
     .top { grid-template-columns:minmax(0,1fr) auto; gap:8px; }
     .progress { grid-row:2; grid-column:1/-1; padding:7px 10px; }
@@ -305,10 +305,6 @@
     .settings-bindings { grid-template-columns:1fr; }
     .intro .cta { padding-inline:8px; }
   }
-  @media (min-width:640px) {
-    body.mobile .duo .top { grid-template-columns:minmax(0,1fr) minmax(100px,300px) minmax(0,1fr); }
-    body.mobile .duo .progress { grid-row:auto; grid-column:auto; }
-  }
   @media (max-height:545px) {
     body.mobile .duo [data-ui="count"] { inset:36% 0 auto; font-size:clamp(42px,14dvh,76px); }
     .level-picker .pass-header { padding-block:9px; }
@@ -322,8 +318,68 @@
     .intro .actions { gap:8px 6px; }
     .intro .cta { min-height:40px; }
     .intro .menu-audio { min-height:34px; }
-    .touch .jump { min-height:41px; }
+    .touch .jump { height:82px; }
   }
+  body.mobile {
+    --mobile-hud-top:max(7px, env(safe-area-inset-top));
+    --mobile-hud-side:max(8px, env(safe-area-inset-left));
+    --mobile-hud-target:clamp(44px,14dvh,52px);
+  }
+  body.mobile #hud:not(.duo) .chrome {
+    padding:var(--mobile-hud-top) max(8px,env(safe-area-inset-right)) 0 var(--mobile-hud-side);
+  }
+  body.mobile #hud .top {
+    grid-template-columns:minmax(0,1fr) auto;
+    align-items:center;
+    gap:4px 7px;
+  }
+  body.mobile #hud:not(.duo) .logo { display:none; }
+  body.mobile #hud .progress {
+    grid-area:1 / 1;
+    width:min(100%,220px);
+    min-width:0;
+    padding:5px 7px;
+    border-radius:8px;
+    background:color-mix(in srgb,var(--panel) 78%,transparent);
+    box-shadow:none;
+  }
+  body.mobile #hud .progress-head { margin-bottom:4px; gap:4px; font-size:11px; }
+  body.mobile #hud .track { height:4px; }
+  body.mobile #hud .stats {
+    grid-area:1 / 2;
+    gap:4px;
+    padding:0;
+    background:none;
+    border:0;
+    box-shadow:none;
+  }
+  body.mobile #hud .stat {
+    padding:4px 5px;
+    border:0;
+    border-radius:7px;
+    background:color-mix(in srgb,var(--panel) 82%,transparent);
+  }
+  body.mobile #hud .stat small { margin-bottom:2px; font-size:9px; }
+  body.mobile #hud .stat strong { font-size:15px; }
+  body.mobile #hud .hud-button {
+    width:var(--mobile-hud-target);
+    height:var(--mobile-hud-target);
+    font-size:20px;
+    opacity:.72;
+  }
+  body:not(.mobile) #mobile-fullscreen { display:none; }
+  body.mobile #hud.duo .logo {
+    min-height:0;
+    padding:2px 5px;
+    border-radius:6px;
+    font-size:11px;
+    background:color-mix(in srgb,var(--panel) 78%,transparent);
+    box-shadow:none;
+  }
+  body.mobile #hud.duo .logo::before { width:4px; height:10px; }
+  body.mobile #hud.duo .progress { grid-area:2 / 1; }
+  body.mobile #hud.duo .stats { grid-area:1 / 2 / span 2; }
+  body.mobile #hud.duo [data-ui="count"] { font-size:clamp(40px,20dvh,80px); }
   @media (prefers-reduced-motion:reduce) { [data-ui="bar"],.cta,.menu-audio,.skin-choice,.skin-done { transition:none; } }
   .pass-sr {
     position:absolute; width:1px; height:1px; padding:0; margin:-1px;
@@ -748,7 +804,7 @@
     <div class="stats"><div class="stat"><small>Место</small><strong data-ui="place">—</strong></div><div class="stat stat-time"><small data-i18n="Time">Время</small><strong data-ui="time">0.0</strong></div><button data-ui="mute" class="hud-button" type="button" aria-label="Выключить звук" title="Звук (M)">♫</button><button data-ui="menu" class="hud-button" type="button" aria-label="Выбор режима" data-i18n-aria-label="Mode selection" title="Выбор режима (Esc)" data-i18n-title="Mode selection (Esc)">↩</button></div>
   </div>
   <div class="help"><span><kbd data-ui="move">WASD / ↑↓←→</kbd> <span data-i18n="Move">Движение</span></span><span><kbd data-ui="jump">Пробел</kbd> <span data-i18n="Jump">Прыжок</span></span><span><kbd data-ui="restart">R</kbd> <span data-i18n="Restart">Заново</span></span></div>
-  <div class="touch"><div class="joystick" role="group" aria-label="Движение" data-i18n-aria-label="Move"><span class="joystick-knob" aria-hidden="true"></span></div><button type="button" class="jump" data-i18n="Jump">Прыжок</button></div>
+  <div class="touch"><div class="joystick" hidden role="group" aria-label="Движение" data-i18n-aria-label="Move"><span class="joystick-knob" aria-hidden="true"></span></div><button type="button" class="jump" data-i18n="Jump">Прыжок</button></div>
   <div class="rider-marker" data-ui="tag1" aria-hidden="true" hidden>1</div><div class="rider-marker" data-ui="tag2" aria-hidden="true" hidden>2</div><div data-ui="toast" hidden></div><div data-ui="count" hidden></div>
 </section></template>
 <div class="screen" id="intro">
@@ -758,15 +814,80 @@
     <div class="actions">
       <button class="cta" id="start" type="button" data-i18n="One Player">Один игрок</button>
       <button class="cta duo-start" id="start-duo" type="button" data-i18n="Two Players">Два игрока</button>
+      <button class="cta" id="multi-open" type="button" data-i18n="Multiplayer">Мультиплеер</button>
       <button class="menu-audio pass-entry" id="pass-open" type="button"><span data-i18n="Pass">Пропуск</span><span class="pass-badge" aria-hidden="true" hidden></span></button>
       <button class="menu-audio" id="skin-open" type="button" aria-controls="skin-screen" data-i18n="Skins">Скины</button>
       <button class="menu-audio" id="settings-open" type="button" aria-controls="settings" data-i18n="Settings">Настройки</button>
       <button class="menu-audio" id="intro-sound" type="button" aria-pressed="false" title="Включить музыку (M)" data-i18n="♫ Music">♫ Музыка</button>
+      <button class="menu-audio" id="mobile-fullscreen" type="button" data-i18n="Fullscreen">Полный экран</button>
     </div>
+    <p id="mobile-fullscreen-info" role="status" hidden></p>
     <div class="controls"><span><kbd id="intro-move-1">WASD</kbd> + <kbd id="intro-jump-1">Пробел</kbd></span><span><kbd id="intro-move-2">↑↓←→</kbd> + <kbd id="intro-jump-2">0</kbd> <span data-i18n="for Player 2">для второго игрока</span></span></div>
   </div>
   <div class="menu-scene" id="menu-scene" hidden></div>
 </div>
+<div class="multi-room-bar" data-multi="roomBar" hidden>
+  <button class="menu-audio" type="button" data-i18n="Room &amp; Invite">Комната и приглашение</button>
+  <span id="multi-room-state" data-multi="roomState" role="status"></span>
+</div>
+<div id="multiplayer-screen" data-multi="screen" hidden>
+  <section class="multi-panel" aria-labelledby="multi-title">
+    <header class="pass-header">
+      <button class="menu-audio" type="button" data-multi="back" data-i18n="Back">Назад</button>
+      <h2 id="multi-title" data-i18n="Multiplayer">Мультиплеер</h2>
+    </header>
+    <form data-multi="form" novalidate>
+      <div class="multi-player">
+        <label><span data-i18n="Player Name">Имя игрока</span><input data-multi="name" maxlength="24" autocomplete="nickname"></label>
+        <button class="menu-audio" type="button" data-multi="skin" data-i18n="Skins">Скины</button>
+      </div>
+      <label><span data-i18n="Connection">Подключение</span><select data-multi="mode"><option value="lan">LAN</option><option value="online">ONLINE</option></select></label>
+      <label data-multi="lanField"><span data-i18n="LAN server address (optional)">Адрес LAN-сервера (необязательно)</span><input data-multi="lan" placeholder="192.168.1.34:3000" autocapitalize="off" spellcheck="false"></label>
+      <label data-multi="onlineField" hidden><span data-i18n="WSS server address">WSS-адрес сервера</span><input data-multi="online" placeholder="wss://play.example.com" type="url" autocapitalize="off" spellcheck="false"></label>
+      <label><span data-i18n="Invite Link or Room Code">Приглашение или код комнаты</span><input data-multi="joinInput" autocapitalize="off" spellcheck="false"></label>
+      <div class="multi-actions">
+        <button class="menu-audio" type="submit" data-multi="join" data-i18n="Join Room">Подключиться</button>
+        <button class="menu-audio" type="button" data-multi="findLobbies" data-i18n="Find LAN Lobbies">Найти лобби в LAN</button>
+      </div>
+      <fieldset data-multi="worldSettings">
+        <legend data-i18n="New Room">Новая комната</legend>
+        <div class="multi-world">
+          <label><span data-i18n="Game Mode">Режим игры</span><select data-multi="gameMode"></select></label>
+          <label data-multi="mapField"><span data-i18n="Map">Карта</span><select data-multi="map"></select></label>
+        </div>
+        <label class="multi-bots"><input type="checkbox" data-multi="addBots" checked><span data-i18n="Add bots">Добавить ботов</span></label>
+        <div class="multi-actions">
+          <button class="cta" type="button" data-multi="create" data-i18n="Create Room">Создать комнату</button>
+        </div>
+      </fieldset>
+    </form>
+    <div class="multi-session" data-multi="session" hidden>
+      <p data-multi="roomTitle"></p>
+      <p data-multi="roomWorld"></p>
+      <p data-multi="lobbyInfo" role="status" hidden></p>
+      <ul data-multi="roster" hidden></ul>
+      <label><span data-i18n="Invite Link">Ссылка-приглашение</span><input data-multi="invite" readonly></label>
+      <label data-multi="inviteHostField"><span data-i18n="Override invite IPv4 (optional)">Другой IPv4 для ссылки (необязательно)</span><input data-multi="inviteHost" placeholder="192.168.1.34" inputmode="decimal" spellcheck="false"></label>
+      <div class="multi-actions">
+        <button class="cta" type="button" data-multi="startGame" data-i18n="Start Game" hidden>Начать игру</button>
+        <button class="menu-audio" type="button" data-multi="fullscreen" data-i18n="Fullscreen">Полный экран</button>
+        <button class="cta" type="button" data-multi="copy" data-i18n="Copy Link">Копировать ссылку</button>
+        <button class="menu-audio" type="button" data-multi="share" data-i18n="Share Link" hidden>Поделиться ссылкой</button>
+        <button class="menu-audio" type="button" data-multi="solo" data-i18n="Single Player" hidden>Одиночная игра</button>
+        <button class="menu-audio" type="button" data-multi="leave" data-i18n="Leave Room">Покинуть комнату</button>
+      </div>
+    </div>
+    <p class="multi-status" data-multi="status" role="status"></p>
+  </section>
+</div>
+<dialog id="lan-lobbies" class="multi-panel" data-multi="lanDialog" aria-labelledby="lan-lobbies-title">
+  <header class="pass-header">
+    <button class="menu-audio" type="button" data-multi="closeLobbies" data-i18n="Back">Назад</button>
+    <h2 id="lan-lobbies-title" data-i18n="LAN Lobbies">Лобби в локальной сети</h2>
+  </header>
+  <p class="multi-status" data-multi="lobbyStatus" role="status"></p>
+  <ul class="multi-lobbies" data-multi="lobbies"></ul>
+</dialog>
 <div id="level-screen" class="level-screen" hidden>
   <section class="level-picker" aria-labelledby="level-title">
     <header class="pass-header"><button class="menu-audio" id="level-back" type="button" data-i18n="← Exit">← Выход</button><h2 id="level-title">Режимы</h2></header>
@@ -940,6 +1061,7 @@
     <button class="skin-done" id="pass-reward-dismiss" type="button" autofocus>Продолжить</button>
   </div>
 </dialog>
+<script src="client/multiplayer.js"></script>
 <script src="assets/world-previews.js"></script>
 <script>
 (() => {
@@ -4471,7 +4593,7 @@
   const cosmeticThumbnailSize=320;
   const skinPassKinds={headwear:'hat',expression:'face',style:'style'};
   const skins=loadSkins();
-  let skinOpen=false, skinSlot=0, pendingSkinPurchase=null;
+  let skinOpen=false, skinSlot=0, pendingSkinPurchase=null, skinReturn=null;
   let skinPreviewFocus=null,skinPreviewZoom=1,skinPreviewAim=1.51,skinPreviewHatShift=0;
   skinRunners.forEach((a,index)=>applySkin(index));
   const bots=Array.from({length:24},(_,i)=>{
@@ -4485,7 +4607,11 @@
   const actors=[player,...bots];
   let humans=[player],split=false;
   for (const a of [player,second]) a.camera={eye:[26,31,45],aim:[3,12,-18],yaw:0,drop:0,vp:new Float32Array(16)};
-  let mode='intro', raceTime=0, countdown=0, wallTime=0, spawnCount=0;
+  let mode='intro', raceTime=0, countdown=0, countdownEnds=0, wallTime=0, spawnCount=0;
+  let multiplayer, pendingNetworkDeck, networkLife=0, networkStarted=0;
+  const networkBotCount=6;
+  const networkRunners=new Map(), networkBots=[], networkArenaTiles=new Set();
+  let savedSpinnerPalette;
   let selectedDuo=false, pickerPage=null, selectedClassicStyle;
   const pendingPreviews=new Map(), levelPreviews=new Map();
   const classicStylePreviews=new Map();
@@ -4679,7 +4805,8 @@
       },tr('Получить','Collect'));
     } else button.focus({preventScroll:true});
   }
-  function showSkinEditor() {
+  function showSkinEditor(onClose) {
+    skinReturn=typeof onClose==='function' ? onClose : null;
     clearControls();
     clearMenuTransition();
     skinOpen=true;
@@ -4702,7 +4829,10 @@
     $('skin-screen').hidden=true;
     $('intro').hidden=false;
     updatePassWallet();
-    $('skin-open').focus({preventScroll:true});
+    const onClose=skinReturn;
+    skinReturn=null;
+    if (onClose) onClose();
+    else $('skin-open').focus({preventScroll:true});
   }
   function bindSkinEditor() {
     $('skin-open').onclick=showSkinEditor;
@@ -4755,8 +4885,8 @@
     const wheel=$('skin-wheel');
     let pointer=null;
     function choose(event) {
-      const skin=skins[skinSlot],color=skin[skinColorKey(skin.style)];
       if (brightness.disabled || pointer.slot!==skinSlot) return;
+      const color=skins[skinSlot].sausageColor;
       const bounds=wheel.getBoundingClientRect(), radius=bounds.width/2;
       const x=event.clientX-bounds.left-radius,y=event.clientY-bounds.top-radius;
       const s=Math.min(1,length(x,y)/radius);
@@ -4777,7 +4907,7 @@
     };
     wheel.onkeydown=event=>{
       if (brightness.disabled) return;
-      const skin=skins[skinSlot],{h,s}=skin[skinColorKey(skin.style)];
+      const {h,s}=skins[skinSlot].sausageColor;
       const step=event.shiftKey ? 16 : 4;
       if (event.key==='ArrowLeft' || event.key==='ArrowRight') {
         editSkinColor({h:(h+360+(event.key==='ArrowLeft' ? -step : step))%360});
@@ -5791,7 +5921,10 @@
     updatePassWallet();
     $(selectedDuo ? 'start-duo' : 'start').focus({preventScroll:true});
   }
-  function showMenu() { showPicker(selectedDuo); }
+  function showMenu() {
+    if (multiplayer?.active) multiplayer.show();
+    else showPicker(selectedDuo);
+  }
   function startRace(map,retry=false,style) {
     clearControls();
     clearMenuTransition();
@@ -5828,6 +5961,10 @@
     reset(retry);
   }
   function playAgain(retry=false) {
+    if (multiplayer?.active) {
+      if (multiplayer.connected) respawnPlayer(player);
+      return;
+    }
     const entry=isTiles(level) ? selectedTilesMap ?? level : isSurvival(level) ? level : classic;
     startRace(entry,retry===true,selectedClassicStyle);
   }
@@ -5868,35 +6005,36 @@
     assignFastBots();
     const radius=arenaRadii[0];
     const edge=isTiles(level) ? [...level.floors[0].tiles.values()].filter(p=>length(p.i,p.j)>=radius-1.15) : [];
-    for (const [index,a] of actors.entries()) {
-      const angle=index/actors.length*TAU;
-      if (level===spinnerArena) {
-        const x=Math.sin(angle)*(spinnerRadius-4),z=Math.cos(angle)*(spinnerRadius-4);
-        spawn(a,true,{x,z,y:spinnerDeck.y});
-        a.ground=a.from=spinnerDeck;
-        a.ready=.08+Math.random()*.48;
-        if (!a.human) {
-          const profile=spinnerTemperaments[(a.id-1)%spinnerTemperaments.length];
-          a.speed=(a.fastBot ? 7.65+(a.id%3)*.12 : profile.speed+(a.id%4)*.10)*npcPace[a.npcDifficulty].spinner;
-          a.spinnerAI={profile,heading:a.face,target:null,flank:a.id%2 ? -1 : 1,
-            goalX:x,goalZ:z,reconsiderAt:.08+(a.id%5)*.055,jumpCheckAt:0,
-            noticeAt:.20+(a.id%7)*.047,dodgeAt:0,dodgeUntil:0,dodgeReady:0,dodgeX:0,dodgeZ:0};
-        }
-        continue;
+    for (const [index,a] of actors.entries()) spawnSurvivalRunner(a,index/actors.length*TAU,edge);
+  }
+  function spawnSurvivalRunner(a,angle,edge) {
+    const radius=arenaRadii[0];
+    if (level===spinnerArena) {
+      const x=Math.sin(angle)*(spinnerRadius-4),z=Math.cos(angle)*(spinnerRadius-4);
+      spawn(a,true,{x,z,y:spinnerDeck.y});
+      a.ground=a.from=spinnerDeck;
+      a.ready=.08+Math.random()*.48;
+      if (!a.human) {
+        const profile=spinnerTemperaments[(a.id-1)%spinnerTemperaments.length];
+        a.speed=(a.fastBot ? 7.65+(a.id%3)*.12 : profile.speed+(a.id%4)*.10)*npcPace[a.npcDifficulty].spinner;
+        a.spinnerAI={profile,heading:a.face,target:null,flank:a.id%2 ? -1 : 1,
+          goalX:x,goalZ:z,reconsiderAt:.08+(a.id%5)*.055,jumpCheckAt:0,
+          noticeAt:.20+(a.id%7)*.047,dodgeAt:0,dodgeUntil:0,dodgeReady:0,dodgeX:0,dodgeZ:0};
       }
-      const x=Math.sin(angle)*arenaStep*radius,z=Math.cos(angle)*arenaStep*radius;
-      let closest=0;
-      for (let i=1;i<edge.length;i++) {
-        if (length(edge[i].x-x,edge[i].z-z)<length(edge[closest].x-x,edge[closest].z-z)) closest=i;
-      }
-      const [tile]=edge.splice(closest,1);
-      spawn(a,true,tile);
-      a.tileStyle=['rusher','cautious','steady'][(a.id-1)%3];
-      a.speed=a.human ? 8.5 : a.fastBot ? 7.35+Math.random()*.40 :
-        (a.tileStyle==='rusher' ? 5.45 : 4.85)+Math.random()*.75;
-      if (!a.human) a.speed*=npcPace[a.npcDifficulty].tiles;
-      a.ready=.05+Math.random()*.24;
+      return;
     }
+    const x=Math.sin(angle)*arenaStep*radius,z=Math.cos(angle)*arenaStep*radius;
+    let closest=0;
+    for (let i=1;i<edge.length;i++) {
+      if (length(edge[i].x-x,edge[i].z-z)<length(edge[closest].x-x,edge[closest].z-z)) closest=i;
+    }
+    const [tile]=edge.splice(closest,1);
+    spawn(a,true,tile);
+    a.tileStyle=['rusher','cautious','steady'][(a.id-1)%3];
+    a.speed=a.human ? 8.5 : a.fastBot ? 7.35+Math.random()*.40 :
+      (a.tileStyle==='rusher' ? 5.45 : 4.85)+Math.random()*.75;
+    if (!a.human) a.speed*=npcPace[a.npcDifficulty].tiles;
+    a.ready=.05+Math.random()*.24;
   }
   function resetLevel() {
     raceTime=0; spawnCount=0;
@@ -5920,10 +6058,302 @@
     else spawnClassic();
     assignBotStyles();
   }
+  function networkWorlds() {
+    return [
+      {id:'classic',name:displayName(classic),maps:generatorProfiles.map(map=>({id:map.style,name:displayName(map)}))},
+      {id:'tiles',name:displayName(tilesMode),maps:[...tilesMaps.values()].map(map=>({id:map.style,name:displayName(map)}))},
+      {id:'spinner',name:displayName(spinnerArena),maps:[{id:'spinner',name:displayName(spinnerArena)}]}
+    ];
+  }
+
+  function startNetworkRace(slot,time,world='spiral',seed=193,delay=0) {
+    clearControls();
+    clearMenuTransition();
+    pickerPage=null;
+    activeDifficulty={...defaultDifficulty};
+    const tiles=tilesMaps.get(world);
+    const map=world==='spinner' ? spinnerArena : tiles ? buildTilesMap(tiles.style,tiles.name,tiles.nameEn,tiles.mechanics)
+      : generateCourse(seed,undefined,world);
+    selectLevel(map);
+    if (map===spinnerArena) {
+      savedSpinnerPalette=spinnerColors;
+      spinnerColors=spinnerPalette(167);
+    }
+    course.forEach((deck,index)=>{ deck.networkIndex=index; });
+    fadingArenaTiles.clear();
+    networkArenaTiles.clear();
+    configureRace(false);
+    actors.splice(0,actors.length,player);
+    finishers.length=particles.length=0;
+    pendingNetworkDeck=undefined;
+    networkLife=0;
+    networkStarted=time;
+    rebaseCourseClock(time);
+    player.networkSlot=slot;
+    spawnNetworkActor(player,true);
+    resetCamera(player);
+    player.ui.place.previousElementSibling.textContent=tr('Игроки','Players');
+    player.ui.toast.hidden=player.ui.count.hidden=true;
+    $('intro').hidden=$('level-screen').hidden=$('result').hidden=true;
+    $('hud').hidden=false;
+    updatePassWallet(false);
+    soundReady();
+    updateSoundControls();
+    document.activeElement?.blur();
+    countdown=delay;
+    mode=delay>0 ? 'countdown' : 'running';
+    if (delay>0) {
+      player.ui.count.hidden=false;
+      player.ui.count.textContent=Math.ceil(delay);
+    }
+    updateHud();
+  }
+
+  function rebaseCourseClock(time) {
+    raceTime=time;
+    if (isSurvival(level)) return;
+    updateCourse(STEP);
+    for (const deck of course) {
+      deck.dx=deck.dy=deck.dz=0;
+      deck.previousPose=null;
+    }
+  }
+
+  function removeNetworkRunner(id) {
+    const a=networkRunners.get(id);
+    a.marker.remove();
+    networkRunners.delete(id);
+    colorCache.delete(a.casing);
+    colorCache.delete(a.rim);
+  }
+
+  function resetNetworkBots() {
+    for (const a of networkBots) a.marker.remove();
+    networkBots.length=0;
+    actors.splice(0,actors.length,player);
+  }
+
+  function spawnNetworkActor(a,initial) {
+    if (isSurvival(level)) {
+      let edge=[];
+      if (isTiles(level)) {
+        const tiles=[...level.floors[0].tiles.values()];
+        edge=tiles.filter(p=>p.alpha===1 && !p.returnAt);
+        if (!edge.length) edge=tiles;
+      }
+      const slots=classicStartColumns+(multiplayer.lobby ? 0 : networkBotCount);
+      spawnSurvivalRunner(a,a.networkSlot/slots*TAU,edge);
+      a.ready+=raceTime;
+    } else {
+      spawn(a,initial,null,a.networkSlot);
+      a.x+=rows[0][0].x0;
+      a.z+=rows[0][0].z0;
+      if (initial) a.ready+=raceTime;
+    }
+    if (initial && a.human) a.ready=raceTime;
+  }
+
+  function syncNetworkBots(slots) {
+    for (let i=networkBots.length-1;i>=0;i--) {
+      if (slots.includes(networkBots[i].networkBot)) continue;
+      networkBots[i].marker.remove();
+      networkBots.splice(i,1);
+    }
+    for (const slot of slots) {
+      if (networkBots.some(a=>a.networkBot===slot)) continue;
+      const a={...bots[slot],style:'none',fastBot:slot===1 || slot===4,networkBot:slot,
+        networkLife:0,networkSlot:multiplayer.lobby ? slot : classicStartColumns+slot,marker:networkMarker(networkBotName(slot),true)};
+      spawnNetworkActor(a,true);
+      networkBots.push(a);
+    }
+    actors.splice(0,actors.length,player,...networkBots);
+  }
+
+  function respawnNetworkBot(a) {
+    a.networkLife++;
+    a.pendingDeck=undefined;
+    spawnNetworkActor(a,false);
+  }
+
+  function endNetworkRace() {
+    for (const id of networkRunners.keys()) removeNetworkRunner(id);
+    resetNetworkBots();
+    pendingNetworkDeck=undefined;
+    player.ui.tag1.hidden=player.ui.tag2.hidden=true;
+    $('hud').hidden=true;
+    if (savedSpinnerPalette) {
+      spinnerColors=savedSpinnerPalette;
+      savedSpinnerPalette=undefined;
+    }
+    networkArenaTiles.clear();
+    fadingArenaTiles.clear();
+    selectLevel(introCourse);
+    configureRace(false);
+    particles.length=0;
+    raceTime=0;
+    mode='intro';
+    updatePassWallet(false);
+  }
+
+  function networkSkin() {
+    const {headwear,expression,style,casing}=player;
+    return {headwear,expression,style,casing};
+  }
+
+  function networkPose(a=player,life=networkLife) {
+    const rounded=n=>Math.round(n*1000)/1000;
+    const flags=Number(Boolean(a.ground)) | Number(a.jumped)*2 | Number(Boolean(a.respawnAt))*4 |
+      Number(Boolean(a.slide))*8 | Number(a.ghost>0)*16;
+    const body=a.ragdoll ? bodyParts.flatMap(([key])=>{
+      const {x,y,z}=a.ragdoll.joints[key];
+      return [rounded(x-a.x),rounded(y-a.y),rounded(z-a.z)];
+    }) : null;
+    return [a.x,a.y,a.z,a.vx,a.vy,a.vz,angleTo(0,a.face),a.step%TAU,a.squash,
+      a.sausage.x,a.sausage.z,a.zipper.sway,a.zipper.lift].map(rounded).concat([flags,life,body]);
+  }
+
+  const networkBotName=slot=>tr(`Бот ${slot+1}`,`Bot ${slot+1}`);
+
+  function networkMarker(name,bot=false) {
+    const marker=document.createElement('span');
+    marker.className=bot ? 'rider-marker multi-bot-name' : 'rider-marker multi-remote-name';
+    marker.textContent=name;
+    marker.hidden=true;
+    player.ui.root.append(marker);
+    return marker;
+  }
+
+  function networkBotUpdates() {
+    return networkBots.map(a=>{
+      const update=[a.networkBot,networkPose(a,a.networkLife)];
+      if (a.pendingDeck!==undefined) update.push(a.pendingDeck);
+      return update;
+    });
+  }
+
+  function clearNetworkBotDecks() {
+    for (const a of networkBots) a.pendingDeck=undefined;
+  }
+
+  function syncNetworkRace({time,players,platforms,bots:botPoses=[],botSlots}) {
+    if (multiplayer.hostsBots) syncNetworkBots(botSlots ?? Array.from({length:networkBotCount},(_,i)=>i));
+    else if (networkBots.length) resetNetworkBots();
+
+    const active=new Set();
+    function sample(id,slot,name,skin,pose,bot=false) {
+      active.add(id);
+      let a=networkRunners.get(id);
+      if (!a) {
+        const style=Object.hasOwn(skinStyles,skin.style) ? skin.style : 'none';
+        const head=styleAllowsHeadwear(style) && headwearIds.includes(skin.headwear) ? skin.headwear : 'none';
+        const expression=expressionIds.includes(skin.expression) ? skin.expression : defaultExpression;
+        const palette=/^#[0-9a-f]{6}$/i.test(skin.casing) ? sausagePalette(skin.casing) : defaultSausagePalette;
+        a={id:(bot ? 48 : 32)+slot,headwear:head,expression,style,...palette,color:hotDog.crust,
+          marker:networkMarker(name,bot),samples:[]};
+        networkRunners.set(id,a);
+      }
+      if (a.samples.length && a.samples.at(-1).pose[14]!==pose[14]) a.samples.length=0;
+      a.samples.push({time,pose});
+      if (a.samples.length>12) a.samples.shift();
+    }
+    for (const {id,slot,name,skin,pose} of players) {
+      if (id!==multiplayer.id && pose) sample(id,slot,name,skin,pose);
+    }
+    if (!multiplayer.hostsBots) for (const [slot,pose] of botPoses) {
+      sample(`bot-${slot}`,slot,networkBotName(slot),{...bots[slot],style:'none'},pose,true);
+    }
+    for (const id of networkRunners.keys()) if (!active.has(id)) removeNetworkRunner(id);
+    for (const [index,breakAt,returnAt] of platforms) {
+      const deck=course[index];
+      if (!deck) continue;
+      if (deck.kind==='crumble') Object.assign(deck,{breakAt,returnAt});
+      else if (deck.kind==='spring') deck.pressedAt=breakAt;
+      else if (deck.kind==='arena') {
+        Object.assign(deck,{breakAt,returnAt});
+        networkArenaTiles.add(deck);
+      }
+    }
+  }
+
+  function advanceNetworkClock(dt) {
+    const drift=multiplayer.time-raceTime;
+    if (Math.abs(drift)>.55) rebaseCourseClock(multiplayer.time);
+    raceTime+=dt*clamp(1+drift*.65,.75,1.65);
+    for (const deck of networkArenaTiles) {
+      if (raceTime>=deck.returnAt) {
+        deck.alpha=1;
+        deck.breakAt=deck.returnAt=0;
+        networkArenaTiles.delete(deck);
+      } else deck.alpha=clamp(1-(raceTime-deck.breakAt)/arenaFadeSeconds,0,1);
+      if (deck.alpha>0 && deck.alpha<1) fadingArenaTiles.add(deck);
+      else fadingArenaTiles.delete(deck);
+    }
+  }
+
+  function applyNetworkPush(dt) {
+    const contact=multiplayer.push;
+    if (!contact) return;
+    if (contact.life!==networkLife || player.respawnAt || player.ghost>0) {
+      multiplayer.confirmPush(contact.id);
+      return;
+    }
+    if (contact.remaining===undefined) {
+      const age=multiplayer.roomTime-contact.time;
+      if (age>.3 || Math.abs(player.y-contact.y)>1.15 ||
+          length(player.x-contact.x,player.z-contact.z)>1.15+Math.max(0,age)*4) {
+        multiplayer.confirmPush(contact.id);
+        return;
+      }
+      const impulse=length(contact.vx,contact.vz);
+      if (impulse>.001) {
+        const nx=contact.vx/impulse,nz=contact.vz/impulse;
+        const inward=clamp(-(player.vx*nx+player.vz*nz),0,player.speed);
+        pushActorAt(player,null,nx,0,nz,0,inward+Math.min(impulse,7.2)*.72);
+        player.knock=Math.max(player.knock,clamp(impulse*.036,.10,.28));
+      }
+      contact.remaining=.09;
+    }
+    const depth=length(contact.dx,contact.dz);
+    if (depth>.001) {
+      const fraction=Math.min(contact.remaining,dt)/.09;
+      pushActorAt(player,null,contact.dx/depth,0,contact.dz/depth,Math.min(depth,.22)*fraction,0);
+    }
+    contact.remaining-=dt;
+    if (contact.remaining<=0 || depth<=.001) multiplayer.confirmPush(contact.id);
+  }
+
+  function interpolateNetworkRunners() {
+    const time=multiplayer.time-.105;
+    for (const a of networkRunners.values()) {
+      const samples=a.samples;
+      while (samples.length>1 && samples[1].time<=time) samples.shift();
+      const [first,next=first]=samples;
+      const start=first.pose,end=next.pose;
+      const t=next===first ? 0 : clamp((time-first.time)/(next.time-first.time || 1),0,1);
+      const value=i=>mix(start[i],end[i],t);
+      const angle=i=>start[i]+angleTo(start[i],end[i])*t;
+      const flags=t<.5 ? start[13] : end[13];
+      Object.assign(a,{x:value(0),y:value(1),z:value(2),vx:value(3),vy:value(4),vz:value(5),
+        face:angle(6),step:angle(7),squash:value(8),sausage:{x:value(9),z:value(10)},
+        zipper:{sway:value(11),lift:value(12)},ground:Boolean(flags&1),jumped:Boolean(flags&2),respawnAt:flags&4,
+        ragdoll:null});
+      const body=t<.5 ? start[15] : end[15];
+      if (!body) continue;
+      const joints={};
+      bodyParts.forEach(([key,part],index)=>{
+        const offset=i=>start[15] && end[15] ? mix(start[15][3*index+i],end[15][3*index+i],t) : body[3*index+i];
+        joints[key]={x:a.x+offset(0),y:a.y+offset(1),z:a.z+offset(2),r:part[3],vx:a.vx,vy:a.vy,vz:a.vz};
+      });
+      a.ragdoll={joints,points:Object.values(joints),flex:1,frame:new Float32Array(16)};
+      syncBody(a);
+    }
+  }
+
   function reset(retry=false) {
     resetTouchControls();
     mode='countdown';
     countdown=retry ? 1.26 : 2.8;
+    countdownEnds=performance.now()+countdown*1000;
     if (level===spinnerArena) changeSpinnerPalette();
     resetLevel();
     $('intro').hidden=$('level-screen').hidden=$('result').hidden=true;
@@ -6198,6 +6628,17 @@
       }
       return;
     }
+    if (multiplayer?.opened) {
+      if (code==='Escape' && !event.repeat) {
+        event.preventDefault();
+        multiplayer.hide();
+      }
+      return;
+    }
+    if (multiplayer?.active && !multiplayer.connected) {
+      if (code==='Escape' && !event.repeat) showMenu();
+      return;
+    }
     if (event.altKey || event.ctrlKey || event.metaKey) return;
     const bindings=settings.bindings;
     if (skinOpen) {
@@ -6249,19 +6690,20 @@
     if (document.hidden) clearControls();
   });
   function bindTouchControls(a) {
-    const stick=a.ui.root.querySelector('.joystick');
+    const surface=a.ui.root.querySelector('.touch');
+    const stick=surface.querySelector('.joystick');
     const knob=stick.querySelector('.joystick-knob');
     const jumpButton=a.ui.root.querySelector('.touch .jump');
     const touch=a.touch={x:0,z:0,reset};
-    let stickPointer=null,jumpPointer=null;
-    const raceActive=()=>mode==='running' || mode==='countdown';
+    let stickPointer=null,jumpPointer=null,originX=0,originY=0;
+    const raceActive=()=>!multiplayer?.opened && (!multiplayer?.active || multiplayer.connected) &&
+      (mode==='running' || mode==='countdown');
     function updateStick(event) {
-      const bounds=stick.getBoundingClientRect();
-      const radius=bounds.width*.28;
+      const radius=stick.offsetWidth*.14;
       // The upper pane is rotated on mobile, so its local axes point the other way.
       const orientation=a===second && split ? -1 : 1;
-      const dx=(event.clientX-bounds.left-bounds.width/2)*orientation;
-      const dz=(event.clientY-bounds.top-bounds.height/2)*orientation;
+      const dx=(event.clientX-originX)*orientation;
+      const dz=(event.clientY-originY)*orientation;
       const distance=Math.hypot(dx,dz);
       const visualScale=Math.min(1,radius/(distance||1));
       knob.style.transform=`translate(${dx*visualScale}px,${dz*visualScale}px)`;
@@ -6273,7 +6715,8 @@
     function releaseStick() {
       const id=stickPointer;
       stickPointer=null;
-      if (id!==null && stick.hasPointerCapture(id)) stick.releasePointerCapture(id);
+      if (id!==null && surface.hasPointerCapture(id)) surface.releasePointerCapture(id);
+      stick.hidden=true;
       touch.x=touch.z=0;
       knob.style.transform='';
     }
@@ -6287,14 +6730,20 @@
       releaseStick();
       releaseJump();
     }
-    stick.addEventListener('pointerdown',event=>{
-      if (event.button!==0 || stickPointer!==null || !raceActive()) return;
+    surface.addEventListener('pointerdown',event=>{
+      if (event.button!==0 || jumpButton.contains(event.target) || stickPointer!==null || !raceActive()) return;
       event.preventDefault();
       stickPointer=event.pointerId;
-      stick.setPointerCapture(stickPointer);
-      updateStick(event);
+      originX=event.clientX;
+      originY=event.clientY;
+      const bounds=surface.getBoundingClientRect();
+      const flipped=a===second && split;
+      stick.style.left=`${flipped ? bounds.right-originX : originX-bounds.left}px`;
+      stick.style.top=`${flipped ? bounds.bottom-originY : originY-bounds.top}px`;
+      stick.hidden=false;
+      surface.setPointerCapture(stickPointer);
     });
-    stick.addEventListener('pointermove',event=>{
+    surface.addEventListener('pointermove',event=>{
       if (event.pointerId===stickPointer) updateStick(event);
     });
     jumpButton.addEventListener('pointerdown',event=>{
@@ -6309,7 +6758,7 @@
       if (!event.detail && raceActive()) queueJump(a);
     });
     for (const name of ['pointerup','pointercancel','lostpointercapture']) {
-      stick.addEventListener(name,event=>{
+      surface.addEventListener(name,event=>{
         if (event.pointerId===stickPointer) releaseStick();
       });
       jumpButton.addEventListener(name,event=>{
@@ -6551,8 +7000,16 @@
     jump(a,p.kind==='spring' ? SPRING : JUMP);
     if (!a.human) a.target=pickRoute(a,p);
   }
-  function armCrumble(p) {
+  function armNetworkDeck(p,a) {
+    if (a.human) pendingNetworkDeck=p.networkIndex;
+    else a.pendingDeck=p.networkIndex;
+  }
+  function armCrumble(p,a) {
     if (p.kind!=='crumble' || p.returnAt) return;
+    if (multiplayer?.active && !previewPhysics) {
+      armNetworkDeck(p,a);
+      return;
+    }
     p.breakAt=raceTime+.55/(p.courseRate ?? 1);
     p.returnAt=p.breakAt+2.6;
   }
@@ -6712,7 +7169,7 @@
       ? Math.min(ragdollGetUpDelay,d.supportedFor+dt) : 0;
     if (a.ground) {
       a.stage=a.ground.r; a.from=a.ground;
-      armCrumble(a.ground);
+      armCrumble(a.ground,a);
       if (!previous) d.botJumpAt=raceTime+.26;
       if (a.ground.r===lastRow) finish(a);
     }
@@ -7305,6 +7762,15 @@
   function finish(a) {
     if (previewPhysics) { respawnPreviewBot(a); return; }
     if (a.rank) return;
+    if (multiplayer?.active) {
+      if (!a.human) {
+        respawnNetworkBot(a);
+        return;
+      }
+      respawnPlayer(a);
+      toast(a,tr('Финиш! Можно пройти трассу ещё раз.','Finished! Run the course again.'));
+      return;
+    }
     a.rank=finishers.length+1;
     a.finishTime=raceTime;
     finishers.push(a);
@@ -7341,7 +7807,7 @@
   function advanceActor(a,dt) {
     if (a.respawnAt) {
       const remaining=a.respawnAt-raceTime;
-      if (remaining<=1e-8) respawnClassicPlayer(a);
+      if (remaining<=1e-8) respawnPlayer(a);
       else {
         const text=String(Math.ceil(remaining-1e-8));
         if (a.ui.count.textContent!==text) a.ui.count.textContent=text;
@@ -7415,8 +7881,11 @@
   }
   function landRunner(a,p,height) {
     a.ground=p; a.y=height; a.stage=p.r; a.target=null;
-    armCrumble(p);
-    if (p.theme==='fungi' && p.kind==='spring' && raceTime-(p.pressedAt ?? -1)>=.29) p.pressedAt=raceTime;
+    armCrumble(p,a);
+    if (p.theme==='fungi' && p.kind==='spring' && raceTime-(p.pressedAt ?? -1)>=.29) {
+      if (multiplayer?.active && !previewPhysics) armNetworkDeck(p,a);
+      else p.pressedAt=raceTime;
+    }
     if (a.launchY-height>=ragdollLandingDrop) {
       const tip=Math.min(3,-a.vy*.14);
       startRagdoll(a,Math.sin(a.face)*tip+a.vx*.18,Math.cos(a.face)*tip+a.vz*.18);
@@ -7482,8 +7951,12 @@
     const tipZ=speed>.35 ? a.vz*.45 : Math.cos(a.face);
     startRagdoll(a,tipX,tipZ);
   }
-  function respawnClassicPlayer(a) {
-    spawn(a);
+  function respawnPlayer(a) {
+    if (multiplayer?.active) {
+      networkLife++;
+      pendingNetworkDeck=undefined;
+      spawnNetworkActor(a,false);
+    } else spawn(a);
     a.ghost=.7;
     resetCamera(a);
     a.ui.count.hidden=true;
@@ -7493,13 +7966,14 @@
   function fallOut(a) {
     if (previewPhysics) { respawnPreviewBot(a); return; }
     if (!a.human) {
-      spawn(a);
+      if (a.networkBot!==undefined) respawnNetworkBot(a);
+      else spawn(a);
       a.ghost=.7;
       return;
     }
     tone([[295,95,.4,0,'triangle']],.077);
     if (split) {
-      respawnClassicPlayer(a);
+      respawnPlayer(a);
       return;
     }
     a.respawnAt=raceTime+3;
@@ -7586,13 +8060,13 @@
       if (target.human) tone([[188,85,.18,0,'triangle']],.085);
     }
   }
-  function collide() {
+  function collide(participants=actors) {
     const diameter=.93;
-    for (let i=0;i<actors.length;i++) {
-      const a=actors[i];
+    for (let i=0;i<participants.length;i++) {
+      const a=participants[i];
       if (a.ghost>0 || a.rank || a.respawnAt) continue;
-      for (let j=i+1;j<actors.length;j++) {
-        const b=actors[j];
+      for (let j=i+1;j<participants.length;j++) {
+        const b=participants[j];
         if (b.ghost>0 || b.rank || b.respawnAt) continue;
         if (a.ragdoll || b.ragdoll) {
           if (a.ragdoll) collideBody(a,b);
@@ -7985,21 +8459,31 @@
         hitSpinner(a);
       } else {
         if (a.ground) {
-          if (solid(a.ground)) fadingArenaTiles.add(a.ground);
-          else {
+          if (!solid(a.ground)) {
             a.ground=null;
             a.launchY=a.y;
-          }
+          } else if (!multiplayer?.active) fadingArenaTiles.add(a.ground);
         }
         if (a.human) playerControl(a,dt);
         else arenaBotControl(a,dt,level.floors);
         advanceArenaRunner(a,dt,level.floors);
-        if (a.ground) fadingArenaTiles.add(a.ground);
+        if (a.ground) {
+          if (!multiplayer?.active) fadingArenaTiles.add(a.ground);
+          else if (!a.ground.returnAt) armNetworkDeck(a.ground,a);
+        }
       }
       if (a.y<arenaFallBoundary) {
         const fraction=clamp((oldY-arenaFallBoundary)/(oldY-a.y),0,1);
         fallen.push({a,time:raceTime-dt*(1-fraction)});
       } else if (!reduced) updateCostumeMotion(a,dt);
+    }
+    if (multiplayer?.active) {
+      for (const {a} of fallen) {
+        if (a.human) respawnPlayer(a);
+        else respawnNetworkBot(a);
+      }
+      collide(networkBots);
+      return;
     }
     const fade=dt*worldMotionRate()/arenaFadeSeconds;
     for (const p of fadingArenaTiles) {
@@ -8023,8 +8507,13 @@
 
   function simulation(dt) {
     wallTime+=dt;
+    if (mode==='running' && multiplayer?.active) {
+      if (!multiplayer.connected) return;
+      advanceNetworkClock(dt);
+      applyNetworkPush(dt);
+    }
     if (mode==='countdown') {
-      countdown-=dt;
+      countdown=multiplayer?.active ? multiplayer.startDelay : (countdownEnds-performance.now())/1000;
       if (countdown<=0) {
         mode='running';
         const hint=specialCourses.get(level.theme)?.hint;
@@ -8036,10 +8525,10 @@
         tone([[440,660,.18,0,'triangle']],.075);
       } else for (const a of humans) a.ui.count.textContent=Math.ceil(countdown);
     } else if (mode==='running' && isSurvival(level)) {
-      raceTime+=dt;
+      if (!multiplayer?.active) raceTime+=dt;
       simulateSurvival(dt);
     } else if (mode==='running') {
-      raceTime+=dt;
+      if (!multiplayer?.active) raceTime+=dt;
       // Check the support before moving the deck and carrying its riders along.
       for (const a of actors) {
         if (a.rank || a.respawnAt || a.ragdoll || !a.ground) continue;
@@ -8064,7 +8553,7 @@
         advanceActor(a,dt);
         if (mode!=='running') break;
       }
-      if (mode==='running') collide();
+      if (mode==='running') collide(multiplayer?.active ? networkBots : actors);
       if (!reduced) for (const a of actors) if (!a.rank && !a.respawnAt && !a.ragdoll) updateCostumeMotion(a,dt);
       for (const a of humans) if (!a.respawnAt) updateHeading(a,dt);
     }
@@ -9944,7 +10433,8 @@
     if (a.rank && !a.human) return;
     if (!a.human && a.ghost>0 && Math.floor(wallTime*15)%2) return;
     if (a.style==='comic') setInkPitch(a.x,a.y+1.15*modelScale,a.z,inkScale*modelScale);
-    drawOutlinedModel(silhouette=>runnerModel(a,cam,silhouette,modelScale),a.id+1,outlineX,outlineY);
+    const outline=!(mobileDevice && graphicsTier===0 && !a.human);
+    drawOutlinedModel(silhouette=>runnerModel(a,cam,silhouette,modelScale),a.id+1,outline ? outlineX : 0,outlineY);
   }
   const standingPivot=.23, standingSwayShare=.5;
   const standingSwayHeight=bunTop-costumeDrop-standingPivot;
@@ -9979,7 +10469,8 @@
     const motion=sway ? sausagePose(standingFrame ? {x:bend.x*sausageSwayShare,z:bend.z*sausageSwayShare} : bend) : null;
     const stretch=body ? 1 : a.ground ? 1-a.squash*.10 : 1.043;
     const distance=length(x-cam[0],y-cam[1],z-cam[2]);
-    const detailDistance=(split ? 13 : 16)+(graphicsTier===2 ? 4 : graphicsTier===0 ? -4 : 0);
+    const detailDistance=mobileDevice && graphicsTier===0 ? 7 :
+      (split ? 13 : 16)+(graphicsTier===2 ? 4 : graphicsTier===0 ? -4 : 0);
     const detailed=Boolean(a.human || distance<detailDistance);
     const round=detailed ? ball : distance<30 ? botBall : cloudBall;
     function drawPart(vertical,drop,curved,pose,ox,oy,oz,sx,sy,sz,color,shape=round,roll=0,finish=material.plain,pitch=0,bend=null,effect=0,inkEdge=true) {
@@ -10038,6 +10529,17 @@
   }
 
   function updateHud() {
+    if (multiplayer?.active) {
+      player.ui.place.textContent=String(multiplayer.size);
+      player.ui.time.textContent=formatTime(Math.max(0,raceTime-networkStarted));
+      const survival=isSurvival(level);
+      const floors=level.floors?.length;
+      player.ui.stage.textContent=floors ? `${tr('Этаж','Floor')} ${player.from.floor+1}/${floors}`
+        : survival ? '' : `${player.stage} / ${lastRow}`;
+      player.ui.section.textContent=displayName(level);
+      player.ui.bar.style.transform=`scaleX(${floors ? (floors-player.from.floor)/floors : survival ? 1 : player.stage/lastRow})`;
+      return;
+    }
     if (isSurvival(level)) {
       const active=actors.length-finishers.length+(finishers.some(a=>a.rank===1) ? 1 : 0);
       for (const a of humans) {
@@ -10714,6 +11216,7 @@
     draw(botBall,a.x+s*.25+swayX*.72,a.y+1.78,a.z+c*.25+swayZ*.72,.46,1.01,.43,WHITE,a.face);
   }
   function renderDynamicShadows(viewer,map=level,time=raceTime,casters=actors) {
+    if (mobileDevice && graphicsTier<2) return false;
     setDynamicShadowTier(graphicsTier);
     const surface=dynamicShadowSurface;
     if (!surface) return false;
@@ -10801,7 +11304,9 @@
   }
 
   function render(dt) {
-    const w=canvas.clientWidth,h=canvas.clientHeight,ratio=Math.min(devicePixelRatio||1,split ? 1.25 : 1.7);
+    const w=canvas.clientWidth,h=canvas.clientHeight;
+    const pixelLimit=mobileDevice ? (settings.graphics==='low' ? 1 : 1.25) : split ? 1.25 : 1.7;
+    const ratio=Math.min(devicePixelRatio||1,pixelLimit);
     if (!w || !h) return;
     const nextWidth=Math.round(w*ratio),nextHeight=Math.round(h*ratio);
     if (width!==nextWidth || height!==nextHeight) {
@@ -10831,11 +11336,12 @@
       renderMenuScene(dt,w,h,ratio);
       return;
     }
+    const runners=multiplayer?.active ? [...actors,...networkRunners.values()] : actors;
     const shadows=new Map();
-    for (const a of actors) {
+    for (const a of runners) {
       if (a.respawnAt || (a.rank && (isSurvival(level) || !a.human))) continue;
       const p=isTiles(level) ? level.floors.map(floor=>arenaTileAt(floor,a.x,a.z)).find(q=>q && q.y<=a.y+.035 && solid(q))
-        : a.ground || course.findLast(q=>onTop(q,a.x,a.z,.22) && surfaceHeight(q,a.x,a.z)<=a.y+.035 && solid(q));
+        : (a.samples ? null : a.ground) || course.findLast(q=>onTop(q,a.x,a.z,.22) && surfaceHeight(q,a.x,a.z)<=a.y+.035 && solid(q));
       if (!p) continue;
       if (!shadows.has(p)) shadows.set(p,[]);
       shadows.get(p).push(a);
@@ -10844,7 +11350,7 @@
     const sideBySide=split && !stacked;
     const halfWidth=Math.floor(width/2),halfHeight=Math.floor(height/2);
     for (const [i,a] of humans.entries()) {
-      const dynamic=graphicsTier>0 && renderDynamicShadows(a);
+      const dynamic=graphicsTier>0 && renderDynamicShadows(a,level,raceTime,runners);
       const left=sideBySide && i===1 ? halfWidth : 0;
       const bottom=stacked && i===1 ? halfHeight : 0;
       const viewportWidth=sideBySide ? (i===0 ? halfWidth : width-halfWidth) : width;
@@ -10852,13 +11358,13 @@
       gl.viewport(left,bottom,viewportWidth,viewportHeight);
       gl.scissor(left,bottom,viewportWidth,viewportHeight);
       setRunnerOutline(viewportWidth,viewportHeight,ratio*.92);
-      renderView(a,sideBySide ? w/2 : w,stacked ? h/2 : h,dt,shadows,viewportHeight,stacked && i===1);
+      renderView(a,sideBySide ? w/2 : w,stacked ? h/2 : h,dt,shadows,viewportHeight,stacked && i===1,runners);
       if (dynamic) gl.uniform1i(uniform.dynamicShadowEnabled,0);
     }
     if (mode!=='intro' && hudFrame++%6===0) updateHud();
   }
 
-  function renderView(viewer,w,h,dt,shadows,viewportHeight,flipped) {
+  function renderView(viewer,w,h,dt,shadows,viewportHeight,flipped,runners) {
     const arenaView=isTiles(level);
     const survivalView=isSurvival(level);
     const runnerView=survivalView && viewer.rank
@@ -10887,6 +11393,11 @@
       const pose=arenaCameraPose(runnerView,yaw);
       eyeTarget=pose.eye;
       lookTarget=pose.aim;
+    }
+    if (mobileDevice) {
+      const runnerCenter=[runnerView.x,runnerView.y+1,runnerView.z];
+      eyeTarget=eyeTarget.map((value,i)=>mix(runnerCenter[i],value,1/1.5));
+      lookTarget=lookTarget.map((value,i)=>mix(runnerCenter[i],value,1/1.5));
     }
     const easing=1-Math.exp(-dt*mix(moving ? 6.8 : 4.5,13.5,drop));
     for (let i=0;i<3;i++) { cam[i]=mix(cam[i],eyeTarget[i],easing); aim[i]=mix(aim[i],lookTarget[i],easing); }
@@ -10947,9 +11458,11 @@
       if (inView(x,y,z,13)) drawCourseSlide(p);
     }
     if (level===spinnerArena) drawSpinnerBar(raceTime);
-    for (const a of actors) {
-      if (a.respawnAt || (survivalView && a.rank>1)) continue;
-      if (Math.abs(a.y-focusY)<27 && inView(a.x,a.y+1.30,a.z,1.54)) runner(a,cam,2);
+    for (const a of runners) {
+      const visible=!a.respawnAt && !(survivalView && a.rank>1) &&
+        Math.abs(a.y-focusY)<27 && inView(a.x,a.y+1.30,a.z,1.54);
+      if (visible) runner(a,cam,2);
+      if (a.marker) paintMarker(a.marker,visible ? projectMarker(a,vp,w,h) : null);
     }
     if (transparent.length) {
       for (const entry of transparent) {
@@ -12134,11 +12647,19 @@
   const menuStyles=classicStyleOrder;
 
   let last=performance.now(), accumulator=0;
+  document.addEventListener('visibilitychange',()=>{
+    last=performance.now();
+    accumulator=0;
+  });
   function frame(now) {
     const dt=clamp((now-last)/1000,0,.10);
     last=now;
     accumulator+=dt;
     while (accumulator>=STEP) { simulation(STEP); accumulator-=STEP; }
+    if (multiplayer?.active) {
+      if (multiplayer.frame(pendingNetworkDeck)) pendingNetworkDeck=undefined;
+      interpolateNetworkRunners();
+    }
     updateMusic();
     render(dt);
     requestAnimationFrame(frame);
@@ -13079,6 +13600,37 @@
   initializePass();
   bindInterfaceSounds();
   updatePassWallet();
+  multiplayer=window.bindHotDogMultiplayer?.({
+    $,tr,start:startNetworkRace,end:endNetworkRace,clearControls,skin:networkSkin,pose:networkPose,sync:syncNetworkRace,
+    worlds:networkWorlds,editSkin:done=>{ $('skin-tab-color').click(); showSkinEditor(done); },
+    solo:()=>showPicker(false),
+    botUpdates:networkBotUpdates,clearBotDecks:clearNetworkBotDecks,resetBots:resetNetworkBots
+  });
+  $('multi-open').hidden=!multiplayer;
+  const fullscreenButtons=[$('mobile-fullscreen'),document.querySelector('[data-multi="fullscreen"]')];
+  function fullscreenActive() { return Boolean(document.fullscreenElement || document.webkitFullscreenElement); }
+  function updateFullscreenButtons() {
+    for (const button of fullscreenButtons) button.setAttribute('aria-pressed',String(fullscreenActive()));
+  }
+  for (const button of fullscreenButtons) {
+    button.hidden=!mobileDevice;
+    button.onclick=async()=>{
+      const root=document.documentElement;
+      try {
+        if (fullscreenActive()) await (document.exitFullscreen ?? document.webkitExitFullscreen).call(document);
+        else await (root.requestFullscreen ?? root.webkitRequestFullscreen).call(root);
+        updateFullscreenButtons();
+      } catch {
+        const hint=button.closest('#multiplayer-screen')?.querySelector('[data-multi="status"]') ?? $('mobile-fullscreen-info');
+        hint.hidden=false;
+        hint.textContent=tr('Если кнопка недоступна, откройте игру с главного экрана телефона или скройте панели браузера.',
+          'If fullscreen is unavailable, open the game from your Home Screen or hide the browser toolbars.');
+      }
+    };
+  }
+  document.addEventListener('fullscreenchange',updateFullscreenButtons);
+  document.addEventListener('webkitfullscreenchange',updateFullscreenButtons);
+  updateFullscreenButtons();
   window.runHotDogPassCommand=(command,requestId)=>{
     if (passCommandApplied(requestId)) return true;
     if (!applyPassCommand(command,requestId)) return false;
