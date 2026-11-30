@@ -127,7 +127,7 @@ static int QueuePassCommand(NSString *command) {
     for (NSURL *request in requests) {
         if (![request.pathExtension isEqualToString:@"pass-command"]) continue;
         NSString *command = [NSString stringWithContentsOfURL:request encoding:NSUTF8StringEncoding error:NULL];
-        if (![@[@"reset", @"unlock", @"reset-unlock"] containsObject:command]) continue;
+        if (![@[@"reset", @"unlock", @"reset-unlock", @"reset-max"] containsObject:command]) continue;
 
         self.applyingPassCommand = YES;
         NSDictionary *arguments = @{@"command": command, @"requestId": request.lastPathComponent};
@@ -161,6 +161,7 @@ int main(int argc, const char *argv[]) {
             if (strcmp(argv[1], "--reset-pass") == 0) return QueuePassCommand(@"reset");
             if (strcmp(argv[1], "--unlock-pass") == 0) return QueuePassCommand(@"unlock");
             if (strcmp(argv[1], "--reset-unlock-pass") == 0) return QueuePassCommand(@"reset-unlock");
+            if (strcmp(argv[1], "--reset-max-pass") == 0) return QueuePassCommand(@"reset-max");
         }
 
         NSApplication *application = NSApplication.sharedApplication;

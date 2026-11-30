@@ -44,6 +44,10 @@
 		<data>
 		xe7d0GXfFhD58ib60e94OnD49QA=
 		</data>
+		<key>Resources/assets/pass/neon.webp</key>
+		<data>
+		5syLyPrRF/JzM6jlrX1WFsd6+l0=
+		</data>
 		<key>Resources/assets/pass/observatory.webp</key>
 		<data>
 		7Ih3x4O9iCKdY/fXFagOBE4nbZk=
@@ -78,7 +82,7 @@
 		</data>
 		<key>Resources/assets/world-previews.js</key>
 		<data>
-		K1M0eJl9ZuOfPM4k7MRvghzXhr8=
+		WIUZRPPgTePUy3AcThciTcsxfrE=
 		</data>
 		<key>Resources/ru.lproj/InfoPlist.strings</key>
 		<dict>
@@ -91,7 +95,7 @@
 		</dict>
 		<key>Resources/run-hot-dog.html</key>
 		<data>
-		mrRynz27gL3w0TauCvVK4d+t8Pw=
+		Cb+X/N1HyliI5UuHbu48fffRi30=
 		</data>
 	</dict>
 	<key>files2</key>
@@ -166,6 +170,13 @@
 			9cB5AI29dqG5AnEEply2o3S66AHppLLWPue1ZAYwQME=
 			</data>
 		</dict>
+		<key>Resources/assets/pass/neon.webp</key>
+		<dict>
+			<key>hash2</key>
+			<data>
+			yvMneyrHNuj86pE9lbi8vGwU9IKxPi/wBHzpcPNQeRc=
+			</data>
+		</dict>
 		<key>Resources/assets/pass/observatory.webp</key>
 		<dict>
 			<key>hash2</key>
@@ -226,7 +237,7 @@
 		<dict>
 			<key>hash2</key>
 			<data>
-			4lwLowLpms51uCcJ8wv4LOgVdBDZs/mi6eTstVE5iHQ=
+			bnPfp/VX2dr01NliZM8KHvn/mNCOLuL2nhusqOosmgk=
 			</data>
 		</dict>
 		<key>Resources/ru.lproj/InfoPlist.strings</key>
@@ -242,7 +253,7 @@
 		<dict>
 			<key>hash2</key>
 			<data>
-			1l6YBNFGW/uYrQ7URhJzd9kuox6NAxygEmNjFxXVfY4=
+			JhEKZXfL4RT7J/TAdn4S49tlZLxooh5Wd1X3dBIeobs=
 			</data>
 		</dict>
 	</dict>
