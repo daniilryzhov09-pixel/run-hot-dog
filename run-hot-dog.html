@@ -25,11 +25,12 @@
   * { box-sizing:border-box; }
   html,body { margin:0; width:100%; height:100%; overflow:hidden; }
   body { color:var(--ink); font:500 15px/1.35 system-ui,-apple-system,sans-serif; background:#83ab9d; overscroll-behavior:none; }
-  body.mobile { position:relative; height:100dvh; }
+  body.mobile { position:relative; height:100dvh; touch-action:manipulation; user-select:none; -webkit-user-select:none; }
+  body.mobile :is(input,textarea,[contenteditable="true"]) { user-select:text; -webkit-user-select:text; }
   button { color:inherit; font:inherit; cursor:pointer; -webkit-tap-highlight-color:transparent; }
   button:focus-visible,input:focus-visible,select:focus-visible,[tabindex]:focus-visible { outline:2px solid var(--ui-emphasis); outline-offset:3px; }
   [hidden] { display:none !important; }
-  #world { position:absolute; width:100%; height:100%; display:block; }
+  #world { position:absolute; width:100%; height:100%; display:block; touch-action:none; }
   #world-sky { position:absolute; inset:0; pointer-events:none; }
   .course-sky { --sky:radial-gradient(ellipse at 78% 12%,#fff3c9 0,transparent 39%),linear-gradient(#95dce9,#c8f0ef 51%,#eff9e4); }
   .course-sky[data-course="clockwork"] { --sky:radial-gradient(ellipse at 82% 20%,#ffe4b8 0,transparent 36%),linear-gradient(#73a4b9,#afd2d2 56%,#ebd7ba); }
@@ -66,7 +67,7 @@
   #world-sky::before, body.mobile #world-sky.duo::after { content:""; position:absolute; inset:0; background:var(--sky); }
   body.mobile #world-sky.duo::before { top:50%; }
   body.mobile #world-sky.duo::after { bottom:50%; transform:rotate(180deg); }
-  #hud { position:absolute; z-index:3; inset:0; isolation:isolate; display:grid; grid-template-columns:minmax(0,1fr); pointer-events:none; }
+  #hud { position:absolute; z-index:3; inset:0; isolation:isolate; display:grid; grid-template-columns:minmax(0,1fr); pointer-events:none; touch-action:none; user-select:none; -webkit-user-select:none; -webkit-touch-callout:none; }
   #hud.duo { grid-template-columns:repeat(2,minmax(0,1fr)); }
   #hud.duo::after { content:""; position:absolute; z-index:2; top:0; bottom:0; left:50%; width:3px; translate:-50% 0; background:#18231f; }
   .chrome { --player-color:var(--sun); position:relative; overflow:hidden; padding:clamp(12px,2.25vw,28px); }
@@ -127,12 +128,14 @@
   .cta:active,.skin-done:active { transform:translateY(2px); box-shadow:0 1px 0 var(--button-base); }
   .cta.duo-start,.cta.secondary { color:var(--ink); background:var(--ui-raised); border-color:var(--line); box-shadow:0 3px 0 var(--ui-well); }
   .cta.duo-start:hover,.cta.secondary:hover { background:var(--ui-hover); border-color:var(--sun); }
-  .intro .actions { width:min(100%,420px); display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:12px 8px; }
-  .intro .cta { display:flex; justify-content:space-between; align-items:center; gap:8px; grid-column:span 2; text-align:left; overflow-wrap:anywhere; }
+  .intro .actions { width:min(100%,360px); display:flex; flex-direction:column; align-items:stretch; gap:9px; }
+  .intro .cta { display:flex; justify-content:space-between; align-items:center; gap:8px; text-align:left; overflow-wrap:anywhere; }
   .intro .cta::after { content:""; flex:none; width:8px; height:8px; border-top:2px solid currentColor; border-right:2px solid currentColor; transform:rotate(45deg); opacity:.78; }
   .menu-audio,.skin-choice { min-height:38px; padding:7px 10px; color:var(--ink); background:var(--ui-raised); font-size:13px; }
   .menu-audio:hover,.skin-choice:hover { background:var(--ui-hover); border-color:var(--ui-emphasis); }
-  .intro .menu-audio { min-width:0; min-height:41px; padding-inline:4px; overflow-wrap:anywhere; white-space:normal; }
+  .intro .menu-audio { min-width:0; min-height:41px; padding-inline:12px; overflow-wrap:anywhere; white-space:normal; text-align:left; }
+  #pass-open { color:#fff9e6; border-color:#d6a8f4; background:linear-gradient(112deg,#f35fa9,#ffac55,#ffe066,#64d39a,#5bc6ef,#a27bff,#f35fa9); background-size:240% 240%; box-shadow:0 3px 0 #744b94; animation:pass-rainbow 5.5s linear infinite; }
+  @keyframes pass-rainbow { to { background-position:240% 120%; } }
   .menu-audio[aria-pressed="true"],.skin-choice[aria-pressed="true"] { border-color:var(--ui-emphasis); background:var(--ui-selection); }
   .intro .controls {
     display:flex; flex-wrap:wrap; align-items:center; gap:8px 12px; margin-top:auto; padding-top:16px;
@@ -813,13 +816,12 @@
     <p data-i18n="Race above the clouds and battle on crumbling tiles.">Гонки над облаками и битва на ломающихся плитках.</p>
     <div class="actions">
       <button class="cta" id="start" type="button" data-i18n="One Player">Один игрок</button>
-      <button class="cta duo-start" id="start-duo" type="button" data-i18n="Two Players">Два игрока</button>
       <button class="cta" id="multi-open" type="button" data-i18n="Multiplayer">Мультиплеер</button>
+      <button class="cta duo-start" id="start-duo" type="button" data-i18n="Two Players">Два игрока</button>
       <button class="menu-audio pass-entry" id="pass-open" type="button"><span data-i18n="Pass">Пропуск</span><span class="pass-badge" aria-hidden="true" hidden></span></button>
-      <button class="menu-audio" id="skin-open" type="button" aria-controls="skin-screen" data-i18n="Skins">Скины</button>
-      <button class="menu-audio" id="settings-open" type="button" aria-controls="settings" data-i18n="Settings">Настройки</button>
-      <button class="menu-audio" id="intro-sound" type="button" aria-pressed="false" title="Включить музыку (M)" data-i18n="♫ Music">♫ Музыка</button>
       <button class="menu-audio" id="mobile-fullscreen" type="button" data-i18n="Fullscreen">Полный экран</button>
+      <div class="intro-utility"><button class="menu-audio" id="skin-open" type="button" aria-controls="skin-screen" data-i18n="Skins">Скины</button>
+      <button class="menu-audio" id="settings-open" type="button" aria-controls="settings" data-i18n="Settings">Настройки</button></div>
     </div>
     <p id="mobile-fullscreen-info" role="status" hidden></p>
     <div class="controls"><span><kbd id="intro-move-1">WASD</kbd> + <kbd id="intro-jump-1">Пробел</kbd></span><span><kbd id="intro-move-2">↑↓←→</kbd> + <kbd id="intro-jump-2">0</kbd> <span data-i18n="for Player 2">для второго игрока</span></span></div>
@@ -831,6 +833,7 @@
   <span id="multi-room-state" data-multi="roomState" role="status"></span>
 </div>
 <div id="multiplayer-screen" data-multi="screen" hidden>
+  <aside class="multi-skin-preview"><div id="multi-skin-stage"></div><button class="menu-audio" data-multi="skin" type="button" data-i18n="Edit Skin">Изменить скин</button></aside>
   <section class="multi-panel" aria-labelledby="multi-title">
     <header class="pass-header">
       <button class="menu-audio" type="button" data-multi="back" data-i18n="Back">Назад</button>
@@ -839,7 +842,6 @@
     <form data-multi="form" novalidate>
       <div class="multi-player">
         <label><span data-i18n="Player Name">Имя игрока</span><input data-multi="name" maxlength="24" autocomplete="nickname"></label>
-        <button class="menu-audio" type="button" data-multi="skin" data-i18n="Skins">Скины</button>
       </div>
       <label><span data-i18n="Connection">Подключение</span><select data-multi="mode"><option value="lan">LAN</option><option value="online">ONLINE</option></select></label>
       <label data-multi="lanField"><span data-i18n="LAN server address (optional)">Адрес LAN-сервера (необязательно)</span><input data-multi="lan" placeholder="192.168.1.34:3000" autocapitalize="off" spellcheck="false"></label>
@@ -1105,10 +1107,11 @@
   const gl = canvas.getContext('webgl', { alpha:true, antialias:true, premultipliedAlpha:false, stencil:true });
   if (!gl) {
     $('intro').querySelector('p').textContent=tr('Для игры нужен браузер с включённым WebGL.','This game requires a browser with WebGL enabled.');
-    $('start').hidden = $('start-duo').hidden = $('intro-sound').hidden = $('skin-open').hidden = $('settings-open').hidden = true;
+    $('start').hidden = $('start-duo').hidden = $('skin-open').hidden = $('settings-open').hidden = true;
     return;
   }
   const hasStencil=Boolean(gl.getContextAttributes()?.stencil);
+  const instancing=gl.getExtension('ANGLE_instanced_arrays');
 
   const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
   const mix = (a, b, t) => a + (b - a) * t;
@@ -1144,6 +1147,7 @@
   const program = gl.createProgram();
   gl.attachShader(program, shader(gl.VERTEX_SHADER, `
     attribute vec3 position, normal;
+    attribute vec2 arenaOffset;
     uniform mat4 vp, model, bodyFrame, dynamicLightVP;
     uniform bool dynamicShadowEnabled;
     uniform vec2 waistBend;
@@ -1195,6 +1199,7 @@
         w = bodyFrame * w;
         worldNormal = mat3(bodyFrame) * worldNormal;
       }
+      w.xz += arenaOffset;
       p = w.xyz;
       lightPoint = dynamicShadowEnabled ? (dynamicLightVP * w).xyz * 0.5 + 0.5 : vec3(0.0);
       n = normalize(worldNormal);
@@ -1500,6 +1505,7 @@
   gl.uniform3f(uniform.fogTint,.76,.91,.92);
   const position = gl.getAttribLocation(program,'position');
   const normal = gl.getAttribLocation(program,'normal');
+  const arenaOffset=gl.getAttribLocation(program,'arenaOffset');
   gl.enableVertexAttribArray(position);
   gl.enableVertexAttribArray(normal);
 
@@ -2334,13 +2340,6 @@
     [[-.156,-.039],[-.158,-.083],[-.194,-.124]],
     [[.073,.147],[.126,.115],[.163,.065],[.176,0],[.163,-.065],[.126,-.115],[.073,-.147]]
   ],.036,.78,faceCenter,[[-.161,.069,.029],[-.159,-.048,.026]]);
-  const faceStarEye=x=>[
-    [x,.123],[x+.024,.036],[x+.102,.013],[x+.024,-.011],[x,-.099],
-    [x-.025,-.011],[x-.102,.013],[x-.025,.036],[x,.123]
-  ];
-  const faceTextStarlight=geometryFaceLines([
-    faceStarEye(-.195),[[-.060,-.104],[.060,-.104]],faceStarEye(.195)
-  ],.033,.62,faceCenter);
   const faceSwirl=x=>Array.from({length:29},(_,i)=>{
     const t=i/28,angle=t*TAU*1.39,radius=.101*mix(.22,1,t);
     return [x+radius*Math.cos(angle),.026+radius*Math.sin(angle)];
@@ -2519,7 +2518,7 @@
   let dynamicShadowPass=null;
   let graphicsTier=1;
   let sceneOpacity=1;
-  function draw(shape,x,y,z,sx,sy,sz,color,yaw=0,alpha=1,roll=0,finish=material.plain,pitch=0,bend=null,bodyFrame=null,waist=null,effect=0,inkEdge=false) {
+  function draw(shape,x,y,z,sx,sy,sz,color,yaw=0,alpha=1,roll=0,finish=material.plain,pitch=0,bend=null,bodyFrame=null,waist=null,effect=0,inkEdge=false,instances=0) {
     if (dynamicShadowPass && effect===finishEffect.cloud) return;
     if (activeMesh !== shape) {
       activeMesh = shape;
@@ -2570,7 +2569,8 @@
         gl.uniform3fv(uniform.sausagePivot,bend.pivot);
       }
     }
-    gl.drawArrays(gl.TRIANGLES,0,shape.count);
+    if (instances) instancing.drawArraysInstancedANGLE(gl.TRIANGLES,0,shape.count,instances);
+    else gl.drawArrays(gl.TRIANGLES,0,shape.count);
     if (inkEdge) {
       gl.cullFace(gl.FRONT);
       gl.uniform2f(uniform.outlineSize,outlineX*.69,outlineY*.69);
@@ -2749,7 +2749,7 @@
     const lanes=['mint','plum'];
     const between=(min,max)=>mix(min,max,next());
     const direction=next()<.5 ? -1 : 1;
-    const rhythm=between(0,TAU),opening=4+Math.floor(next()*3);
+    const rhythm=between(0,TAU),opening=3+Math.floor(next()*2);
     const path=[{x:0,y:0,z:0,heading:0}];
     function advance(distance,turn,rise) {
       const prev=path.at(-1),heading=prev.heading+turn;
@@ -2765,7 +2765,7 @@
     // Grow the climb along a seeded arc and tighten its radius on the upper lap.
     // The outer edge of the lower lap stays exposed as a landing below the upper one.
     const entry=path.at(-1),radius=between(...profile.curvature);
-    const turnCount=between(1.10,1.24),endAngle=TAU*turnCount,inset=between(1.85,3.15);
+    const turnCount=between(.49,.57),endAngle=TAU*turnCount,inset=between(1.85,3.15);
     const c=Math.cos(entry.heading),s=Math.sin(entry.heading);
     const uneven=between(.30,.68);
     function arc(angle) {
@@ -2782,25 +2782,17 @@
     }
     const upper=path.length-1;
     const tailTurn=next()<.5 ? -1 : 1;
-    for (let i=0,count=5+Math.floor(next()*4);i<count;i++) {
+    for (let i=0,count=2+Math.floor(next()*2);i<count;i++) {
       advance(between(7.02,7.60),tailTurn*between(.025,.20),between(.64,1.01));
     }
 
     const chuteRows=new Map();
-    function addDescent(curved) {
-      advance(7.72,0,.81);
-      const start=path.length-1,side=next()<.5 ? 0 : 1;
-      const bend=curved ? (side ? 1 : -1)*between(4.30,5.55) : 0;
-      for (let i=0;i<3;i++) advance(between(7.56,8.16),0,-between(2.08,2.41));
-      const chute={start,end:path.length-1,lane:lanes[side],bend};
-      for (let i=start;i<=chute.end;i++) chuteRows.set(i,chute);
-    }
-    addDescent(profile.slide || next()<.73);
-    if (profile.slide || next()<.36) {
-      const turn=tailTurn*between(.09,.20);
-      for (let i=0;i<3;i++) advance(between(7.36,8.03),turn,between(.78,1.06));
-      addDescent(next()<.65);
-    }
+    advance(7.72,0,.81);
+    const start=path.length-1,side=next()<.5 ? 0 : 1;
+    const bend=(profile.slide || next()<.73) ? (side ? 1 : -1)*between(4.30,5.55) : 0;
+    for (let i=0;i<3;i++) advance(between(7.56,8.16),0,-between(2.08,2.41));
+    const chute={start,end:path.length-1,lane:lanes[side],bend};
+    for (let i=start;i<=chute.end;i++) chuteRows.set(i,chute);
     advance(7.7,0,.86);
 
     const trapBags=lanes.map(()=>[]);
@@ -3106,8 +3098,8 @@
   function slideSurface(p,t,lane) {
     return mix(p.y,p.slideTo.y,slideDrop(t))+slideLip(lane,t);
   }
-  const arenaColors=['#ffcf62','#83e2ac','#6bcfee','#bb9aee','#ff9aaf'];
-  const arenaRadii=[10,10.8,11.6,12.4,13.2];
+  const arenaColors=['#ffcf62','#6bcfee','#ff9aaf'];
+  const arenaRadii=[10,11.6,13.2];
   const arenaStep=2.6,arenaTileWidth=arenaStep-.075,arenaFloorHeight=5.4;
   const arenaFadeSeconds=.68, fadingArenaTiles=new Set();
   const arenaGridRadius=Math.floor(arenaRadii.at(-1));
@@ -3131,7 +3123,7 @@
   const tilesMode={name:'Падающие плитки',nameEn:'Falling Tiles',
     mechanics:['Удержись на исчезающих плитках','Stay on the disappearing tiles']};
   const arena=buildTilesMap('tiles','Классическая арена','Classic Arena',
-    ['Пять этажей цветных плиток над облаками','Five floors of colorful tiles above the clouds']);
+    ['Три этажа цветных плиток над облаками','Three floors of colorful tiles above the clouds']);
   const neonArena=buildTilesMap('neon','Неон','Neon',
     ['Графитовые плитки высоко над ночным городом','Graphite tiles above a neon city at night']);
   const tilesMaps=new Map([[arena.style,arena],[neonArena.style,neonArena]]);
@@ -4399,7 +4391,6 @@
     xd:{name:'XD',glyphs:faceTextXD},
     zeros:{name:'0_0',glyphs:faceTextZeros},
     winky:{name:';)',glyphs:faceTextWinky},
-    starlight:{name:'✦_✦',glyphs:faceTextStarlight},
     dizzy:{name:'@_@',glyphs:faceTextDizzy},
     happy:{name:'^ᴗ^',glyphs:faceTextHappy},
     gasp:{name:':O',glyphs:faceTextGasp}
@@ -4425,10 +4416,10 @@
   const passStorage='pryg-skok-pass-v1';
   // Existing claims keep their original keys when a reward moves on the timeline.
   const originalHatXP={baseball:430,winterBeanie:705,arcade:1135,roundGlasses:1225,bathyscaphe:1590,woolBeret:1690,donutReactor:2090,canvasBucket:2220,duck:2910,lighthouse:3020,dragonHelm:3750,gildedCaravel:5020,crown:5300,cone:'hat:cone',waffle:'hat:waffle',greenhouse:'hat:greenhouse'};
-  const originalFaceXP={flat:0,winky:360,grin:580,starlight:845,uwu:1170,angry:1950,dizzy:1990,happy:2355,pinched:3060,gasp:3500,xd:4100,zeros:4340};
+  const originalFaceXP={flat:0,winky:360,grin:580,uwu:1170,angry:1950,dizzy:1990,happy:2355,pinched:3060,gasp:3500,xd:4100,zeros:4340};
   const passRewards=[
     [0,'face','flat'],[60,'dogs',15],[110,'face','winky'],[150,'mode','tiles'],[210,'face','grin'],
-    [240,'dogs',25],[275,'face','starlight'],[320,'mode','spinner'],[360,'face','uwu'],[480,'face','angry'],
+    [240,'dogs',25],[320,'mode','spinner'],[360,'face','uwu'],[480,'face','angry'],
     [540,'dogs',15],[620,'face','dizzy'],[660,'map','clockwork'],[745,'face','happy'],[780,'dogs',15],
     [824,'face','pinched'],[900,'dogs',25],[950,'face','gasp'],[980,'dogs',15],[1030,'map','books'],
     [1065,'face','xd'],[1100,'dogs',15],[1135,'hat','cone'],[1200,'face','zeros'],[1300,'dogs',25],
@@ -4525,7 +4516,7 @@
   function passAwardXP(rank,classicRace=false) {
     const base=passXPByPlace[rank-1] ??
       (classicRace && rank>passXPByPlace.length ? classicParticipationXP[rank-passXPByPlace.length-1] ?? 2 : 0);
-    const xp=base ? Math.max(1,Math.round(base*difficultyXPMultiplier(raceDifficulty()))) : 0;
+    const xp=base ? 3*Math.max(1,Math.round(base*difficultyXPMultiplier(raceDifficulty()))) : 0;
     const before=passProfile.xp;
     const after=Math.min(passMaxXP,before+xp);
     passProfile.xp=after;
@@ -4608,7 +4599,7 @@
   let humans=[player],split=false;
   for (const a of [player,second]) a.camera={eye:[26,31,45],aim:[3,12,-18],yaw:0,drop:0,vp:new Float32Array(16)};
   let mode='intro', raceTime=0, countdown=0, countdownEnds=0, wallTime=0, spawnCount=0;
-  let multiplayer, pendingNetworkDeck, networkLife=0, networkStarted=0;
+  let multiplayer, pendingNetworkDeck, networkLife=0, scoredNetworkRound;
   const networkBotCount=6;
   const networkRunners=new Map(), networkBots=[], networkArenaTiles=new Set();
   let savedSpinnerPalette;
@@ -4816,6 +4807,7 @@
     skinPreviewHatShift=skinPreviewFocus==='headwear' ? 1 : 0;
     $('intro').hidden=true;
     $('skin-screen').hidden=false;
+    if (skinReturn) $('multiplayer-screen').hidden=true;
     updatePassWallet();
     updateSkinEditor();
     clearSkinName();
@@ -4827,7 +4819,7 @@
     saveSkins();
     skinOpen=false;
     $('skin-screen').hidden=true;
-    $('intro').hidden=false;
+    $('intro').hidden=Boolean(skinReturn);
     updatePassWallet();
     const onClose=skinReturn;
     skinReturn=null;
@@ -5668,7 +5660,7 @@
   function bindInterfaceSounds() {
     document.addEventListener('click',event=>{
       const target=event.target.closest?.('button:not(:disabled),summary,#skin-wheel[aria-disabled="false"]');
-      if (!target || target.matches('#intro-sound,#skin-purchase-confirm,[data-ui="mute"],.jump,.pass-item .pass-item-card') ||
+    if (!target || target.matches('#skin-purchase-confirm,[data-ui="mute"],.jump,.pass-item .pass-item-card') ||
           target.closest('#pass-reward')) return;
       playInterfaceClick();
     });
@@ -5687,11 +5679,7 @@
     music.setTrack(muted || mode==='finished' ? null : track);
   }
   function updateSoundControls() {
-    const enabled=!!music && !muted;
-    $('intro-sound').setAttribute('aria-pressed',String(enabled));
     const shortcut=keyLabel(settings.bindings.sound);
-    const musicAction=enabled ? tr('Выключить музыку','Turn off music') : tr('Включить музыку','Turn on music');
-    $('intro-sound').title=`${musicAction} (${shortcut})`;
     for (const a of [player,second]) {
       a.ui.mute.textContent=muted ? '×♪' : '♫';
       a.ui.mute.setAttribute('aria-label',muted ? tr('Включить звук','Unmute') : tr('Выключить звук','Mute'));
@@ -5740,7 +5728,7 @@
     const ground=tile ?? rows[0][0], y=ground.y;
     const yaw=tile ? Math.atan2(-x,z) : 0;
     Object.assign(a,{x,z,y,vx:0,vy:0,vz:0,ground,from:ground,target:null,
-      stage:0,rank:0,finishTime:0,respawnAt:0,launchY:y,ghost:0,knock:0,buffer:0,impact:0,step:0,face:tile ? Math.atan2(-x,-z) : 0,squash:0,
+      stage:0,rank:0,eliminated:false,networkDone:false,finishTime:0,respawnAt:0,launchY:y,ghost:0,knock:0,buffer:0,impact:0,step:0,face:tile ? Math.atan2(-x,-z) : 0,squash:0,
       arenaYaw:yaw,arenaTarget:null,arenaJumpCheck:0,arenaAttackAt:0,arenaAttackUntil:0,arenaRival:null,
       ragdoll:null,slide:null,movingContacts:new Set(), sausage:{x:0,z:0,dx:0,dz:0,vx:0,vz:0,onGround:true},
       zipper:{sway:0,lift:0,swaySpeed:0,liftSpeed:0},
@@ -5962,7 +5950,7 @@
   }
   function playAgain(retry=false) {
     if (multiplayer?.active) {
-      if (multiplayer.connected) respawnPlayer(player);
+      if (multiplayer.canRematch) multiplayer.rematch();
       return;
     }
     const entry=isTiles(level) ? selectedTilesMap ?? level : isSurvival(level) ? level : classic;
@@ -6007,8 +5995,7 @@
     const edge=isTiles(level) ? [...level.floors[0].tiles.values()].filter(p=>length(p.i,p.j)>=radius-1.15) : [];
     for (const [index,a] of actors.entries()) spawnSurvivalRunner(a,index/actors.length*TAU,edge);
   }
-  function spawnSurvivalRunner(a,angle,edge) {
-    const radius=arenaRadii[0];
+  function spawnSurvivalRunner(a,angle,edge,radius=arenaRadii[0]) {
     if (level===spinnerArena) {
       const x=Math.sin(angle)*(spinnerRadius-4),z=Math.cos(angle)*(spinnerRadius-4);
       spawn(a,true,{x,z,y:spinnerDeck.y});
@@ -6071,28 +6058,34 @@
     clearMenuTransition();
     pickerPage=null;
     activeDifficulty={...defaultDifficulty};
+    resultProgress=undefined;
+    revealingResultXP=false;
     const tiles=tilesMaps.get(world);
     const map=world==='spinner' ? spinnerArena : tiles ? buildTilesMap(tiles.style,tiles.name,tiles.nameEn,tiles.mechanics)
       : generateCourse(seed,undefined,world);
     selectLevel(map);
-    if (map===spinnerArena) {
+    if (map===spinnerArena && !savedSpinnerPalette) {
       savedSpinnerPalette=spinnerColors;
       spinnerColors=spinnerPalette(167);
     }
     course.forEach((deck,index)=>{ deck.networkIndex=index; });
     fadingArenaTiles.clear();
     networkArenaTiles.clear();
+    for (const id of networkRunners.keys()) removeNetworkRunner(id);
+    resetNetworkBots();
     configureRace(false);
     actors.splice(0,actors.length,player);
     finishers.length=particles.length=0;
     pendingNetworkDeck=undefined;
     networkLife=0;
-    networkStarted=time;
     rebaseCourseClock(time);
     player.networkSlot=slot;
     spawnNetworkActor(player,true);
     resetCamera(player);
     player.ui.place.previousElementSibling.textContent=tr('Игроки','Players');
+    $('again').textContent=tr('Ещё раунд','Another Round');
+    $('again').hidden=true;
+    $('result-menu').textContent=tr('Комната','Room');
     player.ui.toast.hidden=player.ui.count.hidden=true;
     $('intro').hidden=$('level-screen').hidden=$('result').hidden=true;
     $('hud').hidden=false;
@@ -6129,6 +6122,7 @@
 
   function resetNetworkBots() {
     for (const a of networkBots) a.marker.remove();
+    for (const id of networkRunners.keys()) if (id.startsWith('bot-')) removeNetworkRunner(id);
     networkBots.length=0;
     actors.splice(0,actors.length,player);
   }
@@ -6137,12 +6131,10 @@
     if (isSurvival(level)) {
       let edge=[];
       if (isTiles(level)) {
-        const tiles=[...level.floors[0].tiles.values()];
-        edge=tiles.filter(p=>p.alpha===1 && !p.returnAt);
-        if (!edge.length) edge=tiles;
+        edge=[...level.floors[0].tiles.values()];
       }
       const slots=classicStartColumns+(multiplayer.lobby ? 0 : networkBotCount);
-      spawnSurvivalRunner(a,a.networkSlot/slots*TAU,edge);
+      spawnSurvivalRunner(a,a.networkSlot/slots*TAU,edge,4.5);
       a.ready+=raceTime;
     } else {
       spawn(a,initial,null,a.networkSlot);
@@ -6179,6 +6171,12 @@
     for (const id of networkRunners.keys()) removeNetworkRunner(id);
     resetNetworkBots();
     pendingNetworkDeck=undefined;
+    scoredNetworkRound=undefined;
+    resultProgress=undefined;
+    revealingResultXP=false;
+    $('result').hidden=true;
+    $('again').hidden=false;
+    $('result-menu').textContent=tr('Режимы','Game Modes');
     player.ui.tag1.hidden=player.ui.tag2.hidden=true;
     $('hud').hidden=true;
     if (savedSpinnerPalette) {
@@ -6208,7 +6206,7 @@
       const {x,y,z}=a.ragdoll.joints[key];
       return [rounded(x-a.x),rounded(y-a.y),rounded(z-a.z)];
     }) : null;
-    return [a.x,a.y,a.z,a.vx,a.vy,a.vz,angleTo(0,a.face),a.step%TAU,a.squash,
+    return [a.x,a.y,a.z,a.vx,a.vy,a.vz,angleTo(0,a.face),(a.step%TAU+TAU)%TAU,a.squash,
       a.sausage.x,a.sausage.z,a.zipper.sway,a.zipper.lift].map(rounded).concat([flags,life,body]);
   }
 
@@ -6224,7 +6222,7 @@
   }
 
   function networkBotUpdates() {
-    return networkBots.map(a=>{
+    return networkBots.filter(a=>!a.rank).map(a=>{
       const update=[a.networkBot,networkPose(a,a.networkLife)];
       if (a.pendingDeck!==undefined) update.push(a.pendingDeck);
       return update;
@@ -6235,12 +6233,12 @@
     for (const a of networkBots) a.pendingDeck=undefined;
   }
 
-  function syncNetworkRace({time,players,platforms,bots:botPoses=[],botSlots}) {
+  function syncNetworkRace({time,startAt,players,platforms,bots:botPoses=[],botSlots,standings}) {
     if (multiplayer.hostsBots) syncNetworkBots(botSlots ?? Array.from({length:networkBotCount},(_,i)=>i));
     else if (networkBots.length) resetNetworkBots();
 
     const active=new Set();
-    function sample(id,slot,name,skin,pose,bot=false) {
+    function sample(id,slot,name,skin,pose,poseTime,bot=false) {
       active.add(id);
       let a=networkRunners.get(id);
       if (!a) {
@@ -6252,15 +6250,18 @@
           marker:networkMarker(name,bot),samples:[]};
         networkRunners.set(id,a);
       }
-      if (a.samples.length && a.samples.at(-1).pose[14]!==pose[14]) a.samples.length=0;
-      a.samples.push({time,pose});
+      const previous=a.samples.at(-1);
+      const stamp=Number.isFinite(poseTime) ? poseTime-startAt : time;
+      if (previous?.time>=stamp) return;
+      if (previous && previous.pose[14]!==pose[14]) a.samples.length=0;
+      a.samples.push({time:stamp,pose});
       if (a.samples.length>12) a.samples.shift();
     }
-    for (const {id,slot,name,skin,pose} of players) {
-      if (id!==multiplayer.id && pose) sample(id,slot,name,skin,pose);
+    for (const {id,slot,name,skin,pose,poseTime} of players) {
+      if (id!==multiplayer.id && pose) sample(id,slot,name,skin,pose,poseTime);
     }
-    if (!multiplayer.hostsBots) for (const [slot,pose] of botPoses) {
-      sample(`bot-${slot}`,slot,networkBotName(slot),{...bots[slot],style:'none'},pose,true);
+    if (!multiplayer.hostsBots) for (const [slot,pose,poseTime] of botPoses) {
+      sample(`bot-${slot}`,slot,networkBotName(slot),{...bots[slot],style:'none'},pose,poseTime,true);
     }
     for (const id of networkRunners.keys()) if (!active.has(id)) removeNetworkRunner(id);
     for (const [index,breakAt,returnAt] of platforms) {
@@ -6273,6 +6274,40 @@
         networkArenaTiles.add(deck);
       }
     }
+    if (standings) updateNetworkResult(standings,players);
+  }
+
+  function updateNetworkResult({number,total,winner,done,results},players) {
+    const survival=isSurvival(level);
+    for (const entry of results) {
+      const id=entry.id;
+      const a=id===multiplayer.id ? player : entry.bot && multiplayer.hostsBots
+        ? networkBots.find(bot=>bot.networkBot===entry.slot) : networkRunners.get(id);
+      if (a) {
+        if (a===player && survival && !done && !a.rank) toast(a,tr('Вы выбыли','You were eliminated'),Infinity);
+        a.rank=entry.rank ?? total;
+        a.finishTime=entry.time;
+        if (survival) a.eliminated=id!==winner;
+      }
+    }
+    $('again').hidden=!multiplayer.canRematch;
+    const own=results.find(entry=>entry.id===multiplayer.id);
+    if (done) {
+      mode='finished';
+      clearControls();
+    }
+    if (!own || (survival && !done) || scoredNetworkRound===number) return;
+    scoredNetworkRound=number;
+    const winningEntry=results.find(entry=>entry.id===winner);
+    const winnerName=winningEntry?.bot ? networkBotName(winningEntry.slot)
+      : winningEntry?.name ?? players.find(entry=>entry.id===winner)?.name;
+    $('result').querySelector('.finish-panel').classList.remove('duel');
+    $('result-title').textContent=winner===multiplayer.id ? tr('Победа!','You win!') : winnerName
+      ? tr(`Победитель — ${winnerName}`,`Winner — ${winnerName}`) : tr('Раунд окончен','Round Over');
+    $('summary').textContent=own.rank ? `${formatRank(own.rank)} ${tr('из','of')} ${total} · ${formatTime(own.time)}`
+      : tr('Забег не завершён','Race unfinished');
+    $('best').textContent='';
+    showRoundResult([[player,passAwardXP(own.status!=='dnf' && (winner || own.rank!==1) ? own.rank : 0,!survival)]]);
   }
 
   function advanceNetworkClock(dt) {
@@ -6293,7 +6328,7 @@
   function applyNetworkPush(dt) {
     const contact=multiplayer.push;
     if (!contact) return;
-    if (contact.life!==networkLife || player.respawnAt || player.ghost>0) {
+    if (contact.life!==networkLife || player.networkDone || player.rank || player.respawnAt || player.ghost>0) {
       multiplayer.confirmPush(contact.id);
       return;
     }
@@ -6323,7 +6358,7 @@
   }
 
   function interpolateNetworkRunners() {
-    const time=multiplayer.time-.105;
+    const time=multiplayer.renderTime();
     for (const a of networkRunners.values()) {
       const samples=a.samples;
       while (samples.length>1 && samples[1].time<=time) samples.shift();
@@ -6333,10 +6368,14 @@
       const value=i=>mix(start[i],end[i],t);
       const angle=i=>start[i]+angleTo(start[i],end[i])*t;
       const flags=t<.5 ? start[13] : end[13];
+      const prediction=next===first && !a.rank && !(flags&4) ? clamp(time-first.time,0,.115) : 0;
       Object.assign(a,{x:value(0),y:value(1),z:value(2),vx:value(3),vy:value(4),vz:value(5),
         face:angle(6),step:angle(7),squash:value(8),sausage:{x:value(9),z:value(10)},
         zipper:{sway:value(11),lift:value(12)},ground:Boolean(flags&1),jumped:Boolean(flags&2),respawnAt:flags&4,
-        ragdoll:null});
+        arenaYaw:Math.atan2(-value(0),value(2)),launchY:value(1),ragdoll:null});
+      a.x+=a.vx*prediction;
+      a.y+=a.vy*prediction;
+      a.z+=a.vz*prediction;
       const body=t<.5 ? start[15] : end[15];
       if (!body) continue;
       const joints={};
@@ -6476,7 +6515,7 @@
       saveSettings();
     };
     function updateDifficultyXP() {
-      const multiplier=difficultyXPMultiplier(settings.difficulty).toLocaleString(language);
+      const multiplier=(3*difficultyXPMultiplier(settings.difficulty)).toLocaleString(language);
       $('difficulty-xp').value=tr(`Опыт ×${multiplier}`,`XP ×${multiplier}`);
     }
     for (const key of Object.keys(defaultDifficulty)) {
@@ -6785,8 +6824,6 @@
   $('level-back').onclick=backFromPicker;
   bindSkinEditor();
   bindSettings();
-  $('intro-sound').onclick=toggleSound;
-  $('intro-sound').hidden=!window.AudioContext;
   $('again').onclick=playAgain;
   $('result-menu').onclick=showMenu;
   $('pass-open').onclick=()=>showPass();
@@ -7706,13 +7743,13 @@
   function raceSummary(runner) {
     return `${formatStanding(runner.rank)} · ${formatTime(runner.finishTime)}`;
   }
-  function showRoundResult() {
+  function showRoundResult(networkScores) {
     const panel=$('result');
     const experience=$('result-experience');
-    const scores=isSurvival(level) ? [[player,passAwardXP(player.rank)]] :
-      humans.map(runner=>[runner,raceExperience.get(runner)]);
+    const scores=networkScores ?? (isSurvival(level) ? [[player,passAwardXP(player.rank)]] :
+      humans.map(runner=>[runner,raceExperience.get(runner)]));
     const rewards=scores.flatMap(([,score])=>score.rewards);
-    resultProgress={before:Math.min(...scores.map(([,score])=>score.before)),after:passProfile.xp,rewards};
+    const progress=resultProgress={before:Math.min(...scores.map(([,score])=>score.before)),after:passProfile.xp,rewards};
     experience.replaceChildren();
     const counts=scores.map(([runner,{xp}])=>{
       const row=document.createElement('div');
@@ -7741,6 +7778,7 @@
     revealingResultXP=duration>0;
     for (const action of actions) action.disabled=revealingResultXP;
     function update(now) {
+      if (resultProgress!==progress) return;
       const t=duration ? clamp((now-started)/duration,0,1) : 1;
       const eased=1-(1-t)**2.4;
       for (const {count,xp} of counts) count.textContent=`+${Math.floor(xp*eased)}`;
@@ -7748,7 +7786,7 @@
       else {
         revealingResultXP=false;
         for (const action of actions) action.disabled=false;
-        $('again').focus();
+        ($('again').hidden ? $('result-menu') : $('again')).focus();
         showPassRewards(rewards);
       }
     }
@@ -7763,12 +7801,7 @@
     if (previewPhysics) { respawnPreviewBot(a); return; }
     if (a.rank) return;
     if (multiplayer?.active) {
-      if (!a.human) {
-        respawnNetworkBot(a);
-        return;
-      }
-      respawnPlayer(a);
-      toast(a,tr('Финиш! Можно пройти трассу ещё раз.','Finished! Run the course again.'));
+      stopNetworkRunner(a);
       return;
     }
     a.rank=finishers.length+1;
@@ -7803,6 +7836,11 @@
       $('best').textContent='';
     }
     showRoundResult();
+  }
+  function stopNetworkRunner(a) {
+    a.networkDone=true;
+    a.vx=a.vy=a.vz=0;
+    if (a.human) clearControls();
   }
   function advanceActor(a,dt) {
     if (a.respawnAt) {
@@ -8287,7 +8325,8 @@
     showRoundResult();
   }
 
-  const spinnerDelay=.85,spinnerBaseSpeed=.56,spinnerSpeedGain=2.25,spinnerRamp=27;
+  const spinnerDelay=.425,spinnerBaseSpeed=.56,spinnerSpeedGain=2.25,spinnerRamp=13.5;
+  const arenaRoundLimit=45;
   function spinnerAngle(t,rate=worldMotionRate()) {
     const elapsed=Math.max(0,t-spinnerDelay)*rate;
     return Math.PI*.52+spinnerBaseSpeed*elapsed+
@@ -8444,7 +8483,7 @@
   function simulateSurvival(dt) {
     const fallen=[];
     for (const a of actors) {
-      if (a.rank) continue;
+      if (a.rank || a.networkDone) continue;
       a.knock=Math.max(0,a.knock-dt);
       a.impact=Math.max(0,a.impact-dt);
       a.squash=Math.max(0,a.squash-dt*4.7);
@@ -8478,11 +8517,8 @@
       } else if (!reduced) updateCostumeMotion(a,dt);
     }
     if (multiplayer?.active) {
-      for (const {a} of fallen) {
-        if (a.human) respawnPlayer(a);
-        else respawnNetworkBot(a);
-      }
-      collide(networkBots);
+      for (const {a} of fallen) stopNetworkRunner(a);
+      collide(networkBots.filter(a=>!a.networkDone));
       return;
     }
     const fade=dt*worldMotionRate()/arenaFadeSeconds;
@@ -8501,6 +8537,13 @@
         finishArenaRound();
         return;
       }
+    }
+    if (raceTime>=arenaRoundLimit) {
+      const last=actors.filter(a=>!a.rank).sort((a,b)=>(isTiles(level) ? a.y-b.y : 0) ||
+        length(b.x,b.z)-length(a.x,a.z) || b.id-a.id);
+      for (const a of last) placeArenaRunner(a,actors.length-finishers.length,raceTime);
+      finishArenaRound();
+      return;
     }
     collide();
   }
@@ -8531,12 +8574,12 @@
       if (!multiplayer?.active) raceTime+=dt;
       // Check the support before moving the deck and carrying its riders along.
       for (const a of actors) {
-        if (a.rank || a.respawnAt || a.ragdoll || !a.ground) continue;
+        if (a.rank || a.networkDone || a.respawnAt || a.ragdoll || !a.ground) continue;
         if (!solid(a.ground) || !onTop(a.ground,a.x,a.z,.13)) leavePlatform(a);
       }
       updateCourse(dt);
       for (const a of actors) {
-        if (a.rank || a.respawnAt) continue;
+        if (a.rank || a.networkDone || a.respawnAt) continue;
         if (a.ragdoll) {
           const contact=ragdollSupport(a);
           const ready=a.human ? a.ragdoll.supportedFor>=ragdollGetUpDelay-1e-9 && a.ragdoll.jumpRequested
@@ -8550,11 +8593,12 @@
         else botControl(a,dt);
       }
       for (const a of actors) {
+        if (a.networkDone) continue;
         advanceActor(a,dt);
         if (mode!=='running') break;
       }
-      if (mode==='running') collide(multiplayer?.active ? networkBots : actors);
-      if (!reduced) for (const a of actors) if (!a.rank && !a.respawnAt && !a.ragdoll) updateCostumeMotion(a,dt);
+      if (mode==='running') collide(multiplayer?.active ? networkBots.filter(a=>!a.networkDone) : actors);
+      if (!reduced) for (const a of actors) if (!a.rank && !a.networkDone && !a.respawnAt && !a.ragdoll) updateCostumeMotion(a,dt);
       for (const a of humans) if (!a.respawnAt) updateHeading(a,dt);
     }
     for (const a of humans) if (a.toastUntil<wallTime) a.ui.toast.hidden=true;
@@ -8916,11 +8960,29 @@
     draw(spinnerTread,0,y,0,w,1,d,CREAM,0,1,0,material.enamel);
   }
   const neonTileColors=['#53f0dd','#a084ff','#ff71d2','#6e99ff','#f7a160'];
+  const arenaInstanceBuffer=instancing && gl.createBuffer();
+  const arenaInstancePositions=new Float32Array((arenaGridRadius*2+1)**2*2);
   function drawArenaTile(p) {
     const thickness=.72;
     const light=p.neon && p.alpha<.77 ? '#ff727e' : p.neon ? neonTileColors[p.floor] : p.color;
     const effect=p.neon ? finishEffect.neonTile : finishEffect.arenaTile;
     draw(arenaSlab,p.x,p.y-thickness/2,p.z,p.w,thickness,p.d,light,0,1,0,material.grip,0,null,null,null,effect);
+  }
+  function drawArenaFloor(tiles) {
+    const tile=tiles[0],thickness=.72;
+    for (const [i,p] of tiles.entries()) {
+      arenaInstancePositions[2*i]=p.x;
+      arenaInstancePositions[2*i+1]=p.z;
+    }
+    gl.bindBuffer(gl.ARRAY_BUFFER,arenaInstanceBuffer);
+    gl.bufferData(gl.ARRAY_BUFFER,arenaInstancePositions.subarray(0,tiles.length*2),gl.STREAM_DRAW);
+    gl.enableVertexAttribArray(arenaOffset);
+    gl.vertexAttribPointer(arenaOffset,2,gl.FLOAT,false,0,0);
+    instancing.vertexAttribDivisorANGLE(arenaOffset,1);
+    draw(arenaSlab,0,tile.y-thickness/2,0,tile.w,thickness,tile.d,tile.neon ? neonTileColors[tile.floor] : tile.color,
+      0,1,0,material.grip,0,null,null,null,tile.neon ? finishEffect.neonTile : finishEffect.arenaTile,false,tiles.length);
+    instancing.vertexAttribDivisorANGLE(arenaOffset,0);
+    gl.disableVertexAttribArray(arenaOffset);
   }
   const arenaRubberStrips=levelBoxParts(Array.from({length:48},(_,i)=>{
     const angle=i*TAU/48,r=spinnerRadius*.961;
@@ -10531,7 +10593,7 @@
   function updateHud() {
     if (multiplayer?.active) {
       player.ui.place.textContent=String(multiplayer.size);
-      player.ui.time.textContent=formatTime(Math.max(0,raceTime-networkStarted));
+      player.ui.time.textContent=formatTime(player.rank ? player.finishTime : raceTime);
       const survival=isSurvival(level);
       const floors=level.floors?.length;
       player.ui.stage.textContent=floors ? `${tr('Этаж','Floor')} ${player.from.floor+1}/${floors}`
@@ -11350,7 +11412,7 @@
     const sideBySide=split && !stacked;
     const halfWidth=Math.floor(width/2),halfHeight=Math.floor(height/2);
     for (const [i,a] of humans.entries()) {
-      const dynamic=graphicsTier>0 && renderDynamicShadows(a,level,raceTime,runners);
+      const dynamic=!multiplayer?.active && graphicsTier>0 && !isTiles(level) && renderDynamicShadows(a,level,raceTime,runners);
       const left=sideBySide && i===1 ? halfWidth : 0;
       const bottom=stacked && i===1 ? halfHeight : 0;
       const viewportWidth=sideBySide ? (i===0 ? halfWidth : width-halfWidth) : width;
@@ -11368,7 +11430,7 @@
     const arenaView=isTiles(level);
     const survivalView=isSurvival(level);
     const runnerView=survivalView && viewer.rank
-      ? humans.find(a=>!a.rank) ?? actors.find(a=>!a.rank) ?? viewer : viewer;
+      ? humans.find(a=>!a.rank) ?? runners.find(a=>!a.rank) ?? viewer : viewer;
     const camera=viewer.camera;
     const {eye:cam,aim,yaw:cameraYaw,vp}=camera;
     const slot=viewer.human-1;
@@ -11443,15 +11505,22 @@
       else drawPlatform(p);
       if (shadows.has(p)&&solid(p)) drawShadows(p,shadows.get(p));
     }
+    const tileBatches=arenaView && instancing ? level.floors.map(()=>[]) : null;
     for (const p of visible) {
       if (!survivalView) fadePlatform(p,cam,slot,targets,dt);
       const opacity=arenaView ? p.alpha : p.opacity[slot];
       if (opacity<.995) transparent.push({p,opacity,paint:paintDeck});
+      else if (tileBatches) tileBatches[p.floor].push(p);
       else paintDeck(p);
       if (hasFixture(p)) {
         if (p.fixtureOpacity[slot]<.995) transparent.push({p,opacity:p.fixtureOpacity[slot],paint:drawFixture});
         else drawFixture(p);
       }
+    }
+    if (tileBatches) for (const tiles of tileBatches) {
+      if (!tiles.length) continue;
+      drawArenaFloor(tiles);
+      for (const p of tiles) if (shadows.has(p)) drawShadows(p,shadows.get(p));
     }
     for (const p of level.slides ?? []) {
       const [x,y,z]=slidePose(p,.5);
@@ -11459,9 +11528,9 @@
     }
     if (level===spinnerArena) drawSpinnerBar(raceTime);
     for (const a of runners) {
-      const visible=!a.respawnAt && !(survivalView && a.rank>1) &&
+      const visible=!a.respawnAt && !(survivalView && (a.eliminated || a.rank>1)) &&
         Math.abs(a.y-focusY)<27 && inView(a.x,a.y+1.30,a.z,1.54);
-      if (visible) runner(a,cam,2);
+      if (visible) runner(a,cam,2,multiplayer?.active && !a.human ? .83 : 1);
       if (a.marker) paintMarker(a.marker,visible ? projectMarker(a,vp,w,h) : null);
     }
     if (transparent.length) {
@@ -11585,7 +11654,7 @@
 
     const start=add(deck(0,0,0,17,'gold','start',10));
     let x=0,z=0,y=0,heading=0,previous=[start];
-    const opening=4+Math.floor(next()*3),initialTurn=jitter(.27);
+    const opening=3+Math.floor(next()*2),initialTurn=jitter(.27);
     const timedOpening=2+Math.floor(next()*2);
     for (let i=0;i<opening;i++) {
       heading=initialTurn*i/(opening-1)+jitter(.035)*i;
@@ -11608,13 +11677,13 @@
     connect(previous,[entrance],opening);
     forks.push({start:0,end:entrance.row});
 
-    const longRing=Math.floor(next()*3),firstTurn=next()<.5 ? -1 : 1;
-    for (let index=0;index<3;index++) {
+    const longRing=Math.floor(next()*2),firstTurn=next()<.5 ? -1 : 1;
+    for (let index=0;index<2;index++) {
       const isSpiral=index===longRing,side=firstTurn*(index%2 ? -1 : 1);
       const {x,z,y}=entrance;
       const fx=Math.sin(heading),fz=-Math.cos(heading),rx=Math.cos(heading),rz=Math.sin(heading);
       const radius=mix(17.7,19.1,next()),width=mix(.98,1.045,next());
-      const sweep=side*(isSpiral ? TAU+mix(1.36,1.81,next()) : mix(3.19,3.60,next()));
+      const sweep=side*(isSpiral ? mix(3.70,3.96,next()) : mix(2.94,3.25,next()));
       const taper=isSpiral ? mix(1.82,2.24,next()) : 0;
       const laneSpacing=mix(3.28,3.36,next());
       const innerRadius=(radius-taper-laneSpacing)*Math.min(1,width);
@@ -11674,7 +11743,7 @@
       const bridge=add(deck(exit.x+ox*8.05,exit.z+oz*8.05,exit.y+.62,mix(5.75,6.20,next()),'gold',
         index===longRing ? 'roller' : 'plain'));
       exit.next.push(bridge);
-      const last=index===2;
+      const last=index===1;
       const distance=last ? 8.85 : 8.25;
       entrance=add(deck(bridge.x+ox*distance,bridge.z+oz*distance,bridge.y+.69,last ? 11.8 : 7.25,
         'gold',last ? 'finish' : 'plain',last ? 6.25 : 7.25));
@@ -12159,7 +12228,7 @@
     const radius=mix(23.8,25.6,next()),direction=next()<.5 ? -1 : 1;
     const centerX=direction*radius,centerZ=-8.35;
     const lanes=['mint','plum'],separation=mix(7.45,7.85,next());
-    const rowCount=40+Math.floor(next()*6),finishRow=rowCount+1;
+    const rowCount=20+Math.floor(next()*3),finishRow=rowCount+1;
     const chargeRows=[Math.floor(rowCount*mix(.27,.35,next())),Math.floor(rowCount*mix(.63,.74,next()))];
     const shortcuts=new Map(chargeRows.map(row=>[row,row+3]));
     const receiveRows=new Set(shortcuts.values());

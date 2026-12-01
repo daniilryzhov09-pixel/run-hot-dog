@@ -4,8 +4,9 @@ const { randomBytes, randomInt } = require('node:crypto');
 const { performance } = require('node:perf_hooks');
 const worlds = require('./worlds.json');
 const { confirmContact, resetContacts, resolveContacts } = require('./playerContacts');
+const { openRound, recordOutcome, resolveRound, standings, botId } = require('./round');
 
-const VERSION = 1;
+const VERSION = 2;
 const DEFAULT_WORLD = 'spiral';
 const DEFAULT_SEED = 193;
 const MAX_PLAYERS = 8;
@@ -48,7 +49,7 @@ function validPose(world, pose) {
   const [minX, maxX, minY, maxY, minZ, maxZ] = world.bounds;
   return number(x, minX - 20, maxX + 20) && number(y, minY - 14, maxY + 14) && number(z, minZ - 20, maxZ + 20) &&
     [vx, vy, vz].every(v => number(v, -90, 90)) && number(yaw, -3.142, 3.142) &&
-    number(step, 0, 6.284) && number(squash, 0, 1) && Math.hypot(bendX, bendZ) <= .56 &&
+    number(step, 0, 6.284) && number(squash, 0, 1) && Math.hypot(bendX, bendZ) <= .561 &&
     [bendX, bendZ, sway, lift].every(v => number(v, -2, 2)) &&
     Number.isInteger(flags) && number(flags, 0, 31) && Number.isSafeInteger(life) && life >= 0 &&
     (body === null || Array.isArray(body) && body.length === 33 && body.every(v => number(v, -4, 4)));
@@ -80,10 +81,19 @@ function validMovement(world, actor, pose, stamp) {
   return nearStart(world, pose) && (!previous || pose[14] > previous[14]);
 }
 
-function recordPose(room, actor, pose, deckIndex, stamp) {
-  actor.pose = pose;
-  actor.updated = stamp;
+function recordPose(room, actor, pose, deckIndex, stamp, sampleTime) {
   const time = elapsed(room, stamp);
+  actor.sampleTime = Math.max(actor.sampleTime ?? 0,
+    sampleTime === undefined ? time : Math.max(time - .5, Math.min(time, sampleTime)));
+  const previous = actor.pose;
+  const bodyChanged = pose[15] && previous?.[15] && pose[15].some((value, i) => value !== previous[15][i]);
+  if (!previous || bodyChanged || Boolean(pose[15]) !== Boolean(previous[15]) ||
+      pose.slice(0, 15).some((value, i) => value !== previous[i])) {
+    actor.pose = pose;
+    actor.poseTime = actor.sampleTime;
+    room.dirty = true;
+  }
+  actor.updated = stamp;
   const deck = deckIndex !== undefined && room.decks[deckIndex];
   if (deck && !(pose[13] & 4) && touchesDeck(deck, pose) &&
       (room.platforms.get(deckIndex)?.[1] ?? 0) <= time) {
@@ -91,21 +101,24 @@ function recordPose(room, actor, pose, deckIndex, stamp) {
     if (kind === 'crumble') room.platforms.set(deckIndex, [time + .55, time + 3.15]);
     else if (kind === 'spring') room.platforms.set(deckIndex, [time, time + .29]);
     else if (kind === 'tile') room.platforms.set(deckIndex, [time, time + 7]);
+    room.dirty = true;
   }
-  room.dirty = true;
 }
 
-function send(socket, message) {
+function sendPacket(socket, packet) {
   if (socket.readyState !== 1) return;
   if (socket.bufferedAmount > 64 * 1024) socket.terminate();
-  else socket.send(JSON.stringify(message));
+  else socket.send(packet);
 }
+
+function send(socket, message) { sendPacket(socket, JSON.stringify(message)); }
 
 function makeRoomManager(inviteFor) {
   const rooms = new Map();
 
   function botSlots(room) {
     if (!room.botsEnabled) return [];
+    if (room.round) return [...room.round.entries.values()].filter(entry => entry.bot).map(entry => entry.slot);
     if (!room.lobby) return Array.from({ length: MAX_BOTS }, (_, i) => i);
     const occupied = new Set([...room.players.values()].map(player => player.slot));
     return room.spawnOrder.filter(slot => !occupied.has(slot)).slice(0, Math.max(0, MAX_BOTS + 1 - occupied.size));
@@ -118,7 +131,8 @@ function makeRoomManager(inviteFor) {
       return [{
         room: room.id, world: room.world, name: host.name,
         players: [...room.players.values()].filter(player => player.socket).length,
-        full: room.players.size >= MAX_PLAYERS, bots: room.botsEnabled, waiting: room.startAt === null
+        full: room.players.size >= MAX_PLAYERS || Boolean(room.round && !room.round.done),
+        bots: room.botsEnabled, waiting: room.startAt === null
       }];
     });
   }
@@ -156,9 +170,28 @@ function makeRoomManager(inviteFor) {
     const time = elapsed(room);
     send(socket, { type: 'welcome', room: room.id, id: player.id, token: player.token,
       slot: player.slot, host: room.host, world: room.world, seed: room.map.seed ?? DEFAULT_SEED,
-      startAt: room.startAt, lobby: room.lobby,
+      startAt: room.startAt, roundNumber: room.roundNumber, lobby: room.lobby,
       botsEnabled: room.botsEnabled, botEpoch: room.botEpoch, time, invite: inviteFor(socket.request, room.id) });
     send(socket, snapshot(room, time));
+  }
+
+  function prepareRound(room, time) {
+    if (!room.lobby || room.round || room.startAt === null || time < room.startAt) return;
+    openRound(room, botSlots(room));
+    room.dirty = true;
+  }
+
+  function scheduleRound(room) {
+    room.round = null;
+    room.roundNumber++;
+    room.startAt = elapsed(room) + 3;
+    room.bots.clear();
+    room.platforms.clear();
+    for (const player of room.players.values()) {
+      player.pose = player.poseTime = player.sampleTime = undefined;
+      resetContacts(player);
+    }
+    room.dirty = true;
   }
 
   function handle(socket, message) {
@@ -170,13 +203,10 @@ function makeRoomManager(inviteFor) {
       send(socket, { type: 'pong', sent, time: socket.room ? elapsed(socket.room) : 0 });
       return;
     }
-    if (type === 'start') {
+    if (type === 'start' || type === 'rematch') {
       const { room, player } = socket;
       if (!player || player.socket !== socket || room.host !== player.id) return error('bad-message');
-      if (room.startAt === null) {
-        room.startAt = elapsed(room) + 3;
-        room.dirty = true;
-      }
+      if (type === 'start' ? room.startAt === null : room.round?.done) scheduleRound(room);
       return;
     }
     if (type === 'leave') {
@@ -194,11 +224,20 @@ function makeRoomManager(inviteFor) {
         return error('bad-message');
       }
       const stamp = now();
-      if (room.startAt === null || elapsed(room, stamp) < (room.startAt ?? 0)) return;
+      const time = elapsed(room, stamp);
+      if (room.startAt === null || (room.lobby && message.round !== room.roundNumber)) return;
+      if (time < room.startAt && !nearStart(room.map, pose)) return;
+      prepareRound(room, time);
+      if (room.round && (room.round.done || room.round.entries.get(player.id)?.status || !room.round.entries.has(player.id))) return;
       if (validMovement(room.map, player, pose, stamp)) {
         confirmContact(player, pose[14], pushAck);
-        recordPose(room, player, pose, deck, stamp);
-        player.contactStamp = sampleTime === undefined ? stamp : Math.min(stamp, room.started + sampleTime * 1000);
+        recordPose(room, player, pose, time >= room.startAt ? deck : undefined, stamp, sampleTime);
+        player.contactStamp = room.started + player.sampleTime * 1000;
+        if (room.round) {
+          recordOutcome(room, player.id, pose, time - room.startAt, touchesDeck);
+          if (room.round.entries.get(player.id).status) resetContacts(player);
+          resolveRound(room, time - room.startAt);
+        }
       }
       return;
     }
@@ -207,21 +246,37 @@ function makeRoomManager(inviteFor) {
       if (!player || player.socket !== socket || room.host !== player.id || !room.botsEnabled ||
           !Array.isArray(updates) || updates.length < 1 || updates.length > MAX_BOTS) return error('bad-message');
       const stamp = now();
-      if (room.startAt === null || elapsed(room, stamp) < room.startAt) return;
+      const time = elapsed(room, stamp);
+      const { sampleTime } = message;
+      if (room.startAt === null || (room.lobby && message.round !== room.roundNumber) || room.round?.done) return;
+      prepareRound(room, time);
       const slots = botSlots(room);
       const visited = new Set();
       for (const update of updates) {
         if (!Array.isArray(update) || update.length < 2 || update.length > 3) return error('bad-message');
         const [index, nextPose, nextDeck] = update;
         if (!slots.includes(index) || visited.has(index) ||
-            (update.length === 3 && !Number.isInteger(nextDeck)) || !validPose(room.map, nextPose) ||
-            !validMovement(room.map, room.bots.get(index), nextPose, stamp)) return error('bad-message');
+            (update.length === 3 && !Number.isInteger(nextDeck)) || (!room.lobby && !validPose(room.map, nextPose))) {
+          return error('bad-message');
+        }
         visited.add(index);
       }
       for (const [index, nextPose, nextDeck] of updates) {
+        const entry = room.round?.entries.get(botId(index));
+        if (entry?.status || room.round?.done || (room.lobby && !validPose(room.map, nextPose))) continue;
         const bot = room.bots.get(index) ?? {};
-        recordPose(room, bot, nextPose, nextDeck, stamp);
+        if (time < room.startAt && !nearStart(room.map, nextPose)) continue;
+        if (!validMovement(room.map, bot, nextPose, stamp)) {
+          if (!room.lobby) return error('bad-message');
+          continue;
+        }
+        recordPose(room, bot, nextPose, time >= room.startAt ? nextDeck : undefined, stamp,
+          number(sampleTime, 0, Number.MAX_SAFE_INTEGER) ? sampleTime : undefined);
         room.bots.set(index, bot);
+        if (room.round) {
+          recordOutcome(room, botId(index), nextPose, time - room.startAt, touchesDeck);
+          resolveRound(room, time - room.startAt);
+        }
       }
       return;
     }
@@ -256,13 +311,16 @@ function makeRoomManager(inviteFor) {
         [spawnOrder[i], spawnOrder[j]] = [spawnOrder[j], spawnOrder[i]];
       }
       room = { id: roomId, world, map, decks, players: new Map(), platforms: new Map(), bots: new Map(), botsEnabled: bots ?? true, botEpoch: 0,
-        lobby, spawnOrder, startAt: lobby ? null : 0,
+        lobby, spawnOrder, startAt: lobby ? null : 0, roundNumber: 0, round: null,
         started: now(), lastSnapshot: -1, host: null };
       rooms.set(roomId, room);
     }
+    prepareRound(room, elapsed(room));
+    if (room.round && !room.round.done) return error('round-started');
     if (room.players.size >= MAX_PLAYERS) return error('room-full');
     const slots = new Set([...room.players.values()].map(p => p.slot));
     const slot = room.spawnOrder.find(i => !slots.has(i));
+    if (room.lobby && !room.round) room.bots.delete(slot);
     const player = { id: hex(8), token: hex(24), slot, name, skin, pose: null };
     room.players.set(player.id, player);
     enter(socket, room, player, message.contacts);
@@ -273,11 +331,11 @@ function makeRoomManager(inviteFor) {
     for (const slot of room.bots.keys()) if (!availableBots.includes(slot)) room.bots.delete(slot);
     return {
       type: 'snapshot', time, host: room.host, world: room.world, botsEnabled: room.botsEnabled, botEpoch: room.botEpoch,
-      startAt: room.startAt, botSlots: availableBots,
-      players: [...room.players.values()].filter(p => p.socket).map(({ id, name, skin, slot, pose }) => (
-        { id, name, skin, slot, pose }
+      startAt: room.startAt, roundNumber: room.roundNumber, standings: standings(room), botSlots: availableBots,
+      players: [...room.players.values()].filter(p => p.socket).map(({ id, name, skin, slot, pose, poseTime }) => (
+        { id, name, skin, slot, pose: pose ?? null, poseTime }
       )),
-      bots: [...room.bots].map(([index, bot]) => [index, bot.pose]),
+      bots: [...room.bots].map(([index, bot]) => [index, bot.pose, bot.poseTime]),
       platforms: [...room.platforms].map(([index, [breakAt, returnAt]]) => [index, breakAt, returnAt])
     };
   }
@@ -293,16 +351,21 @@ function makeRoomManager(inviteFor) {
         continue;
       }
       const time = elapsed(room, stamp);
-      if (room.startAt !== null && time >= (room.startAt ?? 0)) resolveContacts(room, stamp, time, send);
+      prepareRound(room, time);
+      if (room.round) resolveRound(room, time - room.startAt);
+      if (room.startAt !== null && time >= room.startAt && !room.round?.done) resolveContacts(room, stamp, time, send);
       for (const [deck, [, returnAt]] of room.platforms) {
-        if (returnAt <= time) room.platforms.delete(deck);
+        if (returnAt <= time) {
+          room.platforms.delete(deck);
+          room.dirty = true;
+        }
       }
-      if (!room.dirty && time - room.lastSnapshot < 1) continue;
+      if (!room.dirty && time - room.lastSnapshot < .25) continue;
       room.lastSnapshot = time;
       room.dirty = false;
-      const message = snapshot(room, time);
+      const packet = JSON.stringify(snapshot(room, time));
       for (const player of room.players.values()) {
-        if (player.socket) send(player.socket, message);
+        if (player.socket) sendPacket(player.socket, packet);
       }
     }
   }

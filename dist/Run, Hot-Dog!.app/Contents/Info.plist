@@ -26,6 +26,8 @@
 	<string>13.3</string>
 	<key>NSHighResolutionCapable</key>
 	<true/>
+	<key>NSLocalNetworkUsageDescription</key>
+	<string>Run, Hot-Dog! uses your local network to connect players in multiplayer rooms.</string>
 	<key>NSPrincipalClass</key>
 	<string>NSApplication</string>
 </dict>

@@ -8,7 +8,7 @@ const WebSocket = require('ws');
 const worlds = require('../server/worlds.json');
 
 const skin = { headwear: 'none', expression: 'happy', style: 'none', casing: '#f0534a' };
-const hello = (type, name, room) => ({ type, version: 1, name, skin, ...(room ? { room } : {}) });
+const hello = (type, name, room) => ({ type, version: 2, name, skin, ...(room ? { room } : {}) });
 const messageType = type => message => message.type === type;
 const joinError = code => message => message.type === 'error' && message.code === code;
 const findPlayer = (snapshot, id) => snapshot.players.find(player => player.id === id);
@@ -109,7 +109,7 @@ async function welcome(t, server, request, origin) {
 
 test('LAN discovery lists active local rooms and excludes rooms after the host leaves', async t => {
   const server = await startServer(t);
-  const host = await welcome(t, server, { type: 'create', version: 1, name: 'LAN host', skin, world: 'neon', bots: false });
+  const host = await welcome(t, server, { type: 'create', version: 2, name: 'LAN host', skin, world: 'neon', bots: false });
   async function discover() {
     const probe = connect(t, server);
     await probe.opened;
@@ -311,7 +311,7 @@ test('rooms isolate poses, resume a dropped player, and transfer hosting', async
   await host.client.take(withPlayers(snapshot =>
     snapshot.time > seesJump.time && snapshot.players.length === 1 && snapshot.host === host.id));
 
-  const resumed = await welcome(t, server, { type: 'resume', version: 1, room: guest.room, token: guest.token });
+  const resumed = await welcome(t, server, { type: 'resume', version: 2, room: guest.room, token: guest.token });
   assert.equal(resumed.id, guest.id);
   assert.equal(resumed.slot, guest.slot);
   assert.equal(resumed.host, host.id);
@@ -432,7 +432,7 @@ test('room creator can disable bots and bot state stays inside the room', async 
   host.client.send(botUpdate(...updates));
   const visible = await guest.client.take(withPlayers(snapshot => snapshot.bots.length === updates.length));
   assert.equal(visible.botsEnabled, true);
-  assert.deepEqual([...visible.bots].sort(([a], [b]) => a - b), updates);
+  assert.deepEqual(visible.bots.map(([slot, state]) => [slot, state]).sort(([a], [b]) => a - b), updates);
   const isolated = await emptyGuest.client.take(withPlayers(snapshot => snapshot.time > disabled.time));
   assert.deepEqual(isolated.bots, []);
 
@@ -465,13 +465,13 @@ test('bot batches validate slots, schema, spawn and movement before broadcasting
 
   host.client.send(botUpdate([0, initial]));
   const joined = await guest.client.take(withPlayers(snapshot => snapshot.bots.length === 1));
-  assert.deepEqual(joined.bots, [[0, initial]]);
+  assert.deepEqual(joined.bots.map(([slot, state]) => [slot, state]), [[0, initial]]);
   host.client.send(botUpdate([0, impossible]));
   await host.client.take(joinError('bad-message'));
   const moving = pose(0, { 1: 0.2, 2: 0.15, 4: 2, 5: -3, 6: 0.4, 7: 0.3, 13: 2 }).pose;
   host.client.send(botUpdate([0, moving]));
   const updated = await guest.client.take(withPlayers(snapshot => snapshot.bots[0]?.[1][7] === 0.3));
-  assert.deepEqual(updated.bots, [[0, moving]]);
+  assert.deepEqual(updated.bots.map(([slot, state]) => [slot, state]), [[0, moving]]);
 });
 
 test('an elected host can republish bots and the resumed player cannot take over', async t => {
@@ -488,7 +488,7 @@ test('an elected host can republish bots and the resumed player cannot take over
   assert.equal(migrated.botsEnabled, true);
   assert.deepEqual(migrated.bots, []);
 
-  const resumed = await welcome(t, server, { type: 'resume', version: 1, room: host.room, token: host.token });
+  const resumed = await welcome(t, server, { type: 'resume', version: 2, room: host.room, token: host.token });
   assert.equal(resumed.id, host.id);
   assert.equal(resumed.host, guest.id);
   assert.equal(resumed.botsEnabled, true);
@@ -498,7 +498,7 @@ test('an elected host can republish bots and the resumed player cannot take over
   guest.client.send(botUpdate([0, initial]));
   const seesNewHost = await resumed.client.take(withPlayers(snapshot => snapshot.bots.length === 1));
   assert.equal(seesNewHost.host, guest.id);
-  assert.deepEqual(seesNewHost.bots, [[0, initial]]);
+  assert.deepEqual(seesNewHost.bots.map(([slot, state]) => [slot, state]), [[0, initial]]);
 });
 
 test('room creation rejects unrecognized world identifiers', async t => {
@@ -554,10 +554,68 @@ test('selected worlds stay separate and Neon tiles survive host migration', asyn
   const migrated = await guest.client.take(withPlayers(snapshot => snapshot.host === guest.id));
   assert.equal(migrated.world, 'neon');
   assert.deepEqual(migrated.platforms, [deadline]);
-  const resumed = await welcome(t, server, { type: 'resume', version: 1, room: host.room, token: host.token });
+  const resumed = await welcome(t, server, { type: 'resume', version: 2, room: host.room, token: host.token });
   assert.equal(resumed.host, guest.id);
   assert.equal(resumed.world, 'neon');
   assert.equal(resumed.seed, host.seed);
+});
+
+test('Spinner gives both players the same winner and starts a clean rematch', async t => {
+  const server = await startServer(t);
+  const host = await welcome(t, server, { ...hello('create', 'Host'), world: 'spinner', lobby: true, bots: false });
+  const guest = await welcome(t, server, hello('join', 'Guest', host.room));
+  host.client.send({ type: 'start' });
+  const started = await host.client.take(withPlayers(snapshot => Boolean(snapshot.standings)));
+  const { roundNumber: round } = started;
+  assert.equal(started.standings.total, 2);
+  for (const { client, slot } of [host, guest]) client.send({ ...pose(slot), round });
+  await host.client.take(withPlayers(snapshot => snapshot.players.every(player => player.pose)));
+  for (const y of [-3.2, -6.4]) {
+    host.client.send({ ...pose(host.slot, { 1: y, 4: -10, 13: 0 }), round });
+    await delay(50);
+  }
+  const [winner, loser] = await Promise.all([guest, host].map(({ client }) =>
+    client.take(withPlayers(snapshot => snapshot.standings?.done))));
+  assert.deepEqual(winner.standings, loser.standings);
+  assert.equal(winner.standings.winner, guest.id);
+  assert.deepEqual(winner.standings.results.map(({ id, rank, status }) => [id, rank, status]),
+    [[host.id, 2, 'fallen'], [guest.id, 1, 'finished']]);
+
+  guest.client.send({ type: 'rematch' });
+  await guest.client.take(joinError('bad-message'));
+  host.client.send({ type: 'rematch' });
+  const reset = await guest.client.take(withPlayers(snapshot => snapshot.roundNumber === round + 1));
+  assert.equal(reset.standings, null);
+  assert.ok(reset.players.every(player => player.pose === null));
+  assert.deepEqual(reset.platforms, []);
+});
+
+test('Classic publishes server-confirmed finishing places only once', async t => {
+  const server = await startServer(t);
+  const host = await welcome(t, server, { ...hello('create', 'First'), lobby: true, bots: false });
+  const guest = await welcome(t, server, hello('join', 'Second', host.room));
+  host.client.send({ type: 'start' });
+  const started = await host.client.take(withPlayers(snapshot => Boolean(snapshot.standings)));
+  const { roundNumber: round } = started;
+  async function crossFinish({ slot, client }) {
+    const [x, y, z] = worlds.spiral.finish;
+    const [sx, sy, sz] = pose(slot).pose;
+    const steps = Math.ceil(Math.hypot(x - sx, y - sy, z - sz) / 3);
+    for (let i = 0; i <= steps; i++) {
+      const progress = i / steps;
+      client.send({ ...pose(slot, { 0: sx + (x - sx) * progress, 1: sy + (y - sy) * progress,
+        2: sz + (z - sz) * progress, 13: i === 0 || i === steps ? 1 : 0 }), round });
+      await delay(12);
+    }
+    client.send({ ...pose(slot, { 0: x, 1: y, 2: z }), round });
+  }
+  await crossFinish(host);
+  const first = await guest.client.take(withPlayers(snapshot => snapshot.standings?.winner === host.id));
+  assert.equal(first.standings.done, false);
+  await crossFinish(guest);
+  const final = await host.client.take(withPlayers(snapshot => snapshot.standings?.done));
+  assert.equal(final.standings.winner, host.id);
+  assert.deepEqual(final.standings.results.map(({ id, rank }) => [id, rank]), [[host.id, 1], [guest.id, 2]]);
 });
 
 test('online browser connections require an allowed HTTPS origin', async t => {

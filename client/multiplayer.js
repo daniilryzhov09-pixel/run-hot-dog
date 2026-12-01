@@ -1,7 +1,7 @@
 (() => {
   'use strict';
 
-  const VERSION = 1;
+  const VERSION = 2;
   const ROOM_ID = /^[0-9a-f]{8}$/i;
   const LAN_IP = /^(?:\d{1,3}\.){3}\d{1,3}$/;
   const SECOND = 1000;
@@ -31,6 +31,7 @@
     'bad-message': ['Проверьте имя и версию игры.', 'Check your player name and game version.'],
     'missing-room': ['Комната больше недоступна. Попросите новое приглашение.', 'Room not found. Ask for a new invite.'],
     'room-full': ['В комнате уже заняты все 8 мест.', 'All 8 spots in the room are taken.'],
+    'round-started': ['Раунд уже идёт. Войдите после его окончания.', 'The round is in progress. Join after it ends.'],
     'server-full': ['Сервер заполнен. Попробуйте позже.', 'The server is full. Try again later.'],
     version: ['Версии игры и сервера различаются. Обновите страницу.', 'Game and server versions differ. Update the page.'],
     expired: ['Время восстановления истекло. Войдите в комнату снова.', 'Reconnect window expired. Join the room again.'],
@@ -58,7 +59,8 @@
     let gameStarted = false, botCount = 0, pushAck = 0, pendingPush;
     let pending = false, retryAt = 0, retryDelay = 0, attemptTimeout;
     let lastHeard = 0, lastPing = -Infinity, clockOffset = 0, bestRtt = Infinity;
-    let previousPose = '', lastPose = -Infinity;
+    let previousPose = '', lastPose = -Infinity, lastSnapshot = -Infinity, snapshotJitter = 0;
+    let lastRenderTime = -Infinity, standings;
     let previousBots = '', lastBots = -Infinity, botEpoch;
     let nativeWaiter, nativeRequest, lastStatus = '';
     let search, probe, searchTimer, displayedLobbies;
@@ -205,22 +207,23 @@
     }
 
     function sendPose(stamp, deck) {
-      if (stamp - lastPose < .05 && deck === undefined) return false;
+      if (stamp - lastPose < .05) return false;
       const values = pose();
       const current = JSON.stringify(values);
       if (current === previousPose && deck === undefined && stamp-lastPose < .45) return false;
-      if (!transmit({type:'pose', pose:values, deck, pushAck, sampleTime:roomClock()})) return false;
+      if (!transmit({type:'pose', pose:values, deck, pushAck, sampleTime:roomClock(), round:session.roundNumber})) return false;
       previousPose = current;
       lastPose = stamp;
       return true;
     }
 
     function sendBots(stamp) {
-      if (!hostsBots() || botEpoch !== session.botEpoch || stamp - lastBots < .1) return;
+      if (!hostsBots() || botEpoch !== session.botEpoch || stamp - lastBots < .085) return;
       const updates = botUpdates();
       if (!updates.length) return;
       const current = JSON.stringify(updates);
-      if (current === previousBots || !transmit({type:'bots', updates})) return;
+      if (current === previousBots && stamp-lastBots < .45) return;
+      if (!transmit({type:'bots', updates, sampleTime:roomClock(), round:session.roundNumber})) return;
       previousBots = current;
       lastBots = stamp;
       clearBotDecks();
@@ -231,6 +234,10 @@
     function startIfScheduled() {
       if (gameStarted || waiting()) return;
       gameStarted = true;
+      lastPose = lastBots = lastRenderTime = -Infinity;
+      previousPose = previousBots = '';
+      pushAck = 0;
+      pendingPush = undefined;
       if (session.lobby) opened = false;
       start(session.slot, gameTime(), session.world, session.seed, Math.max(0,startDelay()));
     }
@@ -253,6 +260,7 @@
       gameStarted = false;
       botCount = 0;
       pendingPush = undefined;
+      standings = undefined;
       players = [];
       if (wasInGame) end();
       ui.inviteHost.value = '';
@@ -312,6 +320,7 @@
           pending = false;
           retryAt = 0;
           const resumed = Boolean(session);
+          if (resumed && session.roundNumber !== message.roundNumber) gameStarted = false;
           session = message;
           if (session.startAt === undefined) session.startAt = 0;
           pushAck = 0;
@@ -319,6 +328,8 @@
           if (!resumed) botEpoch = message.botEpoch;
           players = [];
           bestRtt = Infinity;
+          lastSnapshot = -Infinity;
+          snapshotJitter = 0;
           lastPing = lastPose = -Infinity;
           previousPose = '';
           lastBots = -Infinity;
@@ -331,13 +342,15 @@
           if (endpoint.protocol === 'wss:') {
             try { localStorage.setItem('hotdog-online-server', endpoint.href); } catch {}
           }
-          if (gameStarted && startDelay() <= 0) sendPose(lastHeard);
+          if (gameStarted) sendPose(lastHeard);
           updateUI();
           if (opened && !resumed) ui.copy.focus({preventScroll:true});
         } else if (message.type === 'snapshot' && session) {
           if (!Array.isArray(message.players) || !Array.isArray(message.platforms)) return;
           const changed = players.length !== message.players.length || session.host !== message.host ||
-            session.startAt !== message.startAt || botCount !== (message.botSlots?.length ?? 0);
+            session.startAt !== message.startAt || botCount !== (message.botSlots?.length ?? 0) ||
+            standings?.done !== message.standings?.done;
+          if (message.roundNumber !== session.roundNumber) gameStarted = false;
           if (botEpoch !== message.botEpoch) {
             botEpoch = message.botEpoch;
             previousBots = '';
@@ -347,10 +360,19 @@
           botCount = message.botSlots?.length ?? 0;
           session.host = message.host;
           session.botEpoch = message.botEpoch;
-          session.startAt = message.startAt === undefined ? 0 : message.startAt;
+          session.startAt = message.startAt;
+          session.roundNumber = message.roundNumber;
+          standings = message.standings;
+          const delay = Math.max(0, roomClock() - message.time);
+          const interval = lastHeard - lastSnapshot;
+          if (interval < .65) {
+            const jitter = Math.min(.25, Math.max(delay, interval - .05));
+            snapshotJitter += (jitter - snapshotJitter) * (jitter > snapshotJitter ? .4 : .12);
+          }
+          lastSnapshot = lastHeard;
           startIfScheduled();
           if (gameStarted) sync({
-            ...message, time:Math.max(0,message.time-session.startAt),
+            ...message, time:Math.max(0,message.time-session.startAt), startAt:session.startAt,
             platforms:message.platforms.map(([id,start,end])=>[id,start-session.startAt,end-session.startAt])
           });
           if (changed || waiting()) updateUI();
@@ -362,8 +384,9 @@
         } else if (message.type === 'pong' && session) {
           const rtt = lastHeard - message.sent;
           if (rtt < bestRtt * 1.5 + .015) {
+            const offset = message.time - lastHeard + rtt / 2;
+            clockOffset = bestRtt === Infinity ? offset : clockOffset + (offset - clockOffset) * .25;
             bestRtt = Math.min(bestRtt, rtt);
-            clockOffset = message.time - lastHeard + rtt / 2;
           }
         }
       };
@@ -656,6 +679,15 @@
       get lobby() { return session?.lobby; },
       get push() { return pendingPush; },
       get size() { return players.length; },
+      get canRematch() { return Boolean(standings?.done && session?.host === session?.id && !retryAt); },
+      renderTime() {
+        const delay = Math.min(.36, .14 + snapshotJitter * 1.5 + (Number.isFinite(bestRtt) ? bestRtt * .25 : 0));
+        lastRenderTime = Math.max(lastRenderTime, gameTime() - delay);
+        return lastRenderTime;
+      },
+      rematch() {
+        if (this.canRematch) transmit({type:'rematch'});
+      },
       show() { show(lastStatus === 'reconnecting' ? lastStatus : ''); },
       hide,
       confirmPush(id) {
@@ -675,8 +707,9 @@
           return;
         }
         if (stamp - lastPing >= 2 && transmit({type:'ping', sent:stamp})) lastPing = stamp;
-        if (!gameStarted || startDelay() > 0) return;
+        if (!gameStarted || standings?.done) return;
         sendBots(stamp);
+        if (standings?.results.some(entry=>entry.id===session.id)) return;
         return sendPose(stamp, deck);
       }
     };

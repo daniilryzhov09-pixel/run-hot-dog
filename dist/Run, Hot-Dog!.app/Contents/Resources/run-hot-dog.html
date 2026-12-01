@@ -4,7 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#222d28">
+<meta name="hotdog-online-server" content="">
 <title>Run, Hot-Dog!</title>
+<link rel="stylesheet" href="client/multiplayer.css">
 <style>
   :root {
     color-scheme:dark;
@@ -23,11 +25,12 @@
   * { box-sizing:border-box; }
   html,body { margin:0; width:100%; height:100%; overflow:hidden; }
   body { color:var(--ink); font:500 15px/1.35 system-ui,-apple-system,sans-serif; background:#83ab9d; overscroll-behavior:none; }
-  body.mobile { position:relative; height:100dvh; }
+  body.mobile { position:relative; height:100dvh; touch-action:manipulation; user-select:none; -webkit-user-select:none; }
+  body.mobile :is(input,textarea,[contenteditable="true"]) { user-select:text; -webkit-user-select:text; }
   button { color:inherit; font:inherit; cursor:pointer; -webkit-tap-highlight-color:transparent; }
   button:focus-visible,input:focus-visible,select:focus-visible,[tabindex]:focus-visible { outline:2px solid var(--ui-emphasis); outline-offset:3px; }
   [hidden] { display:none !important; }
-  #world { position:absolute; width:100%; height:100%; display:block; }
+  #world { position:absolute; width:100%; height:100%; display:block; touch-action:none; }
   #world-sky { position:absolute; inset:0; pointer-events:none; }
   .course-sky { --sky:radial-gradient(ellipse at 78% 12%,#fff3c9 0,transparent 39%),linear-gradient(#95dce9,#c8f0ef 51%,#eff9e4); }
   .course-sky[data-course="clockwork"] { --sky:radial-gradient(ellipse at 82% 20%,#ffe4b8 0,transparent 36%),linear-gradient(#73a4b9,#afd2d2 56%,#ebd7ba); }
@@ -64,7 +67,7 @@
   #world-sky::before, body.mobile #world-sky.duo::after { content:""; position:absolute; inset:0; background:var(--sky); }
   body.mobile #world-sky.duo::before { top:50%; }
   body.mobile #world-sky.duo::after { bottom:50%; transform:rotate(180deg); }
-  #hud { position:absolute; z-index:3; inset:0; isolation:isolate; display:grid; grid-template-columns:minmax(0,1fr); pointer-events:none; }
+  #hud { position:absolute; z-index:3; inset:0; isolation:isolate; display:grid; grid-template-columns:minmax(0,1fr); pointer-events:none; touch-action:none; user-select:none; -webkit-user-select:none; -webkit-touch-callout:none; }
   #hud.duo { grid-template-columns:repeat(2,minmax(0,1fr)); }
   #hud.duo::after { content:""; position:absolute; z-index:2; top:0; bottom:0; left:50%; width:3px; translate:-50% 0; background:#18231f; }
   .chrome { --player-color:var(--sun); position:relative; overflow:hidden; padding:clamp(12px,2.25vw,28px); }
@@ -125,12 +128,14 @@
   .cta:active,.skin-done:active { transform:translateY(2px); box-shadow:0 1px 0 var(--button-base); }
   .cta.duo-start,.cta.secondary { color:var(--ink); background:var(--ui-raised); border-color:var(--line); box-shadow:0 3px 0 var(--ui-well); }
   .cta.duo-start:hover,.cta.secondary:hover { background:var(--ui-hover); border-color:var(--sun); }
-  .intro .actions { width:min(100%,420px); display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:12px 8px; }
-  .intro .cta { display:flex; justify-content:space-between; align-items:center; gap:8px; grid-column:span 2; text-align:left; overflow-wrap:anywhere; }
+  .intro .actions { width:min(100%,360px); display:flex; flex-direction:column; align-items:stretch; gap:9px; }
+  .intro .cta { display:flex; justify-content:space-between; align-items:center; gap:8px; text-align:left; overflow-wrap:anywhere; }
   .intro .cta::after { content:""; flex:none; width:8px; height:8px; border-top:2px solid currentColor; border-right:2px solid currentColor; transform:rotate(45deg); opacity:.78; }
   .menu-audio,.skin-choice { min-height:38px; padding:7px 10px; color:var(--ink); background:var(--ui-raised); font-size:13px; }
   .menu-audio:hover,.skin-choice:hover { background:var(--ui-hover); border-color:var(--ui-emphasis); }
-  .intro .menu-audio { min-width:0; min-height:41px; padding-inline:4px; overflow-wrap:anywhere; white-space:normal; }
+  .intro .menu-audio { min-width:0; min-height:41px; padding-inline:12px; overflow-wrap:anywhere; white-space:normal; text-align:left; }
+  #pass-open { color:#fff9e6; border-color:#d6a8f4; background:linear-gradient(112deg,#f35fa9,#ffac55,#ffe066,#64d39a,#5bc6ef,#a27bff,#f35fa9); background-size:240% 240%; box-shadow:0 3px 0 #744b94; animation:pass-rainbow 5.5s linear infinite; }
+  @keyframes pass-rainbow { to { background-position:240% 120%; } }
   .menu-audio[aria-pressed="true"],.skin-choice[aria-pressed="true"] { border-color:var(--ui-emphasis); background:var(--ui-selection); }
   .intro .controls {
     display:flex; flex-wrap:wrap; align-items:center; gap:8px 12px; margin-top:auto; padding-top:16px;
@@ -262,24 +267,22 @@
   .skin-purchase button:disabled { opacity:.5; cursor:default; transform:none; }
   .finish-panel p { margin:12px 0 24px; color:var(--muted); font-weight:800; line-height:1.5; }
   #best { font-size:13px; }
-  .touch { display:none; position:absolute; z-index:2; inset:auto max(12px,env(safe-area-inset-right)) max(14px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left)); justify-content:space-between; align-items:end; --stick-size:clamp(67px,min(23vw,26dvh),106px); }
-  .mobile .touch { display:flex; }
+  .touch { display:none; position:absolute; z-index:2; inset:0; pointer-events:auto; touch-action:none; --stick-size:clamp(134px,min(46vw,52dvh),212px); --jump-right:max(12px,env(safe-area-inset-right)); --jump-bottom:max(14px,env(safe-area-inset-bottom)); }
+  .mobile .touch { display:block; }
+  .mobile .top { position:relative; z-index:3; }
   .mobile .help,.mobile .intro .controls { display:none; }
-  .mobile .duo .touch { --stick-size:clamp(49px,min(20vw,23dvh),88px); }
-  .mobile .duo [data-player="2"] .touch { right:max(12px,env(safe-area-inset-left)); bottom:max(14px,env(safe-area-inset-top)); left:max(12px,env(safe-area-inset-right)); }
+  .mobile .duo .touch { --stick-size:clamp(98px,min(40vw,46dvh),176px); }
+  .mobile .duo [data-player="2"] .touch { --jump-right:max(12px,env(safe-area-inset-left)); --jump-bottom:max(14px,env(safe-area-inset-top)); }
   .touch .joystick,.touch .jump { pointer-events:auto; touch-action:none; user-select:none; -webkit-user-select:none; border:1px solid var(--line); box-shadow:0 5px 0 #18272191,0 8px 18px #18272140; }
-  .joystick { position:relative; display:grid; place-items:center; width:var(--stick-size); height:var(--stick-size); border-radius:50%; background:var(--panel); opacity:.92; }
+  .touch .joystick { position:absolute; display:grid; place-items:center; width:var(--stick-size); height:var(--stick-size); translate:-50% -50%; border-radius:50%; background:var(--panel); opacity:.55; pointer-events:none; }
   .joystick::before { content:""; position:absolute; inset:15%; border:1px dashed var(--ui-emphasis); border-radius:50%; }
   .joystick-knob { width:47%; height:47%; border:1px solid var(--button-base); border-radius:50%; background:var(--player-color); box-shadow:inset 0 0 0 3px #ffffff30,0 2px 0 #1b251a89; pointer-events:none; }
-  .touch .jump { min-width:66px; min-height:clamp(44px,9dvh,62px); padding:0 12px; color:var(--button-ink); border-radius:13px; background:var(--player-color); font-size:14px; font-weight:850; }
+  .touch .jump { position:absolute; right:var(--jump-right); bottom:var(--jump-bottom); min-width:132px; height:clamp(88px,18dvh,124px); max-height:55%; padding:0 20px; color:var(--button-ink); border-radius:23px; background:var(--player-color); opacity:.65; font-size:20px; font-weight:850; }
   .touch .jump:active,.touch .jump.active { transform:translateY(3px); box-shadow:none; }
   body.mobile #hud.duo { grid-template-columns:minmax(0,1fr); grid-template-rows:repeat(2,minmax(0,1fr)); }
   body.mobile #hud.duo::after { top:50%; right:0; bottom:auto; left:0; width:auto; height:3px; translate:0 -50%; }
   body.mobile .duo .chrome[data-player="1"] { grid-row:2; padding-inline:max(9px,env(safe-area-inset-left)) max(9px,env(safe-area-inset-right)); }
   body.mobile .duo .chrome[data-player="2"] { grid-row:1; transform:rotate(180deg); padding-inline:max(9px,env(safe-area-inset-right)) max(9px,env(safe-area-inset-left)); }
-  body.mobile #hud:not(.duo) .chrome { padding-top:max(12px,env(safe-area-inset-top)); padding-inline:max(10px,env(safe-area-inset-left)) max(10px,env(safe-area-inset-right)); }
-  body.mobile .hud-button { width:41px; height:41px; }
-  body.mobile .duo .hud-button { width:37px; height:37px; }
   @media (max-width:740px) {
     .top { grid-template-columns:minmax(0,1fr) auto; gap:8px; }
     .progress { grid-row:2; grid-column:1/-1; padding:7px 10px; }
@@ -305,10 +308,6 @@
     .settings-bindings { grid-template-columns:1fr; }
     .intro .cta { padding-inline:8px; }
   }
-  @media (min-width:640px) {
-    body.mobile .duo .top { grid-template-columns:minmax(0,1fr) minmax(100px,300px) minmax(0,1fr); }
-    body.mobile .duo .progress { grid-row:auto; grid-column:auto; }
-  }
   @media (max-height:545px) {
     body.mobile .duo [data-ui="count"] { inset:36% 0 auto; font-size:clamp(42px,14dvh,76px); }
     .level-picker .pass-header { padding-block:9px; }
@@ -322,8 +321,68 @@
     .intro .actions { gap:8px 6px; }
     .intro .cta { min-height:40px; }
     .intro .menu-audio { min-height:34px; }
-    .touch .jump { min-height:41px; }
+    .touch .jump { height:82px; }
   }
+  body.mobile {
+    --mobile-hud-top:max(7px, env(safe-area-inset-top));
+    --mobile-hud-side:max(8px, env(safe-area-inset-left));
+    --mobile-hud-target:clamp(44px,14dvh,52px);
+  }
+  body.mobile #hud:not(.duo) .chrome {
+    padding:var(--mobile-hud-top) max(8px,env(safe-area-inset-right)) 0 var(--mobile-hud-side);
+  }
+  body.mobile #hud .top {
+    grid-template-columns:minmax(0,1fr) auto;
+    align-items:center;
+    gap:4px 7px;
+  }
+  body.mobile #hud:not(.duo) .logo { display:none; }
+  body.mobile #hud .progress {
+    grid-area:1 / 1;
+    width:min(100%,220px);
+    min-width:0;
+    padding:5px 7px;
+    border-radius:8px;
+    background:color-mix(in srgb,var(--panel) 78%,transparent);
+    box-shadow:none;
+  }
+  body.mobile #hud .progress-head { margin-bottom:4px; gap:4px; font-size:11px; }
+  body.mobile #hud .track { height:4px; }
+  body.mobile #hud .stats {
+    grid-area:1 / 2;
+    gap:4px;
+    padding:0;
+    background:none;
+    border:0;
+    box-shadow:none;
+  }
+  body.mobile #hud .stat {
+    padding:4px 5px;
+    border:0;
+    border-radius:7px;
+    background:color-mix(in srgb,var(--panel) 82%,transparent);
+  }
+  body.mobile #hud .stat small { margin-bottom:2px; font-size:9px; }
+  body.mobile #hud .stat strong { font-size:15px; }
+  body.mobile #hud .hud-button {
+    width:var(--mobile-hud-target);
+    height:var(--mobile-hud-target);
+    font-size:20px;
+    opacity:.72;
+  }
+  body:not(.mobile) #mobile-fullscreen { display:none; }
+  body.mobile #hud.duo .logo {
+    min-height:0;
+    padding:2px 5px;
+    border-radius:6px;
+    font-size:11px;
+    background:color-mix(in srgb,var(--panel) 78%,transparent);
+    box-shadow:none;
+  }
+  body.mobile #hud.duo .logo::before { width:4px; height:10px; }
+  body.mobile #hud.duo .progress { grid-area:2 / 1; }
+  body.mobile #hud.duo .stats { grid-area:1 / 2 / span 2; }
+  body.mobile #hud.duo [data-ui="count"] { font-size:clamp(40px,20dvh,80px); }
   @media (prefers-reduced-motion:reduce) { [data-ui="bar"],.cta,.menu-audio,.skin-choice,.skin-done { transition:none; } }
   .pass-sr {
     position:absolute; width:1px; height:1px; padding:0; margin:-1px;
@@ -748,7 +807,7 @@
     <div class="stats"><div class="stat"><small>Место</small><strong data-ui="place">—</strong></div><div class="stat stat-time"><small data-i18n="Time">Время</small><strong data-ui="time">0.0</strong></div><button data-ui="mute" class="hud-button" type="button" aria-label="Выключить звук" title="Звук (M)">♫</button><button data-ui="menu" class="hud-button" type="button" aria-label="Выбор режима" data-i18n-aria-label="Mode selection" title="Выбор режима (Esc)" data-i18n-title="Mode selection (Esc)">↩</button></div>
   </div>
   <div class="help"><span><kbd data-ui="move">WASD / ↑↓←→</kbd> <span data-i18n="Move">Движение</span></span><span><kbd data-ui="jump">Пробел</kbd> <span data-i18n="Jump">Прыжок</span></span><span><kbd data-ui="restart">R</kbd> <span data-i18n="Restart">Заново</span></span></div>
-  <div class="touch"><div class="joystick" role="group" aria-label="Движение" data-i18n-aria-label="Move"><span class="joystick-knob" aria-hidden="true"></span></div><button type="button" class="jump" data-i18n="Jump">Прыжок</button></div>
+  <div class="touch"><div class="joystick" hidden role="group" aria-label="Движение" data-i18n-aria-label="Move"><span class="joystick-knob" aria-hidden="true"></span></div><button type="button" class="jump" data-i18n="Jump">Прыжок</button></div>
   <div class="rider-marker" data-ui="tag1" aria-hidden="true" hidden>1</div><div class="rider-marker" data-ui="tag2" aria-hidden="true" hidden>2</div><div data-ui="toast" hidden></div><div data-ui="count" hidden></div>
 </section></template>
 <div class="screen" id="intro">
@@ -757,16 +816,80 @@
     <p data-i18n="Race above the clouds and battle on crumbling tiles.">Гонки над облаками и битва на ломающихся плитках.</p>
     <div class="actions">
       <button class="cta" id="start" type="button" data-i18n="One Player">Один игрок</button>
+      <button class="cta" id="multi-open" type="button" data-i18n="Multiplayer">Мультиплеер</button>
       <button class="cta duo-start" id="start-duo" type="button" data-i18n="Two Players">Два игрока</button>
       <button class="menu-audio pass-entry" id="pass-open" type="button"><span data-i18n="Pass">Пропуск</span><span class="pass-badge" aria-hidden="true" hidden></span></button>
-      <button class="menu-audio" id="skin-open" type="button" aria-controls="skin-screen" data-i18n="Skins">Скины</button>
-      <button class="menu-audio" id="settings-open" type="button" aria-controls="settings" data-i18n="Settings">Настройки</button>
-      <button class="menu-audio" id="intro-sound" type="button" aria-pressed="false" title="Включить музыку (M)" data-i18n="♫ Music">♫ Музыка</button>
+      <button class="menu-audio" id="mobile-fullscreen" type="button" data-i18n="Fullscreen">Полный экран</button>
+      <div class="intro-utility"><button class="menu-audio" id="skin-open" type="button" aria-controls="skin-screen" data-i18n="Skins">Скины</button>
+      <button class="menu-audio" id="settings-open" type="button" aria-controls="settings" data-i18n="Settings">Настройки</button></div>
     </div>
+    <p id="mobile-fullscreen-info" role="status" hidden></p>
     <div class="controls"><span><kbd id="intro-move-1">WASD</kbd> + <kbd id="intro-jump-1">Пробел</kbd></span><span><kbd id="intro-move-2">↑↓←→</kbd> + <kbd id="intro-jump-2">0</kbd> <span data-i18n="for Player 2">для второго игрока</span></span></div>
   </div>
   <div class="menu-scene" id="menu-scene" hidden></div>
 </div>
+<div class="multi-room-bar" data-multi="roomBar" hidden>
+  <button class="menu-audio" type="button" data-i18n="Room &amp; Invite">Комната и приглашение</button>
+  <span id="multi-room-state" data-multi="roomState" role="status"></span>
+</div>
+<div id="multiplayer-screen" data-multi="screen" hidden>
+  <aside class="multi-skin-preview"><div id="multi-skin-stage"></div><button class="menu-audio" data-multi="skin" type="button" data-i18n="Edit Skin">Изменить скин</button></aside>
+  <section class="multi-panel" aria-labelledby="multi-title">
+    <header class="pass-header">
+      <button class="menu-audio" type="button" data-multi="back" data-i18n="Back">Назад</button>
+      <h2 id="multi-title" data-i18n="Multiplayer">Мультиплеер</h2>
+    </header>
+    <form data-multi="form" novalidate>
+      <div class="multi-player">
+        <label><span data-i18n="Player Name">Имя игрока</span><input data-multi="name" maxlength="24" autocomplete="nickname"></label>
+      </div>
+      <label><span data-i18n="Connection">Подключение</span><select data-multi="mode"><option value="lan">LAN</option><option value="online">ONLINE</option></select></label>
+      <label data-multi="lanField"><span data-i18n="LAN server address (optional)">Адрес LAN-сервера (необязательно)</span><input data-multi="lan" placeholder="192.168.1.34:3000" autocapitalize="off" spellcheck="false"></label>
+      <label data-multi="onlineField" hidden><span data-i18n="WSS server address">WSS-адрес сервера</span><input data-multi="online" placeholder="wss://play.example.com" type="url" autocapitalize="off" spellcheck="false"></label>
+      <label><span data-i18n="Invite Link or Room Code">Приглашение или код комнаты</span><input data-multi="joinInput" autocapitalize="off" spellcheck="false"></label>
+      <div class="multi-actions">
+        <button class="menu-audio" type="submit" data-multi="join" data-i18n="Join Room">Подключиться</button>
+        <button class="menu-audio" type="button" data-multi="findLobbies" data-i18n="Find LAN Lobbies">Найти лобби в LAN</button>
+      </div>
+      <fieldset data-multi="worldSettings">
+        <legend data-i18n="New Room">Новая комната</legend>
+        <div class="multi-world">
+          <label><span data-i18n="Game Mode">Режим игры</span><select data-multi="gameMode"></select></label>
+          <label data-multi="mapField"><span data-i18n="Map">Карта</span><select data-multi="map"></select></label>
+        </div>
+        <label class="multi-bots"><input type="checkbox" data-multi="addBots" checked><span data-i18n="Add bots">Добавить ботов</span></label>
+        <div class="multi-actions">
+          <button class="cta" type="button" data-multi="create" data-i18n="Create Room">Создать комнату</button>
+        </div>
+      </fieldset>
+    </form>
+    <div class="multi-session" data-multi="session" hidden>
+      <p data-multi="roomTitle"></p>
+      <p data-multi="roomWorld"></p>
+      <p data-multi="lobbyInfo" role="status" hidden></p>
+      <ul data-multi="roster" hidden></ul>
+      <label><span data-i18n="Invite Link">Ссылка-приглашение</span><input data-multi="invite" readonly></label>
+      <label data-multi="inviteHostField"><span data-i18n="Override invite IPv4 (optional)">Другой IPv4 для ссылки (необязательно)</span><input data-multi="inviteHost" placeholder="192.168.1.34" inputmode="decimal" spellcheck="false"></label>
+      <div class="multi-actions">
+        <button class="cta" type="button" data-multi="startGame" data-i18n="Start Game" hidden>Начать игру</button>
+        <button class="menu-audio" type="button" data-multi="fullscreen" data-i18n="Fullscreen">Полный экран</button>
+        <button class="cta" type="button" data-multi="copy" data-i18n="Copy Link">Копировать ссылку</button>
+        <button class="menu-audio" type="button" data-multi="share" data-i18n="Share Link" hidden>Поделиться ссылкой</button>
+        <button class="menu-audio" type="button" data-multi="solo" data-i18n="Single Player" hidden>Одиночная игра</button>
+        <button class="menu-audio" type="button" data-multi="leave" data-i18n="Leave Room">Покинуть комнату</button>
+      </div>
+    </div>
+    <p class="multi-status" data-multi="status" role="status"></p>
+  </section>
+</div>
+<dialog id="lan-lobbies" class="multi-panel" data-multi="lanDialog" aria-labelledby="lan-lobbies-title">
+  <header class="pass-header">
+    <button class="menu-audio" type="button" data-multi="closeLobbies" data-i18n="Back">Назад</button>
+    <h2 id="lan-lobbies-title" data-i18n="LAN Lobbies">Лобби в локальной сети</h2>
+  </header>
+  <p class="multi-status" data-multi="lobbyStatus" role="status"></p>
+  <ul class="multi-lobbies" data-multi="lobbies"></ul>
+</dialog>
 <div id="level-screen" class="level-screen" hidden>
   <section class="level-picker" aria-labelledby="level-title">
     <header class="pass-header"><button class="menu-audio" id="level-back" type="button" data-i18n="← Exit">← Выход</button><h2 id="level-title">Режимы</h2></header>
@@ -940,6 +1063,7 @@
     <button class="skin-done" id="pass-reward-dismiss" type="button" autofocus>Продолжить</button>
   </div>
 </dialog>
+<script src="client/multiplayer.js"></script>
 <script src="assets/world-previews.js"></script>
 <script>
 (() => {
@@ -983,10 +1107,11 @@
   const gl = canvas.getContext('webgl', { alpha:true, antialias:true, premultipliedAlpha:false, stencil:true });
   if (!gl) {
     $('intro').querySelector('p').textContent=tr('Для игры нужен браузер с включённым WebGL.','This game requires a browser with WebGL enabled.');
-    $('start').hidden = $('start-duo').hidden = $('intro-sound').hidden = $('skin-open').hidden = $('settings-open').hidden = true;
+    $('start').hidden = $('start-duo').hidden = $('skin-open').hidden = $('settings-open').hidden = true;
     return;
   }
   const hasStencil=Boolean(gl.getContextAttributes()?.stencil);
+  const instancing=gl.getExtension('ANGLE_instanced_arrays');
 
   const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
   const mix = (a, b, t) => a + (b - a) * t;
@@ -1022,6 +1147,7 @@
   const program = gl.createProgram();
   gl.attachShader(program, shader(gl.VERTEX_SHADER, `
     attribute vec3 position, normal;
+    attribute vec2 arenaOffset;
     uniform mat4 vp, model, bodyFrame, dynamicLightVP;
     uniform bool dynamicShadowEnabled;
     uniform vec2 waistBend;
@@ -1073,6 +1199,7 @@
         w = bodyFrame * w;
         worldNormal = mat3(bodyFrame) * worldNormal;
       }
+      w.xz += arenaOffset;
       p = w.xyz;
       lightPoint = dynamicShadowEnabled ? (dynamicLightVP * w).xyz * 0.5 + 0.5 : vec3(0.0);
       n = normalize(worldNormal);
@@ -1378,6 +1505,7 @@
   gl.uniform3f(uniform.fogTint,.76,.91,.92);
   const position = gl.getAttribLocation(program,'position');
   const normal = gl.getAttribLocation(program,'normal');
+  const arenaOffset=gl.getAttribLocation(program,'arenaOffset');
   gl.enableVertexAttribArray(position);
   gl.enableVertexAttribArray(normal);
 
@@ -2212,13 +2340,6 @@
     [[-.156,-.039],[-.158,-.083],[-.194,-.124]],
     [[.073,.147],[.126,.115],[.163,.065],[.176,0],[.163,-.065],[.126,-.115],[.073,-.147]]
   ],.036,.78,faceCenter,[[-.161,.069,.029],[-.159,-.048,.026]]);
-  const faceStarEye=x=>[
-    [x,.123],[x+.024,.036],[x+.102,.013],[x+.024,-.011],[x,-.099],
-    [x-.025,-.011],[x-.102,.013],[x-.025,.036],[x,.123]
-  ];
-  const faceTextStarlight=geometryFaceLines([
-    faceStarEye(-.195),[[-.060,-.104],[.060,-.104]],faceStarEye(.195)
-  ],.033,.62,faceCenter);
   const faceSwirl=x=>Array.from({length:29},(_,i)=>{
     const t=i/28,angle=t*TAU*1.39,radius=.101*mix(.22,1,t);
     return [x+radius*Math.cos(angle),.026+radius*Math.sin(angle)];
@@ -2397,7 +2518,7 @@
   let dynamicShadowPass=null;
   let graphicsTier=1;
   let sceneOpacity=1;
-  function draw(shape,x,y,z,sx,sy,sz,color,yaw=0,alpha=1,roll=0,finish=material.plain,pitch=0,bend=null,bodyFrame=null,waist=null,effect=0,inkEdge=false) {
+  function draw(shape,x,y,z,sx,sy,sz,color,yaw=0,alpha=1,roll=0,finish=material.plain,pitch=0,bend=null,bodyFrame=null,waist=null,effect=0,inkEdge=false,instances=0) {
     if (dynamicShadowPass && effect===finishEffect.cloud) return;
     if (activeMesh !== shape) {
       activeMesh = shape;
@@ -2448,7 +2569,8 @@
         gl.uniform3fv(uniform.sausagePivot,bend.pivot);
       }
     }
-    gl.drawArrays(gl.TRIANGLES,0,shape.count);
+    if (instances) instancing.drawArraysInstancedANGLE(gl.TRIANGLES,0,shape.count,instances);
+    else gl.drawArrays(gl.TRIANGLES,0,shape.count);
     if (inkEdge) {
       gl.cullFace(gl.FRONT);
       gl.uniform2f(uniform.outlineSize,outlineX*.69,outlineY*.69);
@@ -2627,7 +2749,7 @@
     const lanes=['mint','plum'];
     const between=(min,max)=>mix(min,max,next());
     const direction=next()<.5 ? -1 : 1;
-    const rhythm=between(0,TAU),opening=4+Math.floor(next()*3);
+    const rhythm=between(0,TAU),opening=3+Math.floor(next()*2);
     const path=[{x:0,y:0,z:0,heading:0}];
     function advance(distance,turn,rise) {
       const prev=path.at(-1),heading=prev.heading+turn;
@@ -2643,7 +2765,7 @@
     // Grow the climb along a seeded arc and tighten its radius on the upper lap.
     // The outer edge of the lower lap stays exposed as a landing below the upper one.
     const entry=path.at(-1),radius=between(...profile.curvature);
-    const turnCount=between(1.10,1.24),endAngle=TAU*turnCount,inset=between(1.85,3.15);
+    const turnCount=between(.49,.57),endAngle=TAU*turnCount,inset=between(1.85,3.15);
     const c=Math.cos(entry.heading),s=Math.sin(entry.heading);
     const uneven=between(.30,.68);
     function arc(angle) {
@@ -2660,25 +2782,17 @@
     }
     const upper=path.length-1;
     const tailTurn=next()<.5 ? -1 : 1;
-    for (let i=0,count=5+Math.floor(next()*4);i<count;i++) {
+    for (let i=0,count=2+Math.floor(next()*2);i<count;i++) {
       advance(between(7.02,7.60),tailTurn*between(.025,.20),between(.64,1.01));
     }
 
     const chuteRows=new Map();
-    function addDescent(curved) {
-      advance(7.72,0,.81);
-      const start=path.length-1,side=next()<.5 ? 0 : 1;
-      const bend=curved ? (side ? 1 : -1)*between(4.30,5.55) : 0;
-      for (let i=0;i<3;i++) advance(between(7.56,8.16),0,-between(2.08,2.41));
-      const chute={start,end:path.length-1,lane:lanes[side],bend};
-      for (let i=start;i<=chute.end;i++) chuteRows.set(i,chute);
-    }
-    addDescent(profile.slide || next()<.73);
-    if (profile.slide || next()<.36) {
-      const turn=tailTurn*between(.09,.20);
-      for (let i=0;i<3;i++) advance(between(7.36,8.03),turn,between(.78,1.06));
-      addDescent(next()<.65);
-    }
+    advance(7.72,0,.81);
+    const start=path.length-1,side=next()<.5 ? 0 : 1;
+    const bend=(profile.slide || next()<.73) ? (side ? 1 : -1)*between(4.30,5.55) : 0;
+    for (let i=0;i<3;i++) advance(between(7.56,8.16),0,-between(2.08,2.41));
+    const chute={start,end:path.length-1,lane:lanes[side],bend};
+    for (let i=start;i<=chute.end;i++) chuteRows.set(i,chute);
     advance(7.7,0,.86);
 
     const trapBags=lanes.map(()=>[]);
@@ -2984,8 +3098,8 @@
   function slideSurface(p,t,lane) {
     return mix(p.y,p.slideTo.y,slideDrop(t))+slideLip(lane,t);
   }
-  const arenaColors=['#ffcf62','#83e2ac','#6bcfee','#bb9aee','#ff9aaf'];
-  const arenaRadii=[10,10.8,11.6,12.4,13.2];
+  const arenaColors=['#ffcf62','#6bcfee','#ff9aaf'];
+  const arenaRadii=[10,11.6,13.2];
   const arenaStep=2.6,arenaTileWidth=arenaStep-.075,arenaFloorHeight=5.4;
   const arenaFadeSeconds=.68, fadingArenaTiles=new Set();
   const arenaGridRadius=Math.floor(arenaRadii.at(-1));
@@ -3009,7 +3123,7 @@
   const tilesMode={name:'Падающие плитки',nameEn:'Falling Tiles',
     mechanics:['Удержись на исчезающих плитках','Stay on the disappearing tiles']};
   const arena=buildTilesMap('tiles','Классическая арена','Classic Arena',
-    ['Пять этажей цветных плиток над облаками','Five floors of colorful tiles above the clouds']);
+    ['Три этажа цветных плиток над облаками','Three floors of colorful tiles above the clouds']);
   const neonArena=buildTilesMap('neon','Неон','Neon',
     ['Графитовые плитки высоко над ночным городом','Graphite tiles above a neon city at night']);
   const tilesMaps=new Map([[arena.style,arena],[neonArena.style,neonArena]]);
@@ -4277,7 +4391,6 @@
     xd:{name:'XD',glyphs:faceTextXD},
     zeros:{name:'0_0',glyphs:faceTextZeros},
     winky:{name:';)',glyphs:faceTextWinky},
-    starlight:{name:'✦_✦',glyphs:faceTextStarlight},
     dizzy:{name:'@_@',glyphs:faceTextDizzy},
     happy:{name:'^ᴗ^',glyphs:faceTextHappy},
     gasp:{name:':O',glyphs:faceTextGasp}
@@ -4303,10 +4416,10 @@
   const passStorage='pryg-skok-pass-v1';
   // Existing claims keep their original keys when a reward moves on the timeline.
   const originalHatXP={baseball:430,winterBeanie:705,arcade:1135,roundGlasses:1225,bathyscaphe:1590,woolBeret:1690,donutReactor:2090,canvasBucket:2220,duck:2910,lighthouse:3020,dragonHelm:3750,gildedCaravel:5020,crown:5300,cone:'hat:cone',waffle:'hat:waffle',greenhouse:'hat:greenhouse'};
-  const originalFaceXP={flat:0,winky:360,grin:580,starlight:845,uwu:1170,angry:1950,dizzy:1990,happy:2355,pinched:3060,gasp:3500,xd:4100,zeros:4340};
+  const originalFaceXP={flat:0,winky:360,grin:580,uwu:1170,angry:1950,dizzy:1990,happy:2355,pinched:3060,gasp:3500,xd:4100,zeros:4340};
   const passRewards=[
     [0,'face','flat'],[60,'dogs',15],[110,'face','winky'],[150,'mode','tiles'],[210,'face','grin'],
-    [240,'dogs',25],[275,'face','starlight'],[320,'mode','spinner'],[360,'face','uwu'],[480,'face','angry'],
+    [240,'dogs',25],[320,'mode','spinner'],[360,'face','uwu'],[480,'face','angry'],
     [540,'dogs',15],[620,'face','dizzy'],[660,'map','clockwork'],[745,'face','happy'],[780,'dogs',15],
     [824,'face','pinched'],[900,'dogs',25],[950,'face','gasp'],[980,'dogs',15],[1030,'map','books'],
     [1065,'face','xd'],[1100,'dogs',15],[1135,'hat','cone'],[1200,'face','zeros'],[1300,'dogs',25],
@@ -4403,7 +4516,7 @@
   function passAwardXP(rank,classicRace=false) {
     const base=passXPByPlace[rank-1] ??
       (classicRace && rank>passXPByPlace.length ? classicParticipationXP[rank-passXPByPlace.length-1] ?? 2 : 0);
-    const xp=base ? Math.max(1,Math.round(base*difficultyXPMultiplier(raceDifficulty()))) : 0;
+    const xp=base ? 3*Math.max(1,Math.round(base*difficultyXPMultiplier(raceDifficulty()))) : 0;
     const before=passProfile.xp;
     const after=Math.min(passMaxXP,before+xp);
     passProfile.xp=after;
@@ -4471,7 +4584,7 @@
   const cosmeticThumbnailSize=320;
   const skinPassKinds={headwear:'hat',expression:'face',style:'style'};
   const skins=loadSkins();
-  let skinOpen=false, skinSlot=0, pendingSkinPurchase=null;
+  let skinOpen=false, skinSlot=0, pendingSkinPurchase=null, skinReturn=null;
   let skinPreviewFocus=null,skinPreviewZoom=1,skinPreviewAim=1.51,skinPreviewHatShift=0;
   skinRunners.forEach((a,index)=>applySkin(index));
   const bots=Array.from({length:24},(_,i)=>{
@@ -4485,7 +4598,11 @@
   const actors=[player,...bots];
   let humans=[player],split=false;
   for (const a of [player,second]) a.camera={eye:[26,31,45],aim:[3,12,-18],yaw:0,drop:0,vp:new Float32Array(16)};
-  let mode='intro', raceTime=0, countdown=0, wallTime=0, spawnCount=0;
+  let mode='intro', raceTime=0, countdown=0, countdownEnds=0, wallTime=0, spawnCount=0;
+  let multiplayer, pendingNetworkDeck, networkLife=0, scoredNetworkRound;
+  const networkBotCount=6;
+  const networkRunners=new Map(), networkBots=[], networkArenaTiles=new Set();
+  let savedSpinnerPalette;
   let selectedDuo=false, pickerPage=null, selectedClassicStyle;
   const pendingPreviews=new Map(), levelPreviews=new Map();
   const classicStylePreviews=new Map();
@@ -4679,7 +4796,8 @@
       },tr('Получить','Collect'));
     } else button.focus({preventScroll:true});
   }
-  function showSkinEditor() {
+  function showSkinEditor(onClose) {
+    skinReturn=typeof onClose==='function' ? onClose : null;
     clearControls();
     clearMenuTransition();
     skinOpen=true;
@@ -4689,6 +4807,7 @@
     skinPreviewHatShift=skinPreviewFocus==='headwear' ? 1 : 0;
     $('intro').hidden=true;
     $('skin-screen').hidden=false;
+    if (skinReturn) $('multiplayer-screen').hidden=true;
     updatePassWallet();
     updateSkinEditor();
     clearSkinName();
@@ -4700,9 +4819,12 @@
     saveSkins();
     skinOpen=false;
     $('skin-screen').hidden=true;
-    $('intro').hidden=false;
+    $('intro').hidden=Boolean(skinReturn);
     updatePassWallet();
-    $('skin-open').focus({preventScroll:true});
+    const onClose=skinReturn;
+    skinReturn=null;
+    if (onClose) onClose();
+    else $('skin-open').focus({preventScroll:true});
   }
   function bindSkinEditor() {
     $('skin-open').onclick=showSkinEditor;
@@ -4755,8 +4877,8 @@
     const wheel=$('skin-wheel');
     let pointer=null;
     function choose(event) {
-      const skin=skins[skinSlot],color=skin[skinColorKey(skin.style)];
       if (brightness.disabled || pointer.slot!==skinSlot) return;
+      const color=skins[skinSlot].sausageColor;
       const bounds=wheel.getBoundingClientRect(), radius=bounds.width/2;
       const x=event.clientX-bounds.left-radius,y=event.clientY-bounds.top-radius;
       const s=Math.min(1,length(x,y)/radius);
@@ -4777,7 +4899,7 @@
     };
     wheel.onkeydown=event=>{
       if (brightness.disabled) return;
-      const skin=skins[skinSlot],{h,s}=skin[skinColorKey(skin.style)];
+      const {h,s}=skins[skinSlot].sausageColor;
       const step=event.shiftKey ? 16 : 4;
       if (event.key==='ArrowLeft' || event.key==='ArrowRight') {
         editSkinColor({h:(h+360+(event.key==='ArrowLeft' ? -step : step))%360});
@@ -5538,7 +5660,7 @@
   function bindInterfaceSounds() {
     document.addEventListener('click',event=>{
       const target=event.target.closest?.('button:not(:disabled),summary,#skin-wheel[aria-disabled="false"]');
-      if (!target || target.matches('#intro-sound,#skin-purchase-confirm,[data-ui="mute"],.jump,.pass-item .pass-item-card') ||
+    if (!target || target.matches('#skin-purchase-confirm,[data-ui="mute"],.jump,.pass-item .pass-item-card') ||
           target.closest('#pass-reward')) return;
       playInterfaceClick();
     });
@@ -5557,11 +5679,7 @@
     music.setTrack(muted || mode==='finished' ? null : track);
   }
   function updateSoundControls() {
-    const enabled=!!music && !muted;
-    $('intro-sound').setAttribute('aria-pressed',String(enabled));
     const shortcut=keyLabel(settings.bindings.sound);
-    const musicAction=enabled ? tr('Выключить музыку','Turn off music') : tr('Включить музыку','Turn on music');
-    $('intro-sound').title=`${musicAction} (${shortcut})`;
     for (const a of [player,second]) {
       a.ui.mute.textContent=muted ? '×♪' : '♫';
       a.ui.mute.setAttribute('aria-label',muted ? tr('Включить звук','Unmute') : tr('Выключить звук','Mute'));
@@ -5610,7 +5728,7 @@
     const ground=tile ?? rows[0][0], y=ground.y;
     const yaw=tile ? Math.atan2(-x,z) : 0;
     Object.assign(a,{x,z,y,vx:0,vy:0,vz:0,ground,from:ground,target:null,
-      stage:0,rank:0,finishTime:0,respawnAt:0,launchY:y,ghost:0,knock:0,buffer:0,impact:0,step:0,face:tile ? Math.atan2(-x,-z) : 0,squash:0,
+      stage:0,rank:0,eliminated:false,networkDone:false,finishTime:0,respawnAt:0,launchY:y,ghost:0,knock:0,buffer:0,impact:0,step:0,face:tile ? Math.atan2(-x,-z) : 0,squash:0,
       arenaYaw:yaw,arenaTarget:null,arenaJumpCheck:0,arenaAttackAt:0,arenaAttackUntil:0,arenaRival:null,
       ragdoll:null,slide:null,movingContacts:new Set(), sausage:{x:0,z:0,dx:0,dz:0,vx:0,vz:0,onGround:true},
       zipper:{sway:0,lift:0,swaySpeed:0,liftSpeed:0},
@@ -5791,7 +5909,10 @@
     updatePassWallet();
     $(selectedDuo ? 'start-duo' : 'start').focus({preventScroll:true});
   }
-  function showMenu() { showPicker(selectedDuo); }
+  function showMenu() {
+    if (multiplayer?.active) multiplayer.show();
+    else showPicker(selectedDuo);
+  }
   function startRace(map,retry=false,style) {
     clearControls();
     clearMenuTransition();
@@ -5828,6 +5949,10 @@
     reset(retry);
   }
   function playAgain(retry=false) {
+    if (multiplayer?.active) {
+      if (multiplayer.canRematch) multiplayer.rematch();
+      return;
+    }
     const entry=isTiles(level) ? selectedTilesMap ?? level : isSurvival(level) ? level : classic;
     startRace(entry,retry===true,selectedClassicStyle);
   }
@@ -5868,35 +5993,35 @@
     assignFastBots();
     const radius=arenaRadii[0];
     const edge=isTiles(level) ? [...level.floors[0].tiles.values()].filter(p=>length(p.i,p.j)>=radius-1.15) : [];
-    for (const [index,a] of actors.entries()) {
-      const angle=index/actors.length*TAU;
-      if (level===spinnerArena) {
-        const x=Math.sin(angle)*(spinnerRadius-4),z=Math.cos(angle)*(spinnerRadius-4);
-        spawn(a,true,{x,z,y:spinnerDeck.y});
-        a.ground=a.from=spinnerDeck;
-        a.ready=.08+Math.random()*.48;
-        if (!a.human) {
-          const profile=spinnerTemperaments[(a.id-1)%spinnerTemperaments.length];
-          a.speed=(a.fastBot ? 7.65+(a.id%3)*.12 : profile.speed+(a.id%4)*.10)*npcPace[a.npcDifficulty].spinner;
-          a.spinnerAI={profile,heading:a.face,target:null,flank:a.id%2 ? -1 : 1,
-            goalX:x,goalZ:z,reconsiderAt:.08+(a.id%5)*.055,jumpCheckAt:0,
-            noticeAt:.20+(a.id%7)*.047,dodgeAt:0,dodgeUntil:0,dodgeReady:0,dodgeX:0,dodgeZ:0};
-        }
-        continue;
+    for (const [index,a] of actors.entries()) spawnSurvivalRunner(a,index/actors.length*TAU,edge);
+  }
+  function spawnSurvivalRunner(a,angle,edge,radius=arenaRadii[0]) {
+    if (level===spinnerArena) {
+      const x=Math.sin(angle)*(spinnerRadius-4),z=Math.cos(angle)*(spinnerRadius-4);
+      spawn(a,true,{x,z,y:spinnerDeck.y});
+      a.ground=a.from=spinnerDeck;
+      a.ready=.08+Math.random()*.48;
+      if (!a.human) {
+        const profile=spinnerTemperaments[(a.id-1)%spinnerTemperaments.length];
+        a.speed=(a.fastBot ? 7.65+(a.id%3)*.12 : profile.speed+(a.id%4)*.10)*npcPace[a.npcDifficulty].spinner;
+        a.spinnerAI={profile,heading:a.face,target:null,flank:a.id%2 ? -1 : 1,
+          goalX:x,goalZ:z,reconsiderAt:.08+(a.id%5)*.055,jumpCheckAt:0,
+          noticeAt:.20+(a.id%7)*.047,dodgeAt:0,dodgeUntil:0,dodgeReady:0,dodgeX:0,dodgeZ:0};
       }
-      const x=Math.sin(angle)*arenaStep*radius,z=Math.cos(angle)*arenaStep*radius;
-      let closest=0;
-      for (let i=1;i<edge.length;i++) {
-        if (length(edge[i].x-x,edge[i].z-z)<length(edge[closest].x-x,edge[closest].z-z)) closest=i;
-      }
-      const [tile]=edge.splice(closest,1);
-      spawn(a,true,tile);
-      a.tileStyle=['rusher','cautious','steady'][(a.id-1)%3];
-      a.speed=a.human ? 8.5 : a.fastBot ? 7.35+Math.random()*.40 :
-        (a.tileStyle==='rusher' ? 5.45 : 4.85)+Math.random()*.75;
-      if (!a.human) a.speed*=npcPace[a.npcDifficulty].tiles;
-      a.ready=.05+Math.random()*.24;
+      return;
     }
+    const x=Math.sin(angle)*arenaStep*radius,z=Math.cos(angle)*arenaStep*radius;
+    let closest=0;
+    for (let i=1;i<edge.length;i++) {
+      if (length(edge[i].x-x,edge[i].z-z)<length(edge[closest].x-x,edge[closest].z-z)) closest=i;
+    }
+    const [tile]=edge.splice(closest,1);
+    spawn(a,true,tile);
+    a.tileStyle=['rusher','cautious','steady'][(a.id-1)%3];
+    a.speed=a.human ? 8.5 : a.fastBot ? 7.35+Math.random()*.40 :
+      (a.tileStyle==='rusher' ? 5.45 : 4.85)+Math.random()*.75;
+    if (!a.human) a.speed*=npcPace[a.npcDifficulty].tiles;
+    a.ready=.05+Math.random()*.24;
   }
   function resetLevel() {
     raceTime=0; spawnCount=0;
@@ -5920,10 +6045,354 @@
     else spawnClassic();
     assignBotStyles();
   }
+  function networkWorlds() {
+    return [
+      {id:'classic',name:displayName(classic),maps:generatorProfiles.map(map=>({id:map.style,name:displayName(map)}))},
+      {id:'tiles',name:displayName(tilesMode),maps:[...tilesMaps.values()].map(map=>({id:map.style,name:displayName(map)}))},
+      {id:'spinner',name:displayName(spinnerArena),maps:[{id:'spinner',name:displayName(spinnerArena)}]}
+    ];
+  }
+
+  function startNetworkRace(slot,time,world='spiral',seed=193,delay=0) {
+    clearControls();
+    clearMenuTransition();
+    pickerPage=null;
+    activeDifficulty={...defaultDifficulty};
+    resultProgress=undefined;
+    revealingResultXP=false;
+    const tiles=tilesMaps.get(world);
+    const map=world==='spinner' ? spinnerArena : tiles ? buildTilesMap(tiles.style,tiles.name,tiles.nameEn,tiles.mechanics)
+      : generateCourse(seed,undefined,world);
+    selectLevel(map);
+    if (map===spinnerArena && !savedSpinnerPalette) {
+      savedSpinnerPalette=spinnerColors;
+      spinnerColors=spinnerPalette(167);
+    }
+    course.forEach((deck,index)=>{ deck.networkIndex=index; });
+    fadingArenaTiles.clear();
+    networkArenaTiles.clear();
+    for (const id of networkRunners.keys()) removeNetworkRunner(id);
+    resetNetworkBots();
+    configureRace(false);
+    actors.splice(0,actors.length,player);
+    finishers.length=particles.length=0;
+    pendingNetworkDeck=undefined;
+    networkLife=0;
+    rebaseCourseClock(time);
+    player.networkSlot=slot;
+    spawnNetworkActor(player,true);
+    resetCamera(player);
+    player.ui.place.previousElementSibling.textContent=tr('Игроки','Players');
+    $('again').textContent=tr('Ещё раунд','Another Round');
+    $('again').hidden=true;
+    $('result-menu').textContent=tr('Комната','Room');
+    player.ui.toast.hidden=player.ui.count.hidden=true;
+    $('intro').hidden=$('level-screen').hidden=$('result').hidden=true;
+    $('hud').hidden=false;
+    updatePassWallet(false);
+    soundReady();
+    updateSoundControls();
+    document.activeElement?.blur();
+    countdown=delay;
+    mode=delay>0 ? 'countdown' : 'running';
+    if (delay>0) {
+      player.ui.count.hidden=false;
+      player.ui.count.textContent=Math.ceil(delay);
+    }
+    updateHud();
+  }
+
+  function rebaseCourseClock(time) {
+    raceTime=time;
+    if (isSurvival(level)) return;
+    updateCourse(STEP);
+    for (const deck of course) {
+      deck.dx=deck.dy=deck.dz=0;
+      deck.previousPose=null;
+    }
+  }
+
+  function removeNetworkRunner(id) {
+    const a=networkRunners.get(id);
+    a.marker.remove();
+    networkRunners.delete(id);
+    colorCache.delete(a.casing);
+    colorCache.delete(a.rim);
+  }
+
+  function resetNetworkBots() {
+    for (const a of networkBots) a.marker.remove();
+    for (const id of networkRunners.keys()) if (id.startsWith('bot-')) removeNetworkRunner(id);
+    networkBots.length=0;
+    actors.splice(0,actors.length,player);
+  }
+
+  function spawnNetworkActor(a,initial) {
+    if (isSurvival(level)) {
+      let edge=[];
+      if (isTiles(level)) {
+        edge=[...level.floors[0].tiles.values()];
+      }
+      const slots=classicStartColumns+(multiplayer.lobby ? 0 : networkBotCount);
+      spawnSurvivalRunner(a,a.networkSlot/slots*TAU,edge,4.5);
+      a.ready+=raceTime;
+    } else {
+      spawn(a,initial,null,a.networkSlot);
+      a.x+=rows[0][0].x0;
+      a.z+=rows[0][0].z0;
+      if (initial) a.ready+=raceTime;
+    }
+    if (initial && a.human) a.ready=raceTime;
+  }
+
+  function syncNetworkBots(slots) {
+    for (let i=networkBots.length-1;i>=0;i--) {
+      if (slots.includes(networkBots[i].networkBot)) continue;
+      networkBots[i].marker.remove();
+      networkBots.splice(i,1);
+    }
+    for (const slot of slots) {
+      if (networkBots.some(a=>a.networkBot===slot)) continue;
+      const a={...bots[slot],style:'none',fastBot:slot===1 || slot===4,networkBot:slot,
+        networkLife:0,networkSlot:multiplayer.lobby ? slot : classicStartColumns+slot,marker:networkMarker(networkBotName(slot),true)};
+      spawnNetworkActor(a,true);
+      networkBots.push(a);
+    }
+    actors.splice(0,actors.length,player,...networkBots);
+  }
+
+  function respawnNetworkBot(a) {
+    a.networkLife++;
+    a.pendingDeck=undefined;
+    spawnNetworkActor(a,false);
+  }
+
+  function endNetworkRace() {
+    for (const id of networkRunners.keys()) removeNetworkRunner(id);
+    resetNetworkBots();
+    pendingNetworkDeck=undefined;
+    scoredNetworkRound=undefined;
+    resultProgress=undefined;
+    revealingResultXP=false;
+    $('result').hidden=true;
+    $('again').hidden=false;
+    $('result-menu').textContent=tr('Режимы','Game Modes');
+    player.ui.tag1.hidden=player.ui.tag2.hidden=true;
+    $('hud').hidden=true;
+    if (savedSpinnerPalette) {
+      spinnerColors=savedSpinnerPalette;
+      savedSpinnerPalette=undefined;
+    }
+    networkArenaTiles.clear();
+    fadingArenaTiles.clear();
+    selectLevel(introCourse);
+    configureRace(false);
+    particles.length=0;
+    raceTime=0;
+    mode='intro';
+    updatePassWallet(false);
+  }
+
+  function networkSkin() {
+    const {headwear,expression,style,casing}=player;
+    return {headwear,expression,style,casing};
+  }
+
+  function networkPose(a=player,life=networkLife) {
+    const rounded=n=>Math.round(n*1000)/1000;
+    const flags=Number(Boolean(a.ground)) | Number(a.jumped)*2 | Number(Boolean(a.respawnAt))*4 |
+      Number(Boolean(a.slide))*8 | Number(a.ghost>0)*16;
+    const body=a.ragdoll ? bodyParts.flatMap(([key])=>{
+      const {x,y,z}=a.ragdoll.joints[key];
+      return [rounded(x-a.x),rounded(y-a.y),rounded(z-a.z)];
+    }) : null;
+    return [a.x,a.y,a.z,a.vx,a.vy,a.vz,angleTo(0,a.face),(a.step%TAU+TAU)%TAU,a.squash,
+      a.sausage.x,a.sausage.z,a.zipper.sway,a.zipper.lift].map(rounded).concat([flags,life,body]);
+  }
+
+  const networkBotName=slot=>tr(`Бот ${slot+1}`,`Bot ${slot+1}`);
+
+  function networkMarker(name,bot=false) {
+    const marker=document.createElement('span');
+    marker.className=bot ? 'rider-marker multi-bot-name' : 'rider-marker multi-remote-name';
+    marker.textContent=name;
+    marker.hidden=true;
+    player.ui.root.append(marker);
+    return marker;
+  }
+
+  function networkBotUpdates() {
+    return networkBots.filter(a=>!a.rank).map(a=>{
+      const update=[a.networkBot,networkPose(a,a.networkLife)];
+      if (a.pendingDeck!==undefined) update.push(a.pendingDeck);
+      return update;
+    });
+  }
+
+  function clearNetworkBotDecks() {
+    for (const a of networkBots) a.pendingDeck=undefined;
+  }
+
+  function syncNetworkRace({time,startAt,players,platforms,bots:botPoses=[],botSlots,standings}) {
+    if (multiplayer.hostsBots) syncNetworkBots(botSlots ?? Array.from({length:networkBotCount},(_,i)=>i));
+    else if (networkBots.length) resetNetworkBots();
+
+    const active=new Set();
+    function sample(id,slot,name,skin,pose,poseTime,bot=false) {
+      active.add(id);
+      let a=networkRunners.get(id);
+      if (!a) {
+        const style=Object.hasOwn(skinStyles,skin.style) ? skin.style : 'none';
+        const head=styleAllowsHeadwear(style) && headwearIds.includes(skin.headwear) ? skin.headwear : 'none';
+        const expression=expressionIds.includes(skin.expression) ? skin.expression : defaultExpression;
+        const palette=/^#[0-9a-f]{6}$/i.test(skin.casing) ? sausagePalette(skin.casing) : defaultSausagePalette;
+        a={id:(bot ? 48 : 32)+slot,headwear:head,expression,style,...palette,color:hotDog.crust,
+          marker:networkMarker(name,bot),samples:[]};
+        networkRunners.set(id,a);
+      }
+      const previous=a.samples.at(-1);
+      const stamp=Number.isFinite(poseTime) ? poseTime-startAt : time;
+      if (previous?.time>=stamp) return;
+      if (previous && previous.pose[14]!==pose[14]) a.samples.length=0;
+      a.samples.push({time:stamp,pose});
+      if (a.samples.length>12) a.samples.shift();
+    }
+    for (const {id,slot,name,skin,pose,poseTime} of players) {
+      if (id!==multiplayer.id && pose) sample(id,slot,name,skin,pose,poseTime);
+    }
+    if (!multiplayer.hostsBots) for (const [slot,pose,poseTime] of botPoses) {
+      sample(`bot-${slot}`,slot,networkBotName(slot),{...bots[slot],style:'none'},pose,poseTime,true);
+    }
+    for (const id of networkRunners.keys()) if (!active.has(id)) removeNetworkRunner(id);
+    for (const [index,breakAt,returnAt] of platforms) {
+      const deck=course[index];
+      if (!deck) continue;
+      if (deck.kind==='crumble') Object.assign(deck,{breakAt,returnAt});
+      else if (deck.kind==='spring') deck.pressedAt=breakAt;
+      else if (deck.kind==='arena') {
+        Object.assign(deck,{breakAt,returnAt});
+        networkArenaTiles.add(deck);
+      }
+    }
+    if (standings) updateNetworkResult(standings,players);
+  }
+
+  function updateNetworkResult({number,total,winner,done,results},players) {
+    const survival=isSurvival(level);
+    for (const entry of results) {
+      const id=entry.id;
+      const a=id===multiplayer.id ? player : entry.bot && multiplayer.hostsBots
+        ? networkBots.find(bot=>bot.networkBot===entry.slot) : networkRunners.get(id);
+      if (a) {
+        if (a===player && survival && !done && !a.rank) toast(a,tr('Вы выбыли','You were eliminated'),Infinity);
+        a.rank=entry.rank ?? total;
+        a.finishTime=entry.time;
+        if (survival) a.eliminated=id!==winner;
+      }
+    }
+    $('again').hidden=!multiplayer.canRematch;
+    const own=results.find(entry=>entry.id===multiplayer.id);
+    if (done) {
+      mode='finished';
+      clearControls();
+    }
+    if (!own || (survival && !done) || scoredNetworkRound===number) return;
+    scoredNetworkRound=number;
+    const winningEntry=results.find(entry=>entry.id===winner);
+    const winnerName=winningEntry?.bot ? networkBotName(winningEntry.slot)
+      : winningEntry?.name ?? players.find(entry=>entry.id===winner)?.name;
+    $('result').querySelector('.finish-panel').classList.remove('duel');
+    $('result-title').textContent=winner===multiplayer.id ? tr('Победа!','You win!') : winnerName
+      ? tr(`Победитель — ${winnerName}`,`Winner — ${winnerName}`) : tr('Раунд окончен','Round Over');
+    $('summary').textContent=own.rank ? `${formatRank(own.rank)} ${tr('из','of')} ${total} · ${formatTime(own.time)}`
+      : tr('Забег не завершён','Race unfinished');
+    $('best').textContent='';
+    showRoundResult([[player,passAwardXP(own.status!=='dnf' && (winner || own.rank!==1) ? own.rank : 0,!survival)]]);
+  }
+
+  function advanceNetworkClock(dt) {
+    const drift=multiplayer.time-raceTime;
+    if (Math.abs(drift)>.55) rebaseCourseClock(multiplayer.time);
+    raceTime+=dt*clamp(1+drift*.65,.75,1.65);
+    for (const deck of networkArenaTiles) {
+      if (raceTime>=deck.returnAt) {
+        deck.alpha=1;
+        deck.breakAt=deck.returnAt=0;
+        networkArenaTiles.delete(deck);
+      } else deck.alpha=clamp(1-(raceTime-deck.breakAt)/arenaFadeSeconds,0,1);
+      if (deck.alpha>0 && deck.alpha<1) fadingArenaTiles.add(deck);
+      else fadingArenaTiles.delete(deck);
+    }
+  }
+
+  function applyNetworkPush(dt) {
+    const contact=multiplayer.push;
+    if (!contact) return;
+    if (contact.life!==networkLife || player.networkDone || player.rank || player.respawnAt || player.ghost>0) {
+      multiplayer.confirmPush(contact.id);
+      return;
+    }
+    if (contact.remaining===undefined) {
+      const age=multiplayer.roomTime-contact.time;
+      if (age>.3 || Math.abs(player.y-contact.y)>1.15 ||
+          length(player.x-contact.x,player.z-contact.z)>1.15+Math.max(0,age)*4) {
+        multiplayer.confirmPush(contact.id);
+        return;
+      }
+      const impulse=length(contact.vx,contact.vz);
+      if (impulse>.001) {
+        const nx=contact.vx/impulse,nz=contact.vz/impulse;
+        const inward=clamp(-(player.vx*nx+player.vz*nz),0,player.speed);
+        pushActorAt(player,null,nx,0,nz,0,inward+Math.min(impulse,7.2)*.72);
+        player.knock=Math.max(player.knock,clamp(impulse*.036,.10,.28));
+      }
+      contact.remaining=.09;
+    }
+    const depth=length(contact.dx,contact.dz);
+    if (depth>.001) {
+      const fraction=Math.min(contact.remaining,dt)/.09;
+      pushActorAt(player,null,contact.dx/depth,0,contact.dz/depth,Math.min(depth,.22)*fraction,0);
+    }
+    contact.remaining-=dt;
+    if (contact.remaining<=0 || depth<=.001) multiplayer.confirmPush(contact.id);
+  }
+
+  function interpolateNetworkRunners() {
+    const time=multiplayer.renderTime();
+    for (const a of networkRunners.values()) {
+      const samples=a.samples;
+      while (samples.length>1 && samples[1].time<=time) samples.shift();
+      const [first,next=first]=samples;
+      const start=first.pose,end=next.pose;
+      const t=next===first ? 0 : clamp((time-first.time)/(next.time-first.time || 1),0,1);
+      const value=i=>mix(start[i],end[i],t);
+      const angle=i=>start[i]+angleTo(start[i],end[i])*t;
+      const flags=t<.5 ? start[13] : end[13];
+      const prediction=next===first && !a.rank && !(flags&4) ? clamp(time-first.time,0,.115) : 0;
+      Object.assign(a,{x:value(0),y:value(1),z:value(2),vx:value(3),vy:value(4),vz:value(5),
+        face:angle(6),step:angle(7),squash:value(8),sausage:{x:value(9),z:value(10)},
+        zipper:{sway:value(11),lift:value(12)},ground:Boolean(flags&1),jumped:Boolean(flags&2),respawnAt:flags&4,
+        arenaYaw:Math.atan2(-value(0),value(2)),launchY:value(1),ragdoll:null});
+      a.x+=a.vx*prediction;
+      a.y+=a.vy*prediction;
+      a.z+=a.vz*prediction;
+      const body=t<.5 ? start[15] : end[15];
+      if (!body) continue;
+      const joints={};
+      bodyParts.forEach(([key,part],index)=>{
+        const offset=i=>start[15] && end[15] ? mix(start[15][3*index+i],end[15][3*index+i],t) : body[3*index+i];
+        joints[key]={x:a.x+offset(0),y:a.y+offset(1),z:a.z+offset(2),r:part[3],vx:a.vx,vy:a.vy,vz:a.vz};
+      });
+      a.ragdoll={joints,points:Object.values(joints),flex:1,frame:new Float32Array(16)};
+      syncBody(a);
+    }
+  }
+
   function reset(retry=false) {
     resetTouchControls();
     mode='countdown';
     countdown=retry ? 1.26 : 2.8;
+    countdownEnds=performance.now()+countdown*1000;
     if (level===spinnerArena) changeSpinnerPalette();
     resetLevel();
     $('intro').hidden=$('level-screen').hidden=$('result').hidden=true;
@@ -6046,7 +6515,7 @@
       saveSettings();
     };
     function updateDifficultyXP() {
-      const multiplier=difficultyXPMultiplier(settings.difficulty).toLocaleString(language);
+      const multiplier=(3*difficultyXPMultiplier(settings.difficulty)).toLocaleString(language);
       $('difficulty-xp').value=tr(`Опыт ×${multiplier}`,`XP ×${multiplier}`);
     }
     for (const key of Object.keys(defaultDifficulty)) {
@@ -6198,6 +6667,17 @@
       }
       return;
     }
+    if (multiplayer?.opened) {
+      if (code==='Escape' && !event.repeat) {
+        event.preventDefault();
+        multiplayer.hide();
+      }
+      return;
+    }
+    if (multiplayer?.active && !multiplayer.connected) {
+      if (code==='Escape' && !event.repeat) showMenu();
+      return;
+    }
     if (event.altKey || event.ctrlKey || event.metaKey) return;
     const bindings=settings.bindings;
     if (skinOpen) {
@@ -6249,19 +6729,20 @@
     if (document.hidden) clearControls();
   });
   function bindTouchControls(a) {
-    const stick=a.ui.root.querySelector('.joystick');
+    const surface=a.ui.root.querySelector('.touch');
+    const stick=surface.querySelector('.joystick');
     const knob=stick.querySelector('.joystick-knob');
     const jumpButton=a.ui.root.querySelector('.touch .jump');
     const touch=a.touch={x:0,z:0,reset};
-    let stickPointer=null,jumpPointer=null;
-    const raceActive=()=>mode==='running' || mode==='countdown';
+    let stickPointer=null,jumpPointer=null,originX=0,originY=0;
+    const raceActive=()=>!multiplayer?.opened && (!multiplayer?.active || multiplayer.connected) &&
+      (mode==='running' || mode==='countdown');
     function updateStick(event) {
-      const bounds=stick.getBoundingClientRect();
-      const radius=bounds.width*.28;
+      const radius=stick.offsetWidth*.14;
       // The upper pane is rotated on mobile, so its local axes point the other way.
       const orientation=a===second && split ? -1 : 1;
-      const dx=(event.clientX-bounds.left-bounds.width/2)*orientation;
-      const dz=(event.clientY-bounds.top-bounds.height/2)*orientation;
+      const dx=(event.clientX-originX)*orientation;
+      const dz=(event.clientY-originY)*orientation;
       const distance=Math.hypot(dx,dz);
       const visualScale=Math.min(1,radius/(distance||1));
       knob.style.transform=`translate(${dx*visualScale}px,${dz*visualScale}px)`;
@@ -6273,7 +6754,8 @@
     function releaseStick() {
       const id=stickPointer;
       stickPointer=null;
-      if (id!==null && stick.hasPointerCapture(id)) stick.releasePointerCapture(id);
+      if (id!==null && surface.hasPointerCapture(id)) surface.releasePointerCapture(id);
+      stick.hidden=true;
       touch.x=touch.z=0;
       knob.style.transform='';
     }
@@ -6287,14 +6769,20 @@
       releaseStick();
       releaseJump();
     }
-    stick.addEventListener('pointerdown',event=>{
-      if (event.button!==0 || stickPointer!==null || !raceActive()) return;
+    surface.addEventListener('pointerdown',event=>{
+      if (event.button!==0 || jumpButton.contains(event.target) || stickPointer!==null || !raceActive()) return;
       event.preventDefault();
       stickPointer=event.pointerId;
-      stick.setPointerCapture(stickPointer);
-      updateStick(event);
+      originX=event.clientX;
+      originY=event.clientY;
+      const bounds=surface.getBoundingClientRect();
+      const flipped=a===second && split;
+      stick.style.left=`${flipped ? bounds.right-originX : originX-bounds.left}px`;
+      stick.style.top=`${flipped ? bounds.bottom-originY : originY-bounds.top}px`;
+      stick.hidden=false;
+      surface.setPointerCapture(stickPointer);
     });
-    stick.addEventListener('pointermove',event=>{
+    surface.addEventListener('pointermove',event=>{
       if (event.pointerId===stickPointer) updateStick(event);
     });
     jumpButton.addEventListener('pointerdown',event=>{
@@ -6309,7 +6797,7 @@
       if (!event.detail && raceActive()) queueJump(a);
     });
     for (const name of ['pointerup','pointercancel','lostpointercapture']) {
-      stick.addEventListener(name,event=>{
+      surface.addEventListener(name,event=>{
         if (event.pointerId===stickPointer) releaseStick();
       });
       jumpButton.addEventListener(name,event=>{
@@ -6336,8 +6824,6 @@
   $('level-back').onclick=backFromPicker;
   bindSkinEditor();
   bindSettings();
-  $('intro-sound').onclick=toggleSound;
-  $('intro-sound').hidden=!window.AudioContext;
   $('again').onclick=playAgain;
   $('result-menu').onclick=showMenu;
   $('pass-open').onclick=()=>showPass();
@@ -6551,8 +7037,16 @@
     jump(a,p.kind==='spring' ? SPRING : JUMP);
     if (!a.human) a.target=pickRoute(a,p);
   }
-  function armCrumble(p) {
+  function armNetworkDeck(p,a) {
+    if (a.human) pendingNetworkDeck=p.networkIndex;
+    else a.pendingDeck=p.networkIndex;
+  }
+  function armCrumble(p,a) {
     if (p.kind!=='crumble' || p.returnAt) return;
+    if (multiplayer?.active && !previewPhysics) {
+      armNetworkDeck(p,a);
+      return;
+    }
     p.breakAt=raceTime+.55/(p.courseRate ?? 1);
     p.returnAt=p.breakAt+2.6;
   }
@@ -6712,7 +7206,7 @@
       ? Math.min(ragdollGetUpDelay,d.supportedFor+dt) : 0;
     if (a.ground) {
       a.stage=a.ground.r; a.from=a.ground;
-      armCrumble(a.ground);
+      armCrumble(a.ground,a);
       if (!previous) d.botJumpAt=raceTime+.26;
       if (a.ground.r===lastRow) finish(a);
     }
@@ -7249,13 +7743,13 @@
   function raceSummary(runner) {
     return `${formatStanding(runner.rank)} · ${formatTime(runner.finishTime)}`;
   }
-  function showRoundResult() {
+  function showRoundResult(networkScores) {
     const panel=$('result');
     const experience=$('result-experience');
-    const scores=isSurvival(level) ? [[player,passAwardXP(player.rank)]] :
-      humans.map(runner=>[runner,raceExperience.get(runner)]);
+    const scores=networkScores ?? (isSurvival(level) ? [[player,passAwardXP(player.rank)]] :
+      humans.map(runner=>[runner,raceExperience.get(runner)]));
     const rewards=scores.flatMap(([,score])=>score.rewards);
-    resultProgress={before:Math.min(...scores.map(([,score])=>score.before)),after:passProfile.xp,rewards};
+    const progress=resultProgress={before:Math.min(...scores.map(([,score])=>score.before)),after:passProfile.xp,rewards};
     experience.replaceChildren();
     const counts=scores.map(([runner,{xp}])=>{
       const row=document.createElement('div');
@@ -7284,6 +7778,7 @@
     revealingResultXP=duration>0;
     for (const action of actions) action.disabled=revealingResultXP;
     function update(now) {
+      if (resultProgress!==progress) return;
       const t=duration ? clamp((now-started)/duration,0,1) : 1;
       const eased=1-(1-t)**2.4;
       for (const {count,xp} of counts) count.textContent=`+${Math.floor(xp*eased)}`;
@@ -7291,7 +7786,7 @@
       else {
         revealingResultXP=false;
         for (const action of actions) action.disabled=false;
-        $('again').focus();
+        ($('again').hidden ? $('result-menu') : $('again')).focus();
         showPassRewards(rewards);
       }
     }
@@ -7305,6 +7800,10 @@
   function finish(a) {
     if (previewPhysics) { respawnPreviewBot(a); return; }
     if (a.rank) return;
+    if (multiplayer?.active) {
+      stopNetworkRunner(a);
+      return;
+    }
     a.rank=finishers.length+1;
     a.finishTime=raceTime;
     finishers.push(a);
@@ -7338,10 +7837,15 @@
     }
     showRoundResult();
   }
+  function stopNetworkRunner(a) {
+    a.networkDone=true;
+    a.vx=a.vy=a.vz=0;
+    if (a.human) clearControls();
+  }
   function advanceActor(a,dt) {
     if (a.respawnAt) {
       const remaining=a.respawnAt-raceTime;
-      if (remaining<=1e-8) respawnClassicPlayer(a);
+      if (remaining<=1e-8) respawnPlayer(a);
       else {
         const text=String(Math.ceil(remaining-1e-8));
         if (a.ui.count.textContent!==text) a.ui.count.textContent=text;
@@ -7415,8 +7919,11 @@
   }
   function landRunner(a,p,height) {
     a.ground=p; a.y=height; a.stage=p.r; a.target=null;
-    armCrumble(p);
-    if (p.theme==='fungi' && p.kind==='spring' && raceTime-(p.pressedAt ?? -1)>=.29) p.pressedAt=raceTime;
+    armCrumble(p,a);
+    if (p.theme==='fungi' && p.kind==='spring' && raceTime-(p.pressedAt ?? -1)>=.29) {
+      if (multiplayer?.active && !previewPhysics) armNetworkDeck(p,a);
+      else p.pressedAt=raceTime;
+    }
     if (a.launchY-height>=ragdollLandingDrop) {
       const tip=Math.min(3,-a.vy*.14);
       startRagdoll(a,Math.sin(a.face)*tip+a.vx*.18,Math.cos(a.face)*tip+a.vz*.18);
@@ -7482,8 +7989,12 @@
     const tipZ=speed>.35 ? a.vz*.45 : Math.cos(a.face);
     startRagdoll(a,tipX,tipZ);
   }
-  function respawnClassicPlayer(a) {
-    spawn(a);
+  function respawnPlayer(a) {
+    if (multiplayer?.active) {
+      networkLife++;
+      pendingNetworkDeck=undefined;
+      spawnNetworkActor(a,false);
+    } else spawn(a);
     a.ghost=.7;
     resetCamera(a);
     a.ui.count.hidden=true;
@@ -7493,13 +8004,14 @@
   function fallOut(a) {
     if (previewPhysics) { respawnPreviewBot(a); return; }
     if (!a.human) {
-      spawn(a);
+      if (a.networkBot!==undefined) respawnNetworkBot(a);
+      else spawn(a);
       a.ghost=.7;
       return;
     }
     tone([[295,95,.4,0,'triangle']],.077);
     if (split) {
-      respawnClassicPlayer(a);
+      respawnPlayer(a);
       return;
     }
     a.respawnAt=raceTime+3;
@@ -7586,13 +8098,13 @@
       if (target.human) tone([[188,85,.18,0,'triangle']],.085);
     }
   }
-  function collide() {
+  function collide(participants=actors) {
     const diameter=.93;
-    for (let i=0;i<actors.length;i++) {
-      const a=actors[i];
+    for (let i=0;i<participants.length;i++) {
+      const a=participants[i];
       if (a.ghost>0 || a.rank || a.respawnAt) continue;
-      for (let j=i+1;j<actors.length;j++) {
-        const b=actors[j];
+      for (let j=i+1;j<participants.length;j++) {
+        const b=participants[j];
         if (b.ghost>0 || b.rank || b.respawnAt) continue;
         if (a.ragdoll || b.ragdoll) {
           if (a.ragdoll) collideBody(a,b);
@@ -7813,7 +8325,8 @@
     showRoundResult();
   }
 
-  const spinnerDelay=.85,spinnerBaseSpeed=.56,spinnerSpeedGain=2.25,spinnerRamp=27;
+  const spinnerDelay=.425,spinnerBaseSpeed=.56,spinnerSpeedGain=2.25,spinnerRamp=13.5;
+  const arenaRoundLimit=45;
   function spinnerAngle(t,rate=worldMotionRate()) {
     const elapsed=Math.max(0,t-spinnerDelay)*rate;
     return Math.PI*.52+spinnerBaseSpeed*elapsed+
@@ -7970,7 +8483,7 @@
   function simulateSurvival(dt) {
     const fallen=[];
     for (const a of actors) {
-      if (a.rank) continue;
+      if (a.rank || a.networkDone) continue;
       a.knock=Math.max(0,a.knock-dt);
       a.impact=Math.max(0,a.impact-dt);
       a.squash=Math.max(0,a.squash-dt*4.7);
@@ -7985,21 +8498,28 @@
         hitSpinner(a);
       } else {
         if (a.ground) {
-          if (solid(a.ground)) fadingArenaTiles.add(a.ground);
-          else {
+          if (!solid(a.ground)) {
             a.ground=null;
             a.launchY=a.y;
-          }
+          } else if (!multiplayer?.active) fadingArenaTiles.add(a.ground);
         }
         if (a.human) playerControl(a,dt);
         else arenaBotControl(a,dt,level.floors);
         advanceArenaRunner(a,dt,level.floors);
-        if (a.ground) fadingArenaTiles.add(a.ground);
+        if (a.ground) {
+          if (!multiplayer?.active) fadingArenaTiles.add(a.ground);
+          else if (!a.ground.returnAt) armNetworkDeck(a.ground,a);
+        }
       }
       if (a.y<arenaFallBoundary) {
         const fraction=clamp((oldY-arenaFallBoundary)/(oldY-a.y),0,1);
         fallen.push({a,time:raceTime-dt*(1-fraction)});
       } else if (!reduced) updateCostumeMotion(a,dt);
+    }
+    if (multiplayer?.active) {
+      for (const {a} of fallen) stopNetworkRunner(a);
+      collide(networkBots.filter(a=>!a.networkDone));
+      return;
     }
     const fade=dt*worldMotionRate()/arenaFadeSeconds;
     for (const p of fadingArenaTiles) {
@@ -8018,13 +8538,25 @@
         return;
       }
     }
+    if (raceTime>=arenaRoundLimit) {
+      const last=actors.filter(a=>!a.rank).sort((a,b)=>(isTiles(level) ? a.y-b.y : 0) ||
+        length(b.x,b.z)-length(a.x,a.z) || b.id-a.id);
+      for (const a of last) placeArenaRunner(a,actors.length-finishers.length,raceTime);
+      finishArenaRound();
+      return;
+    }
     collide();
   }
 
   function simulation(dt) {
     wallTime+=dt;
+    if (mode==='running' && multiplayer?.active) {
+      if (!multiplayer.connected) return;
+      advanceNetworkClock(dt);
+      applyNetworkPush(dt);
+    }
     if (mode==='countdown') {
-      countdown-=dt;
+      countdown=multiplayer?.active ? multiplayer.startDelay : (countdownEnds-performance.now())/1000;
       if (countdown<=0) {
         mode='running';
         const hint=specialCourses.get(level.theme)?.hint;
@@ -8036,18 +8568,18 @@
         tone([[440,660,.18,0,'triangle']],.075);
       } else for (const a of humans) a.ui.count.textContent=Math.ceil(countdown);
     } else if (mode==='running' && isSurvival(level)) {
-      raceTime+=dt;
+      if (!multiplayer?.active) raceTime+=dt;
       simulateSurvival(dt);
     } else if (mode==='running') {
-      raceTime+=dt;
+      if (!multiplayer?.active) raceTime+=dt;
       // Check the support before moving the deck and carrying its riders along.
       for (const a of actors) {
-        if (a.rank || a.respawnAt || a.ragdoll || !a.ground) continue;
+        if (a.rank || a.networkDone || a.respawnAt || a.ragdoll || !a.ground) continue;
         if (!solid(a.ground) || !onTop(a.ground,a.x,a.z,.13)) leavePlatform(a);
       }
       updateCourse(dt);
       for (const a of actors) {
-        if (a.rank || a.respawnAt) continue;
+        if (a.rank || a.networkDone || a.respawnAt) continue;
         if (a.ragdoll) {
           const contact=ragdollSupport(a);
           const ready=a.human ? a.ragdoll.supportedFor>=ragdollGetUpDelay-1e-9 && a.ragdoll.jumpRequested
@@ -8061,11 +8593,12 @@
         else botControl(a,dt);
       }
       for (const a of actors) {
+        if (a.networkDone) continue;
         advanceActor(a,dt);
         if (mode!=='running') break;
       }
-      if (mode==='running') collide();
-      if (!reduced) for (const a of actors) if (!a.rank && !a.respawnAt && !a.ragdoll) updateCostumeMotion(a,dt);
+      if (mode==='running') collide(multiplayer?.active ? networkBots.filter(a=>!a.networkDone) : actors);
+      if (!reduced) for (const a of actors) if (!a.rank && !a.networkDone && !a.respawnAt && !a.ragdoll) updateCostumeMotion(a,dt);
       for (const a of humans) if (!a.respawnAt) updateHeading(a,dt);
     }
     for (const a of humans) if (a.toastUntil<wallTime) a.ui.toast.hidden=true;
@@ -8427,11 +8960,29 @@
     draw(spinnerTread,0,y,0,w,1,d,CREAM,0,1,0,material.enamel);
   }
   const neonTileColors=['#53f0dd','#a084ff','#ff71d2','#6e99ff','#f7a160'];
+  const arenaInstanceBuffer=instancing && gl.createBuffer();
+  const arenaInstancePositions=new Float32Array((arenaGridRadius*2+1)**2*2);
   function drawArenaTile(p) {
     const thickness=.72;
     const light=p.neon && p.alpha<.77 ? '#ff727e' : p.neon ? neonTileColors[p.floor] : p.color;
     const effect=p.neon ? finishEffect.neonTile : finishEffect.arenaTile;
     draw(arenaSlab,p.x,p.y-thickness/2,p.z,p.w,thickness,p.d,light,0,1,0,material.grip,0,null,null,null,effect);
+  }
+  function drawArenaFloor(tiles) {
+    const tile=tiles[0],thickness=.72;
+    for (const [i,p] of tiles.entries()) {
+      arenaInstancePositions[2*i]=p.x;
+      arenaInstancePositions[2*i+1]=p.z;
+    }
+    gl.bindBuffer(gl.ARRAY_BUFFER,arenaInstanceBuffer);
+    gl.bufferData(gl.ARRAY_BUFFER,arenaInstancePositions.subarray(0,tiles.length*2),gl.STREAM_DRAW);
+    gl.enableVertexAttribArray(arenaOffset);
+    gl.vertexAttribPointer(arenaOffset,2,gl.FLOAT,false,0,0);
+    instancing.vertexAttribDivisorANGLE(arenaOffset,1);
+    draw(arenaSlab,0,tile.y-thickness/2,0,tile.w,thickness,tile.d,tile.neon ? neonTileColors[tile.floor] : tile.color,
+      0,1,0,material.grip,0,null,null,null,tile.neon ? finishEffect.neonTile : finishEffect.arenaTile,false,tiles.length);
+    instancing.vertexAttribDivisorANGLE(arenaOffset,0);
+    gl.disableVertexAttribArray(arenaOffset);
   }
   const arenaRubberStrips=levelBoxParts(Array.from({length:48},(_,i)=>{
     const angle=i*TAU/48,r=spinnerRadius*.961;
@@ -9944,7 +10495,8 @@
     if (a.rank && !a.human) return;
     if (!a.human && a.ghost>0 && Math.floor(wallTime*15)%2) return;
     if (a.style==='comic') setInkPitch(a.x,a.y+1.15*modelScale,a.z,inkScale*modelScale);
-    drawOutlinedModel(silhouette=>runnerModel(a,cam,silhouette,modelScale),a.id+1,outlineX,outlineY);
+    const outline=!(mobileDevice && graphicsTier===0 && !a.human);
+    drawOutlinedModel(silhouette=>runnerModel(a,cam,silhouette,modelScale),a.id+1,outline ? outlineX : 0,outlineY);
   }
   const standingPivot=.23, standingSwayShare=.5;
   const standingSwayHeight=bunTop-costumeDrop-standingPivot;
@@ -9979,7 +10531,8 @@
     const motion=sway ? sausagePose(standingFrame ? {x:bend.x*sausageSwayShare,z:bend.z*sausageSwayShare} : bend) : null;
     const stretch=body ? 1 : a.ground ? 1-a.squash*.10 : 1.043;
     const distance=length(x-cam[0],y-cam[1],z-cam[2]);
-    const detailDistance=(split ? 13 : 16)+(graphicsTier===2 ? 4 : graphicsTier===0 ? -4 : 0);
+    const detailDistance=mobileDevice && graphicsTier===0 ? 7 :
+      (split ? 13 : 16)+(graphicsTier===2 ? 4 : graphicsTier===0 ? -4 : 0);
     const detailed=Boolean(a.human || distance<detailDistance);
     const round=detailed ? ball : distance<30 ? botBall : cloudBall;
     function drawPart(vertical,drop,curved,pose,ox,oy,oz,sx,sy,sz,color,shape=round,roll=0,finish=material.plain,pitch=0,bend=null,effect=0,inkEdge=true) {
@@ -10038,6 +10591,17 @@
   }
 
   function updateHud() {
+    if (multiplayer?.active) {
+      player.ui.place.textContent=String(multiplayer.size);
+      player.ui.time.textContent=formatTime(player.rank ? player.finishTime : raceTime);
+      const survival=isSurvival(level);
+      const floors=level.floors?.length;
+      player.ui.stage.textContent=floors ? `${tr('Этаж','Floor')} ${player.from.floor+1}/${floors}`
+        : survival ? '' : `${player.stage} / ${lastRow}`;
+      player.ui.section.textContent=displayName(level);
+      player.ui.bar.style.transform=`scaleX(${floors ? (floors-player.from.floor)/floors : survival ? 1 : player.stage/lastRow})`;
+      return;
+    }
     if (isSurvival(level)) {
       const active=actors.length-finishers.length+(finishers.some(a=>a.rank===1) ? 1 : 0);
       for (const a of humans) {
@@ -10714,6 +11278,7 @@
     draw(botBall,a.x+s*.25+swayX*.72,a.y+1.78,a.z+c*.25+swayZ*.72,.46,1.01,.43,WHITE,a.face);
   }
   function renderDynamicShadows(viewer,map=level,time=raceTime,casters=actors) {
+    if (mobileDevice && graphicsTier<2) return false;
     setDynamicShadowTier(graphicsTier);
     const surface=dynamicShadowSurface;
     if (!surface) return false;
@@ -10801,7 +11366,9 @@
   }
 
   function render(dt) {
-    const w=canvas.clientWidth,h=canvas.clientHeight,ratio=Math.min(devicePixelRatio||1,split ? 1.25 : 1.7);
+    const w=canvas.clientWidth,h=canvas.clientHeight;
+    const pixelLimit=mobileDevice ? (settings.graphics==='low' ? 1 : 1.25) : split ? 1.25 : 1.7;
+    const ratio=Math.min(devicePixelRatio||1,pixelLimit);
     if (!w || !h) return;
     const nextWidth=Math.round(w*ratio),nextHeight=Math.round(h*ratio);
     if (width!==nextWidth || height!==nextHeight) {
@@ -10831,11 +11398,12 @@
       renderMenuScene(dt,w,h,ratio);
       return;
     }
+    const runners=multiplayer?.active ? [...actors,...networkRunners.values()] : actors;
     const shadows=new Map();
-    for (const a of actors) {
+    for (const a of runners) {
       if (a.respawnAt || (a.rank && (isSurvival(level) || !a.human))) continue;
       const p=isTiles(level) ? level.floors.map(floor=>arenaTileAt(floor,a.x,a.z)).find(q=>q && q.y<=a.y+.035 && solid(q))
-        : a.ground || course.findLast(q=>onTop(q,a.x,a.z,.22) && surfaceHeight(q,a.x,a.z)<=a.y+.035 && solid(q));
+        : (a.samples ? null : a.ground) || course.findLast(q=>onTop(q,a.x,a.z,.22) && surfaceHeight(q,a.x,a.z)<=a.y+.035 && solid(q));
       if (!p) continue;
       if (!shadows.has(p)) shadows.set(p,[]);
       shadows.get(p).push(a);
@@ -10844,7 +11412,7 @@
     const sideBySide=split && !stacked;
     const halfWidth=Math.floor(width/2),halfHeight=Math.floor(height/2);
     for (const [i,a] of humans.entries()) {
-      const dynamic=graphicsTier>0 && renderDynamicShadows(a);
+      const dynamic=!multiplayer?.active && graphicsTier>0 && !isTiles(level) && renderDynamicShadows(a,level,raceTime,runners);
       const left=sideBySide && i===1 ? halfWidth : 0;
       const bottom=stacked && i===1 ? halfHeight : 0;
       const viewportWidth=sideBySide ? (i===0 ? halfWidth : width-halfWidth) : width;
@@ -10852,17 +11420,17 @@
       gl.viewport(left,bottom,viewportWidth,viewportHeight);
       gl.scissor(left,bottom,viewportWidth,viewportHeight);
       setRunnerOutline(viewportWidth,viewportHeight,ratio*.92);
-      renderView(a,sideBySide ? w/2 : w,stacked ? h/2 : h,dt,shadows,viewportHeight,stacked && i===1);
+      renderView(a,sideBySide ? w/2 : w,stacked ? h/2 : h,dt,shadows,viewportHeight,stacked && i===1,runners);
       if (dynamic) gl.uniform1i(uniform.dynamicShadowEnabled,0);
     }
     if (mode!=='intro' && hudFrame++%6===0) updateHud();
   }
 
-  function renderView(viewer,w,h,dt,shadows,viewportHeight,flipped) {
+  function renderView(viewer,w,h,dt,shadows,viewportHeight,flipped,runners) {
     const arenaView=isTiles(level);
     const survivalView=isSurvival(level);
     const runnerView=survivalView && viewer.rank
-      ? humans.find(a=>!a.rank) ?? actors.find(a=>!a.rank) ?? viewer : viewer;
+      ? humans.find(a=>!a.rank) ?? runners.find(a=>!a.rank) ?? viewer : viewer;
     const camera=viewer.camera;
     const {eye:cam,aim,yaw:cameraYaw,vp}=camera;
     const slot=viewer.human-1;
@@ -10887,6 +11455,11 @@
       const pose=arenaCameraPose(runnerView,yaw);
       eyeTarget=pose.eye;
       lookTarget=pose.aim;
+    }
+    if (mobileDevice) {
+      const runnerCenter=[runnerView.x,runnerView.y+1,runnerView.z];
+      eyeTarget=eyeTarget.map((value,i)=>mix(runnerCenter[i],value,1/1.5));
+      lookTarget=lookTarget.map((value,i)=>mix(runnerCenter[i],value,1/1.5));
     }
     const easing=1-Math.exp(-dt*mix(moving ? 6.8 : 4.5,13.5,drop));
     for (let i=0;i<3;i++) { cam[i]=mix(cam[i],eyeTarget[i],easing); aim[i]=mix(aim[i],lookTarget[i],easing); }
@@ -10932,24 +11505,33 @@
       else drawPlatform(p);
       if (shadows.has(p)&&solid(p)) drawShadows(p,shadows.get(p));
     }
+    const tileBatches=arenaView && instancing ? level.floors.map(()=>[]) : null;
     for (const p of visible) {
       if (!survivalView) fadePlatform(p,cam,slot,targets,dt);
       const opacity=arenaView ? p.alpha : p.opacity[slot];
       if (opacity<.995) transparent.push({p,opacity,paint:paintDeck});
+      else if (tileBatches) tileBatches[p.floor].push(p);
       else paintDeck(p);
       if (hasFixture(p)) {
         if (p.fixtureOpacity[slot]<.995) transparent.push({p,opacity:p.fixtureOpacity[slot],paint:drawFixture});
         else drawFixture(p);
       }
     }
+    if (tileBatches) for (const tiles of tileBatches) {
+      if (!tiles.length) continue;
+      drawArenaFloor(tiles);
+      for (const p of tiles) if (shadows.has(p)) drawShadows(p,shadows.get(p));
+    }
     for (const p of level.slides ?? []) {
       const [x,y,z]=slidePose(p,.5);
       if (inView(x,y,z,13)) drawCourseSlide(p);
     }
     if (level===spinnerArena) drawSpinnerBar(raceTime);
-    for (const a of actors) {
-      if (a.respawnAt || (survivalView && a.rank>1)) continue;
-      if (Math.abs(a.y-focusY)<27 && inView(a.x,a.y+1.30,a.z,1.54)) runner(a,cam,2);
+    for (const a of runners) {
+      const visible=!a.respawnAt && !(survivalView && (a.eliminated || a.rank>1)) &&
+        Math.abs(a.y-focusY)<27 && inView(a.x,a.y+1.30,a.z,1.54);
+      if (visible) runner(a,cam,2,multiplayer?.active && !a.human ? .83 : 1);
+      if (a.marker) paintMarker(a.marker,visible ? projectMarker(a,vp,w,h) : null);
     }
     if (transparent.length) {
       for (const entry of transparent) {
@@ -11072,7 +11654,7 @@
 
     const start=add(deck(0,0,0,17,'gold','start',10));
     let x=0,z=0,y=0,heading=0,previous=[start];
-    const opening=4+Math.floor(next()*3),initialTurn=jitter(.27);
+    const opening=3+Math.floor(next()*2),initialTurn=jitter(.27);
     const timedOpening=2+Math.floor(next()*2);
     for (let i=0;i<opening;i++) {
       heading=initialTurn*i/(opening-1)+jitter(.035)*i;
@@ -11095,13 +11677,13 @@
     connect(previous,[entrance],opening);
     forks.push({start:0,end:entrance.row});
 
-    const longRing=Math.floor(next()*3),firstTurn=next()<.5 ? -1 : 1;
-    for (let index=0;index<3;index++) {
+    const longRing=Math.floor(next()*2),firstTurn=next()<.5 ? -1 : 1;
+    for (let index=0;index<2;index++) {
       const isSpiral=index===longRing,side=firstTurn*(index%2 ? -1 : 1);
       const {x,z,y}=entrance;
       const fx=Math.sin(heading),fz=-Math.cos(heading),rx=Math.cos(heading),rz=Math.sin(heading);
       const radius=mix(17.7,19.1,next()),width=mix(.98,1.045,next());
-      const sweep=side*(isSpiral ? TAU+mix(1.36,1.81,next()) : mix(3.19,3.60,next()));
+      const sweep=side*(isSpiral ? mix(3.70,3.96,next()) : mix(2.94,3.25,next()));
       const taper=isSpiral ? mix(1.82,2.24,next()) : 0;
       const laneSpacing=mix(3.28,3.36,next());
       const innerRadius=(radius-taper-laneSpacing)*Math.min(1,width);
@@ -11161,7 +11743,7 @@
       const bridge=add(deck(exit.x+ox*8.05,exit.z+oz*8.05,exit.y+.62,mix(5.75,6.20,next()),'gold',
         index===longRing ? 'roller' : 'plain'));
       exit.next.push(bridge);
-      const last=index===2;
+      const last=index===1;
       const distance=last ? 8.85 : 8.25;
       entrance=add(deck(bridge.x+ox*distance,bridge.z+oz*distance,bridge.y+.69,last ? 11.8 : 7.25,
         'gold',last ? 'finish' : 'plain',last ? 6.25 : 7.25));
@@ -11646,7 +12228,7 @@
     const radius=mix(23.8,25.6,next()),direction=next()<.5 ? -1 : 1;
     const centerX=direction*radius,centerZ=-8.35;
     const lanes=['mint','plum'],separation=mix(7.45,7.85,next());
-    const rowCount=40+Math.floor(next()*6),finishRow=rowCount+1;
+    const rowCount=20+Math.floor(next()*3),finishRow=rowCount+1;
     const chargeRows=[Math.floor(rowCount*mix(.27,.35,next())),Math.floor(rowCount*mix(.63,.74,next()))];
     const shortcuts=new Map(chargeRows.map(row=>[row,row+3]));
     const receiveRows=new Set(shortcuts.values());
@@ -12134,11 +12716,19 @@
   const menuStyles=classicStyleOrder;
 
   let last=performance.now(), accumulator=0;
+  document.addEventListener('visibilitychange',()=>{
+    last=performance.now();
+    accumulator=0;
+  });
   function frame(now) {
     const dt=clamp((now-last)/1000,0,.10);
     last=now;
     accumulator+=dt;
     while (accumulator>=STEP) { simulation(STEP); accumulator-=STEP; }
+    if (multiplayer?.active) {
+      if (multiplayer.frame(pendingNetworkDeck)) pendingNetworkDeck=undefined;
+      interpolateNetworkRunners();
+    }
     updateMusic();
     render(dt);
     requestAnimationFrame(frame);
@@ -13079,6 +13669,37 @@
   initializePass();
   bindInterfaceSounds();
   updatePassWallet();
+  multiplayer=window.bindHotDogMultiplayer?.({
+    $,tr,start:startNetworkRace,end:endNetworkRace,clearControls,skin:networkSkin,pose:networkPose,sync:syncNetworkRace,
+    worlds:networkWorlds,editSkin:done=>{ $('skin-tab-color').click(); showSkinEditor(done); },
+    solo:()=>showPicker(false),
+    botUpdates:networkBotUpdates,clearBotDecks:clearNetworkBotDecks,resetBots:resetNetworkBots
+  });
+  $('multi-open').hidden=!multiplayer;
+  const fullscreenButtons=[$('mobile-fullscreen'),document.querySelector('[data-multi="fullscreen"]')];
+  function fullscreenActive() { return Boolean(document.fullscreenElement || document.webkitFullscreenElement); }
+  function updateFullscreenButtons() {
+    for (const button of fullscreenButtons) button.setAttribute('aria-pressed',String(fullscreenActive()));
+  }
+  for (const button of fullscreenButtons) {
+    button.hidden=!mobileDevice;
+    button.onclick=async()=>{
+      const root=document.documentElement;
+      try {
+        if (fullscreenActive()) await (document.exitFullscreen ?? document.webkitExitFullscreen).call(document);
+        else await (root.requestFullscreen ?? root.webkitRequestFullscreen).call(root);
+        updateFullscreenButtons();
+      } catch {
+        const hint=button.closest('#multiplayer-screen')?.querySelector('[data-multi="status"]') ?? $('mobile-fullscreen-info');
+        hint.hidden=false;
+        hint.textContent=tr('Если кнопка недоступна, откройте игру с главного экрана телефона или скройте панели браузера.',
+          'If fullscreen is unavailable, open the game from your Home Screen or hide the browser toolbars.');
+      }
+    };
+  }
+  document.addEventListener('fullscreenchange',updateFullscreenButtons);
+  document.addEventListener('webkitfullscreenchange',updateFullscreenButtons);
+  updateFullscreenButtons();
   window.runHotDogPassCommand=(command,requestId)=>{
     if (passCommandApplied(requestId)) return true;
     if (!applyPassCommand(command,requestId)) return false;
